@@ -1,0 +1,266 @@
+36:      const actx = new AudioCtxClass();
+123:    const families = new Set<string>();
+404:  'new-chapter.jpg',
+570:    displayImage: 'new-chapter.jpg',
+571:    displayImages: { "en-US": "new-chapter.jpg", "es-419": "new-chapter.jpg" },
+642:    displayImage: 'new-chapter.jpg',
+643:    displayImages: { "en-US": "new-chapter.jpg", "es-419": "new-chapter.jpg" },
+1263:    description: 'The first steps into the new world via high ground.',
+1264:    descriptions: { "en-US": "The first steps into the new world via high ground.", "es-419": "Los primeros pasos en el nuevo mundo por terreno elevado." },
+1285:    description: 'The first steps into the new world via the lowlands.',
+1286:    descriptions: { "en-US": "The first steps into the new world via the lowlands.", "es-419": "Los primeros pasos en el nuevo mundo por las tierras bajas." },
+2660:    const now = new Date();
+2729:  const [unsavedConfirmAction, setUnsavedConfirmAction] = useState<'WELCOME' | 'OPEN' | null>(null);
+2899:      const newOSTheme = e.matches ? 'dark' : 'light';
+2900:      localStorage.setItem('weave_os_theme', newOSTheme);
+2996:          return JSON.parse(saved).projectTimezone || 'America/New_York';
+2997:        } catch (e) { return 'America/New_York'; }
+3000:    return 'America/New_York';
+3265:  const playWelcomeAudio = (isShort: boolean) => {
+3267:    const audio = new Audio(audioUrl);
+3286:      playWelcomeAudio(false);
+3308:    const reader = new FileReader();
+3397:    setProjectTimezone(data.projectTimezone || 'America/New_York');
+3507:             const newObj = prev.filter(id => id !== nodeId);
+3508:             if (newObj.length > 0) setSelectedNodeId(newObj[newObj.length - 1]);
+3510:             return newObj;
+3597:           const newCol = n.columnIndex + deltaCol;
+3598:           const newSlot = n.slotIndex + deltaSlot;
+3599:           if (newCol < 0 || newSlot < 0) valid = false;
+3600:           if (newCol === 0) col0Count++;
+3619:            const newCol = nodeToMove.columnIndex + deltaCol;
+3620:            const newSlot = nodeToMove.slotIndex + deltaSlot;
+3622:            const occupied = nextNodes.some(n => n.sceneId === currentSceneId && n.columnIndex === newCol && n.slotIndex === newSlot);
+3625:                   if (nextNodes[i].sceneId === currentSceneId && nextNodes[i].columnIndex === newCol && nextNodes[i].slotIndex >= newSlot) {
+3631:            const isColChanged = newCol !== nodeToMove.columnIndex;
+3632:            let newRoutingType = nodeToMove.routingType;
+3633:            let newRoutingConfig = nodeToMove.routingConfig;
+3636:                if (newRoutingType === 'Assign Node') {
+3637:                    if (newRoutingConfig.assignedNodeId && !groupIds.includes(newRoutingConfig.assignedNodeId)) {
+3638:                        newRoutingConfig = { ...newRoutingConfig, assignedNodeId: '' };
+3640:                } else if (newRoutingType === 'Buttons') {
+3641:                    if (newRoutingConfig.buttons) {
+3642:                        newRoutingConfig = {
+3643:                            ...newRoutingConfig,
+3644:                            buttons: newRoutingConfig.buttons.map((b: any) => 
+3649:                } else if (newRoutingType === 'Variable') {
+3650:                    if (newRoutingConfig.variableMappings) {
+3651:                        newRoutingConfig = {
+3652:                            ...newRoutingConfig,
+3653:                            variableMappings: newRoutingConfig.variableMappings.map((m: any) => 
+3663:                columnIndex: newCol,
+3664:                slotIndex: newSlot,
+3665:                routingType: newRoutingType,
+3666:                routingConfig: newRoutingConfig
+3820:         let newSelectedIds: string[] = [];
+3832:               newSelectedIds.push(n.id);
+3836:         const finalSelection = [...new Set([...initialSelected, ...newSelectedIds])];
+3894:      exportedAt: new Date().toISOString()
+3896:    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+3965:        updatedAt: new Date().toISOString()
+4023:    setProjectTimezone(data.projectTimezone || 'America/New_York');
+4132:    const baselineDate = new Date(`${selectedRun.date}T${selectedRun.time}`);
+4133:    const targetDate = new Date(baselineDate.getTime() + offsetSeconds * 1000);
+4397:                setResolvedPaths({}); // Cleanup for new scene
+4444:        await new Promise(resolve => setTimeout(resolve, 50));
+4471:    const activeIds = new Set<string>();
+5341:      timestamp: new Date().toLocaleTimeString()
+5407:        // If the new selection is same as current index target, don't record (prevents re-recording during navigation)
+5410:        // New history slice from current index
+5411:        const newHistory = prev.slice(historyIndex);
+5414:        if (newHistory[0]?.nodeId === selectedNodeId && newHistory[0]?.sceneId === currentSceneId) return prev;
+5416:        const updated = [{nodeId: selectedNodeId, sceneId: currentSceneId, actId: currentActId}, ...newHistory].slice(0, 10);
+5618:        const newNode = { ...n, ...updates };
+5620:          newNode.duration = (newNode.audioPauseBefore || 0) / 1000 + (newNode.audioFileLength || 0) + (newNode.audioHold || 0) / 1000;
+5622:        return newNode;
+5673:    const newIdList: string[] = [];
+5679:       newIdList.push(id);
+5683:        let newNodes = [...prev];
+5686:           const id = newIdList[idx];
+5690:           newNodes = newNodes.map(n => {
+5697:           const newNode: Node = {
+5705:           newNodes.push(newNode);
+5709:        newNodes = newNodes.map(n => {
+5741:        return newNodes;
+5754:       const newCol = colIndex + (n.columnIndex - minCol);
+5755:       if (newCol === 0) col0Count++;
+5756:       if (newCol < 0) valid = false;
+5774:    const newIdList: string[] = [];
+5780:       newIdList.push(id);
+5784:        let newNodes = [...prev];
+5787:           const id = newIdList[idx];
+5788:           const newCol = colIndex + (sourceNode.columnIndex - minCol);
+5789:           const newSlot = slotIndex + (sourceNode.slotIndex - minSlot);
+5791:           const occupied = newNodes.some(n => n.sceneId === currentSceneId && n.columnIndex === newCol && n.slotIndex === newSlot);
+5793:               newNodes = newNodes.map(n => {
+5794:                 if (n.sceneId === currentSceneId && n.columnIndex === newCol && n.slotIndex >= newSlot) {
+5801:           const newNode: Node = {
+5805:             columnIndex: newCol,
+5806:             slotIndex: newSlot,
+5810:           newNodes.push(newNode);
+5814:        newNodes = newNodes.map(n => {
+5846:        return newNodes;
+5872:    const newNode: Node = {
+5876:      title: 'New Event Node',
+5903:      return [...pool, newNode];
+5906:    setSelectedNodeId(id); // Select the newly created node
+5962:    beginChange("Insert Step", `Inserted new step after Step ${afterColIndex + 1}`);
+5975:    // 2. Break connections that cross the new gap
+5979:      const newNode = { ...node };
+5981:      const config = { ...newNode.routingConfig };
+5983:      if (newNode.routingType === 'Assign Node' && config.assignedNodeId) {
+5989:      } else if (newNode.routingType === 'Photo' && config.photoNextNodeId) {
+5995:      } else if (newNode.routingType === 'Buttons' && config.buttons?.length) {
+6006:      } else if (newNode.routingType === 'Variable' && config.variableMappings?.length) {
+6019:      if (modified) newNode.routingConfig = config;
+6020:      return newNode;
+6023:    // 3. Create the new intermediate node
+6024:    const newNodeToAdd: Node = {
+6028:      title: 'New Event Node',
+6043:    setNodes([...finalized, newNodeToAdd]);
+6056:  const startNewProject = (type: 'Group' | 'Individual' = 'Group') => {
+6067:        name: 'New Act',
+6068:        scenes: [{ id: 'scene-1-1', name: 'New Scene' }]
+6378:                  Select an experience mode for your new project.
+6385:                      startNewProject();
+6408:                      startNewProject('Individual');
+6490:                    <span className={`text-[10px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#888]' : 'text-gray-400'}`}>New</span>
+6776:                  setUnsavedConfirmAction('WELCOME');
+6781:                  playWelcomeAudio(true);
+7057:                    {new Date(`${selectedRun.date}T${selectedRun.time}`).toLocaleDateString()} {selectedRun.time}
+7105:                                    <span>{new Date(time.date).toLocaleDateString()}</span>
+7352:                                const start = new Date(`${selectedRun.date}T${selectedRun.time}`);
+7353:                                const current = new Date(start.getTime() + col.startTime * 1000);
+8229:                                    const newFiles = { ...(selectedNode.audioFiles || {}), [lang]: val };
+8230:                                    const newLengths = { ...(selectedNode.audioFileLengths || {}), [lang]: sample ? sample.length : 15 };
+8233:                                      audioFiles: newFiles,
+8234:                                      audioFileLengths: newLengths
+8251:                                    const newFiles = { ...(selectedNode.audioFiles || {}) };
+8252:                                    delete newFiles[lang];
+8253:                                    const newLengths = { ...(selectedNode.audioFileLengths || {}) };
+8254:                                    delete newLengths[lang];
+8257:                                      audioFiles: newFiles,
+8258:                                      audioFileLengths: newLengths
+8266:                                      const newVttFiles = { ...(selectedNode.audioVttFiles || {}) };
+8267:                                      delete newVttFiles[lang];
+8268:                                      updates.audioVttFiles = newVttFiles;
+8313:                                      const newFiles = { ...(selectedNode.audioVttFiles || {}), [lang]: val };
+8314:                                      const updates: Partial<Node> = { audioVttFiles: newFiles };
+8319:                                      const newFiles = { ...(selectedNode.audioVttFiles || {}) };
+8320:                                      delete newFiles[lang];
+8321:                                      const updates: Partial<Node> = { audioVttFiles: newFiles };
+8542:                                  const newImages = { ...(selectedNode.displayImages || {}), [lang]: val };
+8543:                                  const updates: Partial<Node> = { displayImages: newImages };
+8548:                                  const newImages = { ...(selectedNode.displayImages || {}) };
+8549:                                  delete newImages[lang];
+8550:                                  const updates: Partial<Node> = { displayImages: newImages };
+9066:                                            const newLabels = { ...(btns[i].labels || {}), [lang]: e.target.value };
+9067:                                            btns[i] = { ...btns[i], labels: newLabels };
+9276:                              const btns = [...(selectedNode.routingConfig.buttons || []), { label: 'New Action' }];
+9439:              Inserting a new step between existing connected nodes will break some node connections. Are you sure you want to proceed?
+9658:                        const newHistory = [...future.slice(0, actualIdx).reverse(), currentState, ...history];
+9659:                        const newFuture = future.slice(actualIdx + 1);
+9662:                        setFuture(newFuture);
+9663:                        setHistory(newHistory);
+9718:                      const newFuture = [...stateJumpedOver, currentState, ...future];
+9719:                      const newHistory = history.slice(stateIndex + 1);
+9722:                      setFuture(newFuture);
+9723:                      setHistory(newHistory);
+9804:                ? "You're about to load a new project. You have unsaved changes in your current session. Would you like to proceed? You can always export your work first."
+9805:                : "You're returning to the welcome screen. You have changes that haven't been saved to disk. Are you sure you want to proceed? Your current session work might be lost if not exported."
+9830:                    // Reset project state and clear unsaved flag when returning to welcome screen
+9833:                    playWelcomeAudio(true);
+9903:  const [tz, setTz] = useState<string>(timezone || "America/New_York");
+9920:        throw new Error('NOT_SUPPORTED');
+9952:    const now = new Date();
+10231:                                  const newRules = [...recurRules];
+10232:                                  newRules[ruleIdx] = { ...rule, mode: 'Specific Times' };
+10233:                                  setRecurRules(newRules);
+10245:                                  const newRules = [...recurRules];
+10246:                                  newRules[ruleIdx] = { 
+10251:                                  setRecurRules(newRules);
+10270:                                    const newRules = [...recurRules];
+10271:                                    newRules[ruleIdx] = { ...rule, specificTimes: [...rule.specificTimes, '09:00'] };
+10272:                                    setRecurRules(newRules);
+10288:                                          const newTimes = [...rule.specificTimes];
+10289:                                          newTimes[idx] = e.target.value;
+10290:                                          const newRules = [...recurRules];
+10291:                                          newRules[ruleIdx] = { ...rule, specificTimes: newTimes };
+10292:                                          setRecurRules(newRules);
+10299:                                        const newTimes = rule.specificTimes.filter((_, i) => i !== idx);
+10300:                                        const newRules = [...recurRules];
+10301:                                        newRules[ruleIdx] = { ...rule, specificTimes: newTimes };
+10302:                                        setRecurRules(newRules);
+10320:                                    const newRules = [...recurRules];
+10321:                                    newRules[ruleIdx] = { 
+10325:                                    setRecurRules(newRules);
+10336:                                    const newRules = [...recurRules];
+10337:                                    newRules[ruleIdx] = { 
+10341:                                    setRecurRules(newRules);
+10352:                                    const newRules = [...recurRules];
+10353:                                    newRules[ruleIdx] = { 
+10357:                                    setRecurRules(newRules);
+10668:    const subsets = new Set<string>();
+11104:    const newAct: Act = {
+11106:      name: 'New Act',
+11107:      scenes: [{ id: `scene-${Date.now()}`, name: 'New Scene' }]
+11109:    recordChange("Add Act", "Created new act with default scene");
+11110:    setWorldStructure(prev => [...prev, newAct]);
+11128:    recordChange("Add Scene", `Added new scene to ${actId}`);
+11130:      a.id === actId ? { ...a, scenes: [...a.scenes, { id, name: 'New Scene' }] } : a
+11229:                  <Reorder.Group axis="y" values={preludeAct.scenes} onReorder={(newScenes) => {
+11231:                    setWorldStructure(prev => prev.map(a => a.id === 'prelude' ? { ...a, scenes: newScenes } : a));
+11262:          <Reorder.Group axis="y" values={worldStructure.filter(a => a.id !== 'prelude')} onReorder={(newActs) => {
+11265:            setWorldStructure(preludeGroup ? [preludeGroup, ...newActs] : newActs);
+11305:                  <Reorder.Group axis="y" values={act.scenes} onReorder={(newScenes) => {
+11307:                    setWorldStructure(prev => prev.map(a => a.id === act.id ? { ...a, scenes: newScenes } : a));
+11346:            Add New Act
+11445:                            const newImages = { ...(data.displayImages || {}), [lang]: val };
+11446:                            const updates: any = { displayImages: newImages };
+11452:                            const newImages = { ...(data.displayImages || {}) };
+11453:                            delete newImages[lang];
+11454:                            const updates: any = { displayImages: newImages };
+11533:                              const newLoops = { ...(sceneData.backgroundLoops || {}), [lang]: val };
+11534:                              const newLengths = { ...(sceneData.backgroundLoopLengths || {}), [lang]: sample ? sample.length : 15 };
+11537:                                backgroundLoops: newLoops,
+11538:                                backgroundLoopLengths: newLengths
+11545:                              const newLoops = { ...(sceneData.backgroundLoops || {}) };
+11546:                              delete newLoops[lang];
+11547:                              const newLengths = { ...(sceneData.backgroundLoopLengths || {}) };
+11548:                              delete newLengths[lang];
+11551:                                backgroundLoops: newLoops,
+11552:                                backgroundLoopLengths: newLengths
+11784:  const variablesMap = new Map<string, {
+11851:    const allValues = new Set<string>();
+11856:      const assignedNodes = Array.from(new Set(v.assignments.filter(a => a.value === value).map(a => a.nodeId)));
+11857:      const referencedNodes = Array.from(new Set(v.references.filter(r => r.value === value).map(r => r.nodeId)));
+12086:                          const newGfs = [...projectGeofences];
+12087:                          newGfs[i].name = e.target.value;
+12088:                          setProjectGeofences(newGfs);
+12095:                          const newGfs = projectGeofences.filter((_, idx) => idx !== i);
+12096:                          setProjectGeofences(newGfs);
+12109:                          const newGfs = [...projectGeofences];
+12110:                          newGfs[i].json = e.target.value;
+12111:                          setProjectGeofences(newGfs);
+12153:                        const newBcns = [...projectIBeacons];
+12154:                        newBcns[i].name = e.target.value;
+12155:                        setProjectIBeacons(newBcns);
+12164:                        const newBcns = [...projectIBeacons];
+12165:                        newBcns[i].major = parseInt(e.target.value) || 0;
+12166:                        setProjectIBeacons(newBcns);
+12176:                        const newBcns = [...projectIBeacons];
+12177:                        newBcns[i].minor = parseInt(e.target.value) || 0;
+12178:                        setProjectIBeacons(newBcns);
+12186:                        const newBcns = projectIBeacons.filter((_, idx) => idx !== i);
+12187:                        setProjectIBeacons(newBcns);
+12219:                           const newBc = [...projectBarcodes];
+12220:                           newBc[i].name = e.target.value;
+12221:                           setProjectBarcodes(newBc);
+12228:                           const newBc = projectBarcodes.filter((_, idx) => idx !== i);
+12229:                           setProjectBarcodes(newBc);
+12241:                           const newBc = [...projectBarcodes];
+12242:                           newBc[i].type = e.target.value as any;
+12243:                           setProjectBarcodes(newBc);
+12255:                           const newBc = [...projectBarcodes];
+12256:                           newBc[i].value = e.target.value;
+12257:                           setProjectBarcodes(newBc);

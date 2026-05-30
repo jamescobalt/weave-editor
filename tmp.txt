@@ -1,0 +1,119 @@
+543:              className={`w-full border p-2 text-[12px] font-mono outline-none rounded-sm cursor-pointer text-left flex items-center justify-between group transition-colors shadow-sm ${isDarkMode ? 'bg-[#151E30] border-[#2A2A2F] text-primary hover:border-primary/50' : 'bg-white border-gray-200 text-primary hover:border-primary/50'}`}
+546:              <Plus className={`size-3 transition-colors ${isDarkMode ? 'text-[#666]' : 'text-gray-300'} group-hover:text-primary`} />
+2552:            <div className="text-[12px] font-mono font-bold text-primary mt-0.5">
+2561:            <Music className={`size-3 ${isAudioPlaying ? 'text-primary animate-pulse' : (isDarkMode ? 'text-[#222]' : 'text-gray-200')}`} />
+2571:            <div className={`text-[9px] font-black uppercase tracking-widest mb-2 ${isDarkMode ? 'text-primary' : 'text-primary'}`}>
+2602:                        ? (isDarkMode ? 'bg-primary text-black border-primary' : 'bg-primary text-white border-primary') 
+6456:                    <div className={`p-6 rounded-2xl transition-all ${isDarkMode ? 'bg-[#2C2C2E] border-[#3C3C3E] text-white hover:bg-primary hover:text-black hover:scale-110 shadow-lg' : 'bg-gray-50 border border-gray-100 text-gray-700 hover:bg-primary hover:text-black hover:scale-110 shadow-md'}`}>
+6475:                    <div className={`p-6 rounded-2xl transition-all ${isDarkMode ? 'bg-[#2C2C2E] border-[#3C3C3E] text-white hover:bg-primary hover:text-black hover:scale-110 shadow-lg' : 'bg-gray-50 border border-gray-100 text-gray-700 hover:bg-primary hover:text-black hover:scale-110 shadow-md'}`}>
+6487:                    <div className={`p-6 rounded-2xl transition-all ${isDarkMode ? 'bg-[#2C2C2E] border-[#3C3C3E] text-white hover:bg-primary hover:text-black hover:scale-110 shadow-lg' : 'bg-gray-50 border border-gray-100 text-gray-700 hover:bg-primary hover:text-black hover:scale-110 shadow-md'}`}>
+6513:                    className={`text-[9px] uppercase font-bold tracking-[0.2em] text-primary px-4`}
+6595:                              <span className={`text-[10px] font-semibold uppercase tracking-widest ${isDarkMode ? 'text-primary' : 'text-primary'}`}>
+6654:                <ArrowRight className="size-5 text-primary opacity-30" />
+6675:                className={`flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#444] hover:text-primary' : 'text-gray-400 hover:text-primary'} transition-colors`}
+6954:              className={`flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider transition-all group cursor-pointer relative h-8 overflow-hidden pl-1 pr-1 ${isDarkMode ? 'text-[#888] hover:text-primary' : 'text-gray-500 hover:text-primary'}`}
+6974:                  <span className="group-hover:text-primary/60 transition-colors uppercase tracking-[0.2em]">
+6978:                  <span className="text-primary/80 group-hover:text-primary uppercase tracking-[0.2em]">
+7004:                    className={`p-1.5 rounded transition-colors group ${isDarkMode ? 'hover:bg-white/5 text-[#666] hover:text-primary' : 'hover:bg-gray-100 text-gray-400 hover:text-primary'}`}
+7018:                        <button onClick={() => setEditingEntity({ type: 'act', id: act.id })} className="opacity-0 group-hover/act:opacity-100 p-1 hover:text-primary transition-all">
+7027:                              className={`flex-1 text-left text-[11px] py-1 transition-colors ${currentSceneId === scene.id ? 'text-primary font-bold' : (isDarkMode ? 'text-[#888] hover:text-white' : 'text-gray-500 hover:text-gray-900')}`}
+7031:                            <button onClick={() => setEditingEntity({ type: 'scene', id: scene.id })} className="opacity-0 group-hover/scene:opacity-100 p-1 hover:text-primary transition-all text-[#666]">
+7056:                  <span className={`text-[10px] font-mono font-bold tracking-tight ${isDarkMode ? 'text-primary/70' : 'text-primary'}`}>
+7063:                    className={`p-2 rounded-full transition-colors flex items-center justify-center ${isDarkMode ? 'text-[#666] hover:text-white' : 'text-gray-400 hover:text-black'} ${selectedRun ? 'text-primary' : ''}`}
+7082:                              className="text-[9px] font-bold text-primary hover:underline"
+7100:                                      ? 'bg-primary/20 text-primary font-bold'
+7175:                  className={`h-[30px] w-[76px] justify-center transition-all text-[11px] font-black uppercase tracking-widest flex items-center gap-2 rounded-l-sm ${isPlaying ? 'bg-[#FF5252] text-white hover:bg-[#FF4040]' : 'bg-primary text-black hover:brightness-110'}`}
+7212:                                className={`w-full text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest rounded transition-colors flex items-center justify-between ${previewLanguage === lang ? 'bg-primary/20 text-primary' : (isDarkMode ? 'text-[#888] hover:bg-white/5 hover:text-white' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900')}`}
+7218:                                {lang === projectLanguages[0] && <span className="text-[7px] font-black bg-primary/10 text-primary px-1 rounded">DEF</span>}
+7301:                              <span className={`text-[10px] font-black uppercase tracking-wider ${isDarkMode ? 'text-primary' : 'text-indigo-600'}`}>Project {projectType === 'Individual' ? 'Estimated Length' : 'Length'}</span>
+7334:                        <div className="absolute top-0 left-0 right-0 h-[3px] bg-primary/20">
+7339:                            className="h-full bg-primary shadow-[0_0_12px_rgba(0,229,255,0.8)]"
+7346:                          <span className={`font-mono text-[9px] tracking-widest ${isActive ? 'text-primary' : (col.index === 0 && highlightedField === 'step-1' ? 'text-red-500 font-bold' : (isDarkMode ? 'text-[#555]' : 'text-gray-300'))}`}>
+7350:                            <span className={`font-mono text-[9px] font-bold ${isDarkMode ? 'text-primary/70' : 'text-primary'}`}>
+7373:                        className={`absolute right-4 p-1.5 rounded-sm cursor-pointer transition-all ${isDarkMode ? 'hover:bg-white/10 text-primary hover:text-white' : 'hover:bg-black/5 text-primary hover:text-primary-dark'} opacity-0 group-hover:opacity-100 z-50`}
+7429:                      className="w-full text-left px-4 py-2 text-[12px] text-[#E0E0E0] hover:bg-primary/20 hover:text-primary transition-colors flex items-center gap-2"
+7635:                     className="absolute border border-primary/50 bg-primary/10 pointer-events-none z-50"
+7689:                          className="absolute w-[220px] rounded-sm bg-primary/5 pointer-events-none z-0"
+8088:                    <div className={`text-[9px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-secondary' : 'text-primary'}`}>Entity</div>
+8099:                              ? 'text-primary bg-primary/10 shadow-inner' 
+8115:                        className={`w-full text-primary text-[14px] font-bold p-2 rounded-sm outline-none transition-colors border ${isDarkMode ? 'bg-[#111] border-[#222] focus:border-primary/50' : 'bg-gray-50 border-gray-100 focus:border-primary/50'}`}
+8169:                                    ? 'border-primary text-primary bg-primary/5 cursor-pointer' 
+8191:                    <Music className="size-3 text-primary" />
+8429:                            className={`w-full border p-2 text-[12px] font-mono outline-none rounded-sm ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F] text-primary focus:border-primary' : 'bg-gray-50 border-gray-100 text-primary focus:border-primary'}`}
+8444:                            className={`w-full border p-2 text-[12px] font-mono outline-none rounded-sm ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F] text-primary focus:border-primary' : 'bg-gray-50 border-gray-100 text-primary focus:border-primary'}`}
+8488:                        className={`flex-1 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded ${!selectedNode.displayRecentNodePhotoId ? 'bg-primary text-black' : isDarkMode ? 'text-[#888] hover:text-[#AAA]' : 'text-gray-500 hover:text-gray-700'}`}
+8494:                        className={`flex-1 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded ${selectedNode.displayRecentNodePhotoId ? 'bg-primary text-black' : isDarkMode ? 'text-[#888] hover:text-[#AAA]' : 'text-gray-500 hover:text-gray-700'}`}
+8693:                      <div className="flex items-center justify-between p-3 rounded border mb-4 mt-2 bg-primary/5 border-primary/20">
+8909:                            className={`flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider py-1 hover:text-white transition-colors ${isDarkMode ? 'text-primary/70' : 'text-primary'}`}
+9279:                            className={`w-full border border-dashed text-[10px] py-2 hover:text-primary hover:border-primary/50 transition-colors uppercase font-bold ${isDarkMode ? 'border-[#222] text-[#444]' : 'border-gray-200 text-gray-400'}`}
+9395:                              className={`w-full border border-dashed text-[9px] py-1.5 hover:text-primary hover:border-primary/50 transition-colors uppercase font-bold mt-1 ${isDarkMode ? 'border-[#222] text-[#333]' : 'border-gray-100 text-gray-300'}`}
+9437:            <h3 className="text-lg font-bold mb-2 text-primary">Insert Step?</h3>
+9455:                className="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-primary text-primary-foreground hover:bg-primary-dark rounded-sm transition-colors"
+9636:                <History className="size-5 text-primary" />
+9677:                            <div className={`text-[10px] font-bold group-hover:text-primary transition-colors uppercase tracking-widest ${isDarkMode ? 'text-[#444]' : 'text-gray-400'}`}>
+9681:                            <div className="text-[8px] font-black text-primary/40 uppercase tracking-tighter">Future</div>
+9693:                          <div className="p-2 bg-primary/10 rounded-full">
+9694:                            <Redo2 className="size-4 text-primary" />
+9702:                <div className="p-4 bg-primary/10 border border-primary/20 rounded flex items-center justify-between">
+9704:                    <div className="text-[10px] font-bold text-primary uppercase tracking-widest">Current State</div>
+9707:                  <div className="px-3 py-1 bg-primary text-black text-[10px] font-bold rounded-full uppercase tracking-tighter">Active</div>
+9739:                          <div className={`text-[10px] font-bold group-hover:text-primary transition-colors uppercase tracking-widest ${isDarkMode ? 'text-[#444]' : 'text-gray-400'}`}>
+9754:                        <div className="p-2 bg-primary/10 rounded-full">
+9755:                          <Undo2 className="size-4 text-primary" />
+9836:                className="flex-1 px-4 py-2.5 bg-primary text-black rounded-lg font-bold text-sm hover:scale-[1.02] active:scale-[0.98] transition-all shadow-lg shadow-primary/20"
+10031:            <h2 className="text-xs font-black uppercase tracking-[0.3em] text-primary flex items-center gap-1.5">
+10128:                      className="flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-primary hover:opacity-80 transition-opacity"
+10144:                              <Calendar className={`absolute left-2 top-1/2 -translate-y-1/2 size-3 pb-[1px] text-primary`} />
+10153:                              <Clock className={`absolute left-2 top-1/2 -translate-y-1/2 size-3 pb-[1px] text-primary`} />
+10181:                      className="flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-primary hover:opacity-80 transition-opacity"
+10213:                                        ? 'bg-primary border-primary text-black shadow-[0_0_10px_rgba(0,229,255,0.3)]' 
+10237:                                    ? 'bg-primary/10 border-primary text-primary'
+10255:                                    ? 'bg-primary/10 border-primary text-primary'
+10274:                                  className="text-[8px] font-black uppercase tracking-widest text-primary hover:opacity-80 transition-opacity"
+10283:                                      <Clock className={`absolute left-2 top-1/2 -translate-y-1/2 size-3 pb-[1px] text-primary`} />
+10398:                  <h3 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-primary' : 'text-primary'}`}>Local Project Directory</h3>
+10410:                        <Folder className={`size-3.5 ${isDarkMode ? 'text-primary/40' : 'text-primary/30'}`} />
+10418:                        className={`w-full pl-9 pr-3 py-3 text-[13px] outline-none transition-all font-mono border rounded-xs ${isDarkMode ? 'bg-[#1A1A1A] border-[#333] text-primary focus:border-primary focus:bg-[#1f1f1f] shadow-inner' : 'bg-white border-gray-200 text-primary focus:border-primary focus:shadow-md'}`} 
+10423:                      className={`px-4 flex items-center gap-2 border rounded-xs font-black text-[10px] uppercase tracking-widest transition-all active:scale-95 ${isDarkMode ? 'bg-[#1A1A1A] border-[#333] text-white hover:bg-primary hover:text-black hover:border-primary' : 'bg-white border-gray-200 text-gray-700 hover:bg-primary hover:text-black hover:border-primary shadow-sm'}`}
+10434:                <h3 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-primary' : 'text-primary'}`}>Supported Languages</h3>
+10468:                              className={`w-full flex items-center gap-3 px-4 py-2.5 text-[11px] font-bold uppercase transition-colors text-left ${isSelected ? 'bg-primary/10 text-primary' : (isDarkMode ? 'text-[#888] hover:bg-white/5 hover:text-white' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900')}`}
+10470:                              <div className={`size-3.5 rounded-xs border flex items-center justify-center transition-colors ${isSelected ? 'bg-primary border-primary' : (isDarkMode ? 'border-[#444]' : 'border-gray-200')}`}>
+10499:                          <span className={`text-[9px] font-black uppercase tracking-tight ${isDarkMode ? 'text-primary' : 'text-primary'}`}>{label.split(' (')[0]}</span>
+10501:                            <span className="text-[7px] font-black text-primary opacity-60 uppercase">Default</span>
+10524:                      className="rounded-sm border-gray-400 bg-transparent text-primary focus:ring-primary h-3 w-3"
+10555:            className="px-8 py-2 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all"
+10587:                  className="w-full py-3 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all active:scale-[0.98]"
+10719:          <h2 className="text-xs font-black uppercase tracking-[0.3em] text-primary">Appearance</h2>
+10730:                <h3 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-primary' : 'text-primary'}`}>Project Icon</h3>
+10760:                <h3 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-primary' : 'text-primary'}`}>Interface Colors</h3>
+10785:                <h3 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-primary' : 'text-primary'}`}>Default Button Styling</h3>
+10870:                <h3 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-primary' : 'text-primary'}`}>Typography</h3>
+11024:            className="px-8 py-2 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all"
+11049:                  className="w-full py-3 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all active:scale-[0.98]"
+11180:            <div className="p-2 bg-primary/10 rounded">
+11181:              <ListTree className="size-4 text-primary" />
+11208:                    className={`bg-transparent border-none font-black text-sm outline-none focus:text-primary transition-colors flex-1 uppercase tracking-widest ${isDarkMode ? 'text-white' : 'text-gray-900'}`}
+11213:                      className="p-1.5 hover:bg-primary/10 text-[#444] hover:text-primary rounded transition-colors"
+11220:                      className="p-1.5 hover:bg-primary/10 text-[#444] hover:text-primary rounded transition-colors"
+11239:                        <div className={`cursor-grab active:cursor-grabbing hover:text-primary/40 transition-colors ${isDarkMode ? 'text-[#222]' : 'text-gray-200'}`}>
+11245:                          className={`bg-transparent border-none text-[12px] outline-none transition-colors flex-1 ${currentSceneId === scene.id && currentActId === 'prelude' ? 'text-primary font-bold' : (isDarkMode ? 'text-[#555] focus:text-white' : 'text-gray-400 focus:text-gray-900')}`}
+11274:                  <div className="cursor-grab active:cursor-grabbing text-primary/20 hover:text-primary transition-colors">
+11283:                    className={`bg-transparent border-none font-black text-sm outline-none focus:text-primary transition-colors flex-1 uppercase tracking-widest ${isDarkMode ? 'text-white' : 'text-gray-900'}`}
+11288:                      className="p-1.5 hover:bg-primary/10 text-[#444] hover:text-primary rounded transition-colors"
+11315:                         <div className={`cursor-grab active:cursor-grabbing hover:text-primary/40 transition-colors ${isDarkMode ? 'text-[#222]' : 'text-gray-200'}`}>
+11321:                          className={`bg-transparent border-none text-[12px] outline-none transition-colors flex-1 ${currentSceneId === scene.id && currentActId === act.id ? 'text-primary font-bold' : (isDarkMode ? 'text-[#555] focus:text-white' : 'text-gray-400 focus:text-gray-900')}`}
+11343:            className="flex items-center gap-2 px-6 py-2 bg-primary/10 border border-primary/20 hover:border-primary/50 text-primary text-[11px] font-black tracking-[0.2em] uppercase rounded transition-all shadow-[0_0_15px_rgba(0,229,255,0.1)]"
+11398:          <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-primary">{entity.id === 'prelude' ? 'prelude' : entity.type} Settings</h2>
+11589:                      <span className={`text-[10px] font-mono font-bold ${isDarkMode ? 'text-primary' : 'text-primary'}`}>{sceneData.baseVolume ?? 100}%</span>
+11607:                      className={`w-full h-1.5 rounded-lg appearance-none cursor-pointer accent-primary ${isDarkMode ? 'bg-white/10' : 'bg-primary/20'}`}
+11745:        <span className={`font-mono text-[8px] font-bold transition-colors ${isDarkMode ? 'text-[#888] group-hover:text-primary' : 'text-gray-300 group-hover:text-primary'}`}>
+11761:        <div className="text-[8px] text-primary/60 font-mono tracking-tighter uppercase whitespace-nowrap">DUR: {node.duration.toFixed(1)}s</div>
+11840:        className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition-colors group/node relative ${isDarkMode ? 'bg-primary/10 text-primary hover:bg-primary hover:text-black' : 'bg-[#00A3B0]/10 text-[#00A3B0] hover:bg-[#00A3B0] hover:text-white'}`}
+11907:            <h2 className="text-xs font-black uppercase tracking-[0.3em] text-primary">Variables</h2>
+11959:                                <td className={`w-1/3 py-4 px-4 align-top font-mono text-[11px] font-bold border-l break-all ${isDarkMode ? 'text-primary border-[rgba(249, 250, 251, 0.14)]/50' : 'text-[#00A3B0] border-gray-100'}`}>
+12047:            <Target className="size-5 text-primary" />
+12048:            <h2 className="text-xs font-black uppercase tracking-[0.3em] text-primary">Target Routing Setup</h2>
+12123:                    className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-primary hover:text-white transition-colors"
+12198:                className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-primary hover:text-white transition-colors"
+12268:                    className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-primary hover:text-white transition-colors"
+12295:                    <span className={`text-[10px] font-mono ${isDarkMode ? 'text-primary' : 'text-primary'}`}>{projectPhotoConfig.jpegQuality.toFixed(2)}</span>

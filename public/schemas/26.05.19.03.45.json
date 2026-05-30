@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://CleverAdventure.com/project-26.05.19.03.45.schema.json",
+  "title": "Weave Project Schema 26.05.19.03.45",
+  "description": "Schema for Weave 26.05.19.03.45 projects (Set Variable in Assign Node)",
+  "type": "object",
+  "required": ["projectName", "acts", "schemaVersion"],
+  "properties": {
+    "projectName": { "type": "string" },
+    "description": { "type": "string" },
+    "accessCode": { "type": "string" },
+    "authors": { "type": "string" },
+    "acts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "scenes"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "displayImage": { "type": "string" },
+          "displayImages": { "type": "object" },
+          "scenes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "name", "nodes"],
+              "properties": {
+                "id": { "type": "string" },
+                "name": { "type": "string" },
+                "displayImage": { "type": "string" },
+                "displayImages": { "type": "object" },
+                "backgroundLoop": { "type": "string" },
+                "backgroundLoops": { "type": "object" },
+                "backgroundLoopLengths": { "type": "object" },
+                "fadeInEnabled": { "type": "boolean" },
+                "fadeIn": { "type": "number" },
+                "fadeOutEnabled": { "type": "boolean" },
+                "fadeOut": { "type": "number" },
+                "nodes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["id", "title", "routingType"],
+                    "properties": {
+                      "id": { "type": "string" },
+                      "sceneId": { "type": "string" },
+                      "code": { "type": "string" },
+                      "title": { "type": "string" },
+                      "titles": { "type": "object" },
+                      "description": { "type": "string" },
+                      "descriptions": { "type": "object" },
+                      "columnIndex": { "type": "number" },
+                      "slotIndex": { "type": "number" },
+                      "timecode": { "type": "number" },
+                      "duration": { "type": "number" },
+                      "audioFile": { "type": "string" },
+                      "audioFileLength": { "type": "number" },
+                      "routingType": { "enum": ["Assign Node", "Buttons", "Variable"] },
+                      "routingConfig": { 
+                        "type": "object",
+                        "properties": {
+                          "assignedNodeId": { "type": "string" },
+                          "buttons": { "type": "array" },
+                          "variableName": { "type": "string" },
+                          "variableValue": { "type": "string" },
+                          "variableMappings": { "type": "array" }
+                        }
+                      },
+                      "audioFiles": { "type": "object" },
+                      "audioFileLengths": { "type": "object" },
+                      "displayImages": { "type": "object" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "selectedActId": { "type": "string" },
+    "projectScheduleType": { "enum": ["User initiated", "Specified times", "Recurring"] },
+    "projectSpecifiedTimes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "date": { "type": "string" },
+          "time": { "type": "string" }
+        }
+      }
+    },
+    "projectRecurringConfig": { "type": "array" },
+    "projectLanguages": { "type": "array", "items": { "type": "string" } },
+    "projectButtonStyling": {
+      "type": "object",
+      "properties": {
+        "bgHex": { "type": "string" },
+        "labelHex": { "type": "string" },
+        "borderHex": { "type": "string" },
+        "borderWidth": { "type": "number" },
+        "borderRadius": { "type": "number" }
+      }
+    },
+    "projectIcon": { "type": "string" },
+    "interfaceColors": {
+      "type": "object",
+      "properties": {
+        "background": { "type": "string" },
+        "highlights": { "type": "string" },
+        "headings": { "type": "string" },
+        "text": { "type": "string" }
+      }
+    },
+    "schemaVersion": { "const": "26.05.19.03.45" },
+    "version": { "type": "string" },
+    "exportedAt": { "type": "string", "format": "date-time" }
+  }
+}

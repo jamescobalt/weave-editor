@@ -1,0 +1,30 @@
+1697:    if (remaining === 0 && currentNode.routingType === 'Buttons' && currentNode.routingConfig.buttons?.length) {
+1744:            {currentNode?.routingType === 'Buttons' && (
+1815:            {currentNode?.routingType === 'Buttons' && (
+2444:          if (n.routingType === 'Assign Node' && n.routingConfig.assignedNodeId === draggingNodeId) needsReset = true;
+2445:          if (n.routingType === 'Buttons' && n.routingConfig.buttons?.some(b => b.nextNodeId === draggingNodeId)) needsReset = true;
+2446:          if (n.routingType === 'Variable' && n.routingConfig.variableMappings?.some(m => m && m.nodeId === draggingNodeId)) needsReset = true;
+2844:        if (node.routingType === 'Assign Node') {
+2846:        } else if (node.routingType === 'Buttons') {
+2855:        } else if (node.routingType === 'Variable') {
+3079:    if (node.routingType === 'Assign Node') {
+3081:    } else if (node.routingType === 'Buttons') {
+3083:    } else if (node.routingType === 'Variable') {
+3177:      if (node.routingType === 'Assign Node') {
+3189:      } else if (node.routingType === 'Buttons') {
+3201:      } else if (node.routingType === 'Variable') {
+3505:      if (node.routingType === 'Assign Node' && config.assignedNodeId) {
+3511:      } else if (node.routingType === 'Buttons' && config.buttons?.length) {
+3520:      } else if (node.routingType === 'Variable' && config.variableMappings?.length) {
+3563:      if (newNode.routingType === 'Assign Node' && config.assignedNodeId) {
+3569:      } else if (newNode.routingType === 'Buttons' && config.buttons?.length) {
+3580:      } else if (newNode.routingType === 'Variable' && config.variableMappings?.length) {
+4483:                    if (source.routingType === 'Assign Node') {
+4487:                    } else if (source.routingType === 'Buttons') {
+4493:                    } else if (source.routingType === 'Variable') {
+4524:                      const isSingleRelevantPath = isExecuting && source.routingType === 'Assign Node';
+5027:                    {selectedNode.routingType === 'Assign Node' && (
+5063:                    {selectedNode.routingType === 'Buttons' && (
+5351:                    {selectedNode.routingType === 'Variable' && (
+7176:    if (node.routingType === 'Buttons' && node.routingConfig.buttons) {
+7184:    if (node.routingType === 'Variable' && node.routingConfig.variableName) {

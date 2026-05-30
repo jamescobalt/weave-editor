@@ -1,0 +1,4 @@
+3265:  const playWelcomeAudio = (isShort: boolean) => {
+3286:      playWelcomeAudio(false);
+6781:                  playWelcomeAudio(true);
+9833:                    playWelcomeAudio(true);

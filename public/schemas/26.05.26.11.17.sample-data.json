@@ -1,0 +1,2594 @@
+{
+  "projectName": "Sample Project",
+  "description": "This sample project charts a narrative journey structure based on the classic template of the hero's journey. It guides travelers from their modest beginnings, through tests, allies, and enemies, to their final transformation. It showcases the core narrative branchings and target routing mechanisms of the engine.",
+  "accessCode": "ADVENTURE123",
+  "authors": "Jane Doe, John Smith, Alice Johnson. Audio Licenses: CC-BY-SA 4.0 (Ambient Soundscapes), VFX Licenses: Royalty-Free Standard Commercial License.",
+  "acts": [
+    {
+      "id": "prelude",
+      "name": "Prelude",
+      "displayImage": "",
+      "scenes": [
+        {
+          "id": "scene-prelude-1",
+          "name": "Waiting Sequence",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "id": "act-1",
+      "name": "The Departure",
+      "displayImage": "new-chapter.jpg",
+      "displayImages": {
+        "en-US": "new-chapter.jpg",
+        "es-419": "new-chapter.jpg"
+      },
+      "scenes": [
+        {
+          "id": "scene-1-1",
+          "name": "The Ordinary World",
+          "displayImage": "book-reading.jpg",
+          "displayImages": {
+            "en-US": "book-reading.jpg",
+            "es-419": "book-reading.jpg"
+          },
+          "backgroundLoop": "stratosphere-music.wav",
+          "backgroundLoops": {
+            "en-US": "stratosphere-music.wav",
+            "es-419": "stratosphere-music.wav"
+          },
+          "fadeInEnabled": true,
+          "fadeIn": 2000,
+          "fadeOutEnabled": true,
+          "fadeOut": 1500,
+          "nodes": [
+            {
+              "id": "1",
+              "sceneId": "scene-1-1",
+              "code": "101",
+              "title": "Awakening",
+              "titles": {
+                "en-US": "Awakening",
+                "es-419": "El Despertar"
+              },
+              "description": "The protagonist wakes up in their humble village home.",
+              "descriptions": {
+                "en-US": "The protagonist wakes up in their humble village home.",
+                "es-419": "El protagonista despierta en su humilde hogar del pueblo."
+              },
+              "columnIndex": 0,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 11,
+              "status": "IDLE",
+              "audioFile": "dwc-narrator.wav",
+              "audioFiles": {
+                "en-US": "dwc-narrator.wav",
+                "es-419": "dwc-narrator-es.wav"
+              },
+              "audioFileLength": 11,
+              "audioHold": 0,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "2"
+              }
+            },
+            {
+              "id": "2",
+              "sceneId": "scene-1-1",
+              "code": "102",
+              "title": "Village Market",
+              "titles": {
+                "en-US": "Village Market",
+                "es-419": "Mercado del Pueblo"
+              },
+              "description": "A bustling market scene where the player makes their first choice.",
+              "descriptions": {
+                "en-US": "A bustling market scene where the player makes their first choice.",
+                "es-419": "Una escena de mercado bulliciosa donde el jugador toma su primera decisión."
+              },
+              "displayImage": "book-reading.jpg",
+              "displayImages": {
+                "en-US": "book-reading.jpg",
+                "es-419": "book-reading.jpg"
+              },
+              "columnIndex": 1,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 11,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFiles": {
+                "en-US": "funky-loop.wav",
+                "es-419": "funky-loop.wav"
+              },
+              "audioFileLength": 8,
+              "audioHold": 3000,
+              "backgroundVolume": 80,
+              "routingType": "Buttons",
+              "routingConfig": {
+                "waitForUserInput": false,
+                "buttons": [
+                  {
+                    "label": "Buy Map",
+                    "labels": {
+                      "en-US": "Buy Map",
+                      "es-419": "Comprar Mapa"
+                    },
+                    "nextNodeId": "3",
+                    "bgHex": "#00E5FF",
+                    "labelHex": "#000000",
+                    "sfx": "confirmation_001.ogg",
+                    "variableName": "has_map",
+                    "variableValue": "true"
+                  },
+                  {
+                    "label": "Buy Rations",
+                    "labels": {
+                      "en-US": "Buy Rations",
+                      "es-419": "Comprar Raciones"
+                    },
+                    "nextNodeId": "4",
+                    "bgHex": "#FF5252",
+                    "labelHex": "#FFFFFF",
+                    "sfx": "confirmation_004.ogg",
+                    "variableName": "has_rations",
+                    "variableValue": "true"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "3",
+              "sceneId": "scene-1-1",
+              "code": "103A",
+              "title": "The Cartographer",
+              "titles": {
+                "en-US": "The Cartographer",
+                "es-419": "El Cartógrafo"
+              },
+              "description": "Gaining a map of the forbidden lands.",
+              "descriptions": {
+                "en-US": "Gaining a map of the forbidden lands.",
+                "es-419": "Obteniendo un mapa de las tierras prohibidas."
+              },
+              "displayImage": "book-reading.jpg",
+              "displayImages": {
+                "en-US": "book-reading.jpg",
+                "es-419": "book-reading.jpg"
+              },
+              "columnIndex": 2,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioHold": 2000,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "5"
+              }
+            },
+            {
+              "id": "4",
+              "sceneId": "scene-1-1",
+              "code": "103B",
+              "title": "The Baker",
+              "titles": {
+                "en-US": "The Baker",
+                "es-419": "El Panadero"
+              },
+              "description": "Fresh bread for the long road ahead.",
+              "descriptions": {
+                "en-US": "Fresh bread for the long road ahead.",
+                "es-419": "Pan fresco para el largo camino que viene."
+              },
+              "displayImage": "ace-card.jpg",
+              "displayImages": {
+                "en-US": "ace-card.jpg",
+                "es-419": "ace-card.jpg"
+              },
+              "columnIndex": 2,
+              "slotIndex": 1,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFiles": {
+                "en-US": "funky-loop.wav",
+                "es-419": "funky-loop.wav"
+              },
+              "audioFileLength": 8,
+              "audioHold": 4000,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "5"
+              }
+            },
+            {
+              "id": "5",
+              "sceneId": "scene-1-1",
+              "code": "104",
+              "title": "The Strange Artifact",
+              "titles": {
+                "en-US": "The Strange Artifact",
+                "es-419": "El Artefacto Extraño"
+              },
+              "description": "Finding something that doesn't belong in this world.",
+              "descriptions": {
+                "en-US": "Finding something that doesn't belong in this world.",
+                "es-419": "Encontrando algo que no pertenece a este mundo."
+              },
+              "displayImage": "puzzle.jpg",
+              "displayImages": {
+                "en-US": "puzzle.jpg",
+                "es-419": "puzzle.jpg"
+              },
+              "columnIndex": 3,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 15,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioHold": 5000,
+              "backgroundVolume": 100,
+              "routingType": "Photo",
+              "routingConfig": {
+                "photoUiPreview": "Both Cameras",
+                "photoCapture": "Back Camera",
+                "photoNextNodeId": "6"
+              }
+            },
+            {
+              "id": "6",
+              "sceneId": "scene-1-1",
+              "code": "105",
+              "title": "Boundary Sensor",
+              "titles": {
+                "en-US": "Boundary Sensor",
+                "es-419": "Sensor de Frontera"
+              },
+              "description": "The automated perimeter grid scans your geolocation details.",
+              "descriptions": {
+                "en-US": "The automated perimeter grid scans your geolocation details.",
+                "es-419": "La red de perímetro automatizada escanea tus detalles de geolocalización."
+              },
+              "displayRecentNodePhotoId": "5",
+              "columnIndex": 4,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 10,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioHold": 0,
+              "backgroundVolume": 100,
+              "routingType": "Geofence",
+              "routingConfig": {
+                "geofenceId": "gf-village",
+                "geofenceInsideNodeId": "7A",
+                "geofenceOutsideNodeId": "7B"
+              }
+            },
+            {
+              "id": "7A",
+              "sceneId": "scene-1-1",
+              "code": "106A",
+              "title": "Within the Village Gates",
+              "titles": {
+                "en-US": "Within the Village Gates",
+                "es-419": "Dentro de las Puertas del Pueblo"
+              },
+              "description": "You remain safely within the established boundary lines.",
+              "descriptions": {
+                "en-US": "You remain safely within the established boundary lines.",
+                "es-419": "Permaneces a salvo dentro de las líneas de frontera establecidas."
+              },
+              "displayImage": "book-reading.jpg",
+              "displayImages": {
+                "en-US": "book-reading.jpg",
+                "es-419": "book-reading.jpg"
+              },
+              "columnIndex": 5,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "dwc-narrator.wav",
+              "audioFiles": {
+                "en-US": "dwc-narrator.wav",
+                "es-419": "dwc-narrator.wav"
+              },
+              "audioFileLength": 11,
+              "audioHold": 1000,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "8"
+              }
+            },
+            {
+              "id": "7B",
+              "sceneId": "scene-1-1",
+              "code": "106B",
+              "title": "Outside Village Wall",
+              "titles": {
+                "en-US": "Outside Village Wall",
+                "es-419": "Fuera del Muro del Pueblo"
+              },
+              "description": "A structural alarm triggers as you exit the safe zone.",
+              "descriptions": {
+                "en-US": "A structural alarm triggers as you exit the safe zone.",
+                "es-419": "Se activa una alarma estructural al salir de la zona segura."
+              },
+              "displayImage": "mystery-man.jpg",
+              "displayImages": {
+                "en-US": "mystery-man.jpg",
+                "es-419": "mystery-man.jpg"
+              },
+              "columnIndex": 5,
+              "slotIndex": 1,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFiles": {
+                "en-US": "funky-loop.wav",
+                "es-419": "funky-loop.wav"
+              },
+              "audioFileLength": 8,
+              "audioHold": 4000,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "8"
+              }
+            },
+            {
+              "id": "8",
+              "sceneId": "scene-1-1",
+              "code": "107",
+              "title": "The Market Square Beacon",
+              "titles": {
+                "en-US": "The Market Square Beacon",
+                "es-419": "Faro de la Plaza del Mercado"
+              },
+              "description": "The telemetry scanner evaluates the local trading beacon signal.",
+              "descriptions": {
+                "en-US": "The telemetry scanner evaluates the local trading beacon signal.",
+                "es-419": "El escáner de telemetría evalúa la señal de faro comercial local."
+              },
+              "displayImage": "puzzle.jpg",
+              "displayImages": {
+                "en-US": "puzzle.jpg",
+                "es-419": "puzzle.jpg"
+              },
+              "columnIndex": 6,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 10,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioHold": 0,
+              "backgroundVolume": 100,
+              "routingType": "iBeacon",
+              "routingConfig": {
+                "iBeaconId": "beacon-market",
+                "iBeaconImmediateNodeId": "9A",
+                "iBeaconNearNodeId": "9B",
+                "iBeaconFarNodeId": "9C",
+                "iBeaconUnknownNodeId": "9D"
+              }
+            },
+            {
+              "id": "9A",
+              "sceneId": "scene-1-1",
+              "code": "108-IM",
+              "title": "At the Market Pedestal",
+              "titles": {
+                "en-US": "At the Market Pedestal",
+                "es-419": "En el Pedestal de Mercado"
+              },
+              "description": "You are directly next to the local trade beacon, receiving immediate telemetry and data.",
+              "descriptions": {
+                "en-US": "You are directly next to the local trade beacon, receiving immediate telemetry and data.",
+                "es-419": "Estás justo al lado del faro comercial local, recibiendo telemetría y datos inmediatos."
+              },
+              "displayImage": "book-reading.jpg",
+              "displayImages": {
+                "en-US": "book-reading.jpg",
+                "es-419": "book-reading.jpg"
+              },
+              "columnIndex": 7,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "dwc-narrator.wav",
+              "audioFiles": {
+                "en-US": "dwc-narrator.wav",
+                "es-419": "dwc-narrator.wav"
+              },
+              "audioFileLength": 11,
+              "audioHold": 1000,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene"
+              }
+            },
+            {
+              "id": "9B",
+              "sceneId": "scene-1-1",
+              "code": "108-NR",
+              "title": "Walking Near the Beacon",
+              "titles": {
+                "en-US": "Walking Near the Beacon",
+                "es-419": "Caminando Cerca del Faro"
+              },
+              "description": "You catch a strong signal of the Market Beacon close by within the active zone.",
+              "descriptions": {
+                "en-US": "You catch a strong signal of the Market Beacon close by within the active zone.",
+                "es-419": "Atrapas una señal fuerte del faro de mercado cerca dentro de la zona de actividad."
+              },
+              "displayImage": "puzzle.jpg",
+              "displayImages": {
+                "en-US": "puzzle.jpg",
+                "es-419": "puzzle.jpg"
+              },
+              "columnIndex": 7,
+              "slotIndex": 1,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioHold": 2000,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene"
+              }
+            },
+            {
+              "id": "9C",
+              "sceneId": "scene-1-1",
+              "code": "108-FR",
+              "title": "Distant Beacon Pulse",
+              "titles": {
+                "en-US": "Distant Beacon Pulse",
+                "es-419": "Pulso del Faro Distante"
+              },
+              "description": "The trading beacon signal registers faintly, near the absolute outer limits of town.",
+              "descriptions": {
+                "en-US": "The trading beacon signal registers faintly, near the absolute outer limits of town.",
+                "es-419": "La señal del faro comercial se registra tenuemente cerca de los límites exteriores absolutos."
+              },
+              "displayImage": "ace-card.jpg",
+              "displayImages": {
+                "en-US": "ace-card.jpg",
+                "es-419": "ace-card.jpg"
+              },
+              "columnIndex": 7,
+              "slotIndex": 2,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFiles": {
+                "en-US": "funky-loop.wav",
+                "es-419": "funky-loop.wav"
+              },
+              "audioFileLength": 8,
+              "audioHold": 4000,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene"
+              }
+            },
+            {
+              "id": "9D",
+              "sceneId": "scene-1-1",
+              "code": "108-UK",
+              "title": "No Beacon Signal",
+              "titles": {
+                "en-US": "No Beacon Signal",
+                "es-419": "Sin Señal del Faro"
+              },
+              "description": "The active beacon is completely undetected in your immediate vicinity.",
+              "descriptions": {
+                "en-US": "The active beacon is completely undetected in your immediate vicinity.",
+                "es-419": "El faro activo está completamente fuera de rango de detección en tu vecindad."
+              },
+              "displayImage": "mystery-man.jpg",
+              "displayImages": {
+                "en-US": "mystery-man.jpg",
+                "es-419": "mystery-man.jpg"
+              },
+              "columnIndex": 7,
+              "slotIndex": 3,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFiles": {
+                "en-US": "funky-loop.wav",
+                "es-419": "funky-loop.wav"
+              },
+              "audioFileLength": 8,
+              "audioHold": 4000,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene"
+              }
+            }
+          ]
+        },
+        {
+          "id": "scene-1-2",
+          "name": "Call to Adventure",
+          "displayImage": "mystery-man.jpg",
+          "displayImages": {
+            "en-US": "mystery-man.jpg",
+            "es-419": "mystery-man.jpg"
+          },
+          "backgroundLoop": "funky-loop.wav",
+          "backgroundLoops": {
+            "en-US": "funky-loop.wav",
+            "es-419": "funky-loop.wav"
+          },
+          "fadeInEnabled": true,
+          "fadeIn": 3000,
+          "nodes": [
+            {
+              "id": "10",
+              "sceneId": "scene-1-2",
+              "code": "201",
+              "title": "Elder's Summons",
+              "titles": {
+                "en-US": "Elder's Summons",
+                "es-419": "El Llamado del Anciano"
+              },
+              "description": "The village elder reveals the purpose of your journey.",
+              "descriptions": {
+                "en-US": "The village elder reveals the purpose of your journey.",
+                "es-419": "El anciano del pueblo revela el propósito de tu viaje."
+              },
+              "displayImage": "mystery-man.jpg",
+              "displayImages": {
+                "en-US": "mystery-man.jpg",
+                "es-419": "mystery-man.jpg"
+              },
+              "columnIndex": 0,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 15,
+              "status": "IDLE",
+              "audioFile": "dwc-narrator.wav",
+              "audioFiles": {
+                "en-US": "dwc-narrator.wav",
+                "es-419": "dwc-narrator-es.wav"
+              },
+              "audioFileLength": 11,
+              "audioHold": 4000,
+              "backgroundVolume": 60,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "11"
+              }
+            },
+            {
+              "id": "11",
+              "sceneId": "scene-1-2",
+              "code": "202",
+              "title": "The Intersection",
+              "titles": {
+                "en-US": "The Intersection",
+                "es-419": "La Intersección"
+              },
+              "description": "Does the guide help you, or are you lost?",
+              "descriptions": {
+                "en-US": "Does the guide help you, or are you lost?",
+                "es-419": "¿Te ayuda el guía, o estás perdido?"
+              },
+              "displayImage": "think-outside-the-box.jpg",
+              "displayImages": {
+                "en-US": "think-outside-the-box.jpg",
+                "es-419": "think-outside-the-box.jpg"
+              },
+              "columnIndex": 1,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 5,
+              "status": "IDLE",
+              "audioFile": "None",
+              "audioFileLength": 0,
+              "audioHold": 5000,
+              "routingType": "Variable",
+              "routingConfig": {
+                "variableName": "has_map",
+                "variableMappings": [
+                  {
+                    "value": "true",
+                    "nodeId": "12"
+                  },
+                  {
+                    "value": "false",
+                    "nodeId": "13"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "12",
+              "sceneId": "scene-1-2",
+              "code": "203A",
+              "title": "Guided Path",
+              "titles": {
+                "en-US": "Guided Path",
+                "es-419": "Camino Guiado"
+              },
+              "description": "With the map, the journey across the boundary is clear.",
+              "descriptions": {
+                "en-US": "With the map, the journey across the boundary is clear.",
+                "es-419": "Con el mapa, el viaje a través del límite es claro."
+              },
+              "displayImage": "mystery-man.jpg",
+              "displayImages": {
+                "en-US": "mystery-man.jpg",
+                "es-419": "mystery-man.jpg"
+              },
+              "columnIndex": 2,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioHold": 2000,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "14"
+              }
+            },
+            {
+              "id": "13",
+              "sceneId": "scene-1-2",
+              "code": "203B",
+              "title": "Into the Fog",
+              "titles": {
+                "en-US": "Into the Fog",
+                "es-419": "Hacia la Niebla"
+              },
+              "description": "Without a map, you wander blindly into the unknown.",
+              "descriptions": {
+                "en-US": "Without a map, you wander blindly into the unknown.",
+                "es-419": "Sin un mapa, deambulas ciegamente hacia lo desconocido."
+              },
+              "displayImage": "looping-moon.mp4",
+              "displayImages": {
+                "en-US": "looping-moon.mp4",
+                "es-419": "looping-moon.mp4"
+              },
+              "columnIndex": 2,
+              "slotIndex": 1,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFiles": {
+                "en-US": "funky-loop.wav",
+                "es-419": "funky-loop.wav"
+              },
+              "audioFileLength": 8,
+              "audioHold": 4000,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "14"
+              }
+            },
+            {
+              "id": "14",
+              "sceneId": "scene-1-2",
+              "code": "204",
+              "title": "The Forest Edge",
+              "titles": {
+                "en-US": "The Forest Edge",
+                "es-419": "El Borde del Bosque"
+              },
+              "description": "Where the safe lands end and the mystery begins.",
+              "descriptions": {
+                "en-US": "Where the safe lands end and the mystery begins.",
+                "es-419": "Donde terminan las tierras seguras y comienza el misterio."
+              },
+              "displayImage": "looping-moon.mp4",
+              "displayImages": {
+                "en-US": "looping-moon.mp4",
+                "es-419": "looping-moon.mp4"
+              },
+              "columnIndex": 3,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 10,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioFileLengths": {
+                "en-US": 10,
+                "es-419": 10
+              },
+              "routingType": "Barcode",
+              "routingConfig": {
+                "barcodeRoutes": [
+                  {
+                    "id": "br-forest-1",
+                    "barcodeId": "bc-dragon",
+                    "nextNodeId": "next-scene",
+                    "variableName": "found_dragon",
+                    "variableValue": "true"
+                  }
+                ],
+                "unknownBarcodeNodeId": "next-scene"
+              }
+            }
+          ]
+        },
+        {
+          "id": "scene-1-3",
+          "name": "Crossing the Threshold",
+          "displayImage": "looping-moon.mp4",
+          "displayImages": {
+            "en-US": "looping-moon.mp4",
+            "es-419": "looping-moon.mp4"
+          },
+          "backgroundLoop": "stratosphere-music.wav",
+          "backgroundLoops": {
+            "en-US": "stratosphere-music.wav",
+            "es-419": "stratosphere-music.wav"
+          },
+          "nodes": [
+            {
+              "id": "15",
+              "sceneId": "scene-1-3",
+              "code": "301",
+              "title": "The Gatekeeper",
+              "titles": {
+                "en-US": "The Gatekeeper",
+                "es-419": "El Guardián"
+              },
+              "description": "The final guardian of the boundary.",
+              "descriptions": {
+                "en-US": "The final guardian of the boundary.",
+                "es-419": "El guardián final del límite."
+              },
+              "displayImage": "ace-card.jpg",
+              "displayImages": {
+                "en-US": "ace-card.jpg",
+                "es-419": "ace-card.jpg"
+              },
+              "columnIndex": 0,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 15,
+              "status": "IDLE",
+              "audioFile": "dwc-narrator.wav",
+              "audioFiles": {
+                "en-US": "dwc-narrator.wav",
+                "es-419": "dwc-narrator-es.wav"
+              },
+              "audioFileLength": 11,
+              "audioHold": 4000,
+              "routingType": "Buttons",
+              "routingConfig": {
+                "buttons": [
+                  {
+                    "label": "Reason",
+                    "labels": {
+                      "en-US": "Reason",
+                      "es-419": "Razonar"
+                    },
+                    "nextNodeId": "16A",
+                    "variableName": "alignment",
+                    "variableValue": "diplomatic"
+                  },
+                  {
+                    "label": "Force",
+                    "labels": {
+                      "en-US": "Force",
+                      "es-419": "Fuerza"
+                    },
+                    "nextNodeId": "16B",
+                    "variableName": "alignment",
+                    "variableValue": "aggressive"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "16A",
+              "sceneId": "scene-1-3",
+              "code": "302A",
+              "title": "The Great Wall (Diplomatic)",
+              "titles": {
+                "en-US": "The Great Wall (Diplomatic)",
+                "es-419": "La Gran Muralla (Diplomática)"
+              },
+              "description": "The gate opens peacefully as you explain your quest.",
+              "descriptions": {
+                "en-US": "The gate opens peacefully as you explain your quest.",
+                "es-419": "La puerta se abre pacíficamente mientras explicas tu búsqueda."
+              },
+              "displayImage": "puzzle.jpg",
+              "displayImages": {
+                "en-US": "puzzle.jpg",
+                "es-419": "puzzle.jpg"
+              },
+              "columnIndex": 1,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 12,
+              "audioFileLengths": {
+                "en-US": 12,
+                "es-419": 12
+              },
+              "routingType": "Buttons",
+              "routingConfig": {
+                "buttons": [
+                  {
+                    "label": "Climb",
+                    "labels": {
+                      "en-US": "Climb",
+                      "es-419": "Escalar"
+                    },
+                    "nextNodeId": "17A"
+                  },
+                  {
+                    "label": "Search",
+                    "labels": {
+                      "en-US": "Search",
+                      "es-419": "Buscar"
+                    },
+                    "nextNodeId": "17B"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "16B",
+              "sceneId": "scene-1-3",
+              "code": "302B",
+              "title": "The Great Wall (Forced)",
+              "titles": {
+                "en-US": "The Great Wall (Forced)",
+                "es-419": "La Gran Muralla (Forzada)"
+              },
+              "description": "The gate groans under the pressure of your strength.",
+              "descriptions": {
+                "en-US": "The gate groans under the pressure of your strength.",
+                "es-419": "La puerta gime bajo la presión de tu fuerza."
+              },
+              "displayImage": "puzzle.jpg",
+              "displayImages": {
+                "en-US": "puzzle.jpg",
+                "es-419": "puzzle.jpg"
+              },
+              "columnIndex": 1,
+              "slotIndex": 1,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFiles": {
+                "en-US": "funky-loop.wav",
+                "es-419": "funky-loop.wav"
+              },
+              "audioFileLength": 12,
+              "audioFileLengths": {
+                "en-US": 12,
+                "es-419": 12
+              },
+              "routingType": "Buttons",
+              "routingConfig": {
+                "buttons": [
+                  {
+                    "label": "Tunnel",
+                    "labels": {
+                      "en-US": "Tunnel",
+                      "es-419": "Túnel"
+                    },
+                    "nextNodeId": "17A"
+                  },
+                  {
+                    "label": "Battering Ram",
+                    "labels": {
+                      "en-US": "Battering Ram",
+                      "es-419": "Ariete"
+                    },
+                    "nextNodeId": "17B"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "17A",
+              "sceneId": "scene-1-3",
+              "code": "303A",
+              "title": "Entering the Unknown (Path A)",
+              "titles": {
+                "en-US": "Entering the Unknown (Path A)",
+                "es-419": "Entrando a lo Desconocido (Camino A)"
+              },
+              "description": "The first steps into the new world via high ground.",
+              "descriptions": {
+                "en-US": "The first steps into the new world via high ground.",
+                "es-419": "Los primeros pasos en el nuevo mundo por terreno elevado."
+              },
+              "displayImage": "looping-moon.mp4",
+              "displayImages": {
+                "en-US": "looping-moon.mp4",
+                "es-419": "looping-moon.mp4"
+              },
+              "columnIndex": 2,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 10,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioFileLengths": {
+                "en-US": 10,
+                "es-419": 10
+              },
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene"
+              }
+            },
+            {
+              "id": "17B",
+              "sceneId": "scene-1-3",
+              "code": "303B",
+              "title": "Entering the Unknown (Path B)",
+              "titles": {
+                "en-US": "Entering the Unknown (Path B)",
+                "es-419": "Entrando a lo Desconocido (Camino B)"
+              },
+              "description": "The first steps into the new world via the lowlands.",
+              "descriptions": {
+                "en-US": "The first steps into the new world via the lowlands.",
+                "es-419": "Los primeros pasos en el nuevo mundo por las tierras bajas."
+              },
+              "displayImage": "looping-moon.mp4",
+              "displayImages": {
+                "en-US": "looping-moon.mp4",
+                "es-419": "looping-moon.mp4"
+              },
+              "columnIndex": 2,
+              "slotIndex": 1,
+              "timecode": 0,
+              "duration": 10,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioFileLengths": {
+                "en-US": 10,
+                "es-419": 10
+              },
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "act-2",
+      "name": "The Initiation",
+      "displayImage": "puzzle.jpg",
+      "displayImages": {
+        "en-US": "puzzle.jpg",
+        "es-419": "puzzle.jpg"
+      },
+      "scenes": [
+        {
+          "id": "scene-2-1",
+          "name": "Tests, Allies, Enemies",
+          "displayImage": "ace-card.jpg",
+          "displayImages": {
+            "en-US": "ace-card.jpg",
+            "es-419": "ace-card.jpg"
+          },
+          "nodes": [
+            {
+              "id": "20",
+              "sceneId": "scene-2-1",
+              "code": "401",
+              "title": "The Great Plains",
+              "titles": {
+                "en-US": "The Great Plains",
+                "es-419": "Las Grandes Llanuras"
+              },
+              "description": "Endless stretching fields of the unknown.",
+              "descriptions": {
+                "en-US": "Endless stretching fields of the unknown.",
+                "es-419": "Campos interminables que se extienden hacia lo desconocido."
+              },
+              "displayImage": "book-reading.jpg",
+              "displayImages": {
+                "en-US": "book-reading.jpg",
+                "es-419": "book-reading.jpg"
+              },
+              "columnIndex": 0,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 20,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioHold": 10000,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "21"
+              }
+            },
+            {
+              "id": "21",
+              "sceneId": "scene-2-1",
+              "code": "402",
+              "title": "Combat Training",
+              "titles": {
+                "en-US": "Combat Training",
+                "es-419": "Entrenamiento de Combate"
+              },
+              "description": "A chance encounter leads to a duel.",
+              "descriptions": {
+                "en-US": "A chance encounter leads to a duel.",
+                "es-419": "Un encuentro fortuito conduce a un duelo."
+              },
+              "displayImage": "puzzle.jpg",
+              "displayImages": {
+                "en-US": "puzzle.jpg",
+                "es-419": "puzzle.jpg"
+              },
+              "columnIndex": 1,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 15,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFiles": {
+                "en-US": "funky-loop.wav",
+                "es-419": "funky-loop.wav"
+              },
+              "audioFileLength": 8,
+              "audioHold": 7000,
+              "routingType": "Buttons",
+              "routingConfig": {
+                "buttons": [
+                  {
+                    "label": "Win Duel",
+                    "labels": {
+                      "en-US": "Win Duel",
+                      "es-419": "Ganar Duelo"
+                    },
+                    "nextNodeId": "22A",
+                    "variableName": "combat_xp",
+                    "variableValue": "high"
+                  },
+                  {
+                    "label": "Lose Duel",
+                    "labels": {
+                      "en-US": "Lose Duel",
+                      "es-419": "Perder Duelo"
+                    },
+                    "nextNodeId": "22B",
+                    "variableName": "combat_xp",
+                    "variableValue": "low"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "22A",
+              "sceneId": "scene-2-1",
+              "code": "403A",
+              "title": "Victory Reflection",
+              "titles": {
+                "en-US": "Victory Reflection",
+                "es-419": "Reflexión de Victoria"
+              },
+              "description": "You feel stronger after your victory.",
+              "descriptions": {
+                "en-US": "You feel stronger after your victory.",
+                "es-419": "Te sientes más fuerte después de tu victoria."
+              },
+              "columnIndex": 2,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 10,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioFileLengths": {
+                "en-US": 10,
+                "es-419": 10
+              },
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene"
+              }
+            },
+            {
+              "id": "22B",
+              "sceneId": "scene-2-1",
+              "code": "403B",
+              "title": "Lesson Learned",
+              "titles": {
+                "en-US": "Lesson Learned",
+                "es-419": "Lección Aprendida"
+              },
+              "description": "Your defeat taught you humility and caution.",
+              "descriptions": {
+                "en-US": "Your defeat taught you humility and caution.",
+                "es-419": "Tu derrota te enseñó humildad y precaución."
+              },
+              "columnIndex": 2,
+              "slotIndex": 1,
+              "timecode": 0,
+              "duration": 10,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioFileLengths": {
+                "en-US": 10,
+                "es-419": 10
+              },
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene"
+              }
+            }
+          ]
+        },
+        {
+          "id": "scene-2-2",
+          "name": "The Approach",
+          "displayImage": "think-outside-the-box.jpg",
+          "displayImages": {
+            "en-US": "think-outside-the-box.jpg",
+            "es-419": "think-outside-the-box.jpg"
+          },
+          "nodes": [
+            {
+              "id": "25",
+              "sceneId": "scene-2-2",
+              "code": "410",
+              "title": "Shadow of the Tower",
+              "titles": {
+                "en-US": "Shadow of the Tower",
+                "es-419": "Sombra de la Torre"
+              },
+              "description": "The dark monolith looms ahead.",
+              "descriptions": {
+                "en-US": "The dark monolith looms ahead.",
+                "es-419": "El oscuro monolito se alza adelante."
+              },
+              "displayImage": "think-outside-the-box.jpg",
+              "displayImages": {
+                "en-US": "think-outside-the-box.jpg",
+                "es-419": "think-outside-the-box.jpg"
+              },
+              "columnIndex": 0,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 15,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioHold": 5000,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "45"
+              }
+            },
+            {
+              "id": "45",
+              "sceneId": "scene-2-2",
+              "code": "411",
+              "title": "The Hungry Scout",
+              "titles": {
+                "en-US": "The Hungry Scout",
+                "es-419": "El Explorador Hambriento"
+              },
+              "description": "A scout blocks your path. They look famished.",
+              "descriptions": {
+                "en-US": "A scout blocks your path. They look famished.",
+                "es-419": "Un explorador bloquea tu camino. Parece hambriento."
+              },
+              "displayImage": "mystery-man.jpg",
+              "displayImages": {
+                "en-US": "mystery-man.jpg",
+                "es-419": "mystery-man.jpg"
+              },
+              "columnIndex": 1,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "dwc-narrator.wav",
+              "audioFiles": {
+                "en-US": "dwc-narrator.wav",
+                "es-419": "dwc-narrator-es.wav"
+              },
+              "audioFileLength": 12,
+              "audioFileLengths": {
+                "en-US": 12,
+                "es-419": 12
+              },
+              "routingType": "Variable",
+              "routingConfig": {
+                "variableName": "has_rations",
+                "variableMappings": [
+                  {
+                    "value": "true",
+                    "nodeId": "46"
+                  },
+                  {
+                    "value": "false",
+                    "nodeId": "47"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "46",
+              "sceneId": "scene-2-2",
+              "code": "412A",
+              "title": "The Gift of Food",
+              "titles": {
+                "en-US": "The Gift of Food",
+                "es-419": "El Regalo de Comida"
+              },
+              "description": "You share your rations. The scout becomes an ally.",
+              "descriptions": {
+                "en-US": "You share your rations. The scout becomes an ally.",
+                "es-419": "Compartes tus raciones. El explorador se convierte en un aliado."
+              },
+              "displayImage": "mystery-man.jpg",
+              "displayImages": {
+                "en-US": "mystery-man.jpg",
+                "es-419": "mystery-man.jpg"
+              },
+              "columnIndex": 2,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 10,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioFileLengths": {
+                "en-US": 10,
+                "es-419": 10
+              },
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene",
+                "variableName": "scout_friend",
+                "variableValue": "true"
+              }
+            },
+            {
+              "id": "47",
+              "sceneId": "scene-2-2",
+              "code": "412B",
+              "title": "Stolen Moment",
+              "titles": {
+                "en-US": "Stolen Moment",
+                "es-419": "Momento Robado"
+              },
+              "description": "Without food, you must sneak past the scout.",
+              "descriptions": {
+                "en-US": "Without food, you must sneak past the scout.",
+                "es-419": "Sin comida, debes pasar sigilosamente junto al explorador."
+              },
+              "displayImage": "looping-moon.mp4",
+              "displayImages": {
+                "en-US": "looping-moon.mp4",
+                "es-419": "looping-moon.mp4"
+              },
+              "columnIndex": 2,
+              "slotIndex": 1,
+              "timecode": 0,
+              "duration": 10,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFiles": {
+                "en-US": "funky-loop.wav",
+                "es-419": "funky-loop.wav"
+              },
+              "audioFileLength": 10,
+              "audioFileLengths": {
+                "en-US": 10,
+                "es-419": 10
+              },
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene",
+                "variableName": "scout_friend",
+                "variableValue": "false"
+              }
+            }
+          ]
+        },
+        {
+          "id": "scene-2-3",
+          "name": "The Ordeal",
+          "displayImage": "looping-lightning.mp4",
+          "displayImages": {
+            "en-US": "looping-lightning.mp4",
+            "es-419": "looping-lightning.mp4"
+          },
+          "backgroundLoop": "funky-loop.wav",
+          "backgroundLoops": {
+            "en-US": "funky-loop.wav",
+            "es-419": "funky-loop.wav"
+          },
+          "nodes": [
+            {
+              "id": "26",
+              "sceneId": "scene-2-3",
+              "code": "420",
+              "title": "Inner Demons",
+              "titles": {
+                "en-US": "Inner Demons",
+                "es-419": "Demonios Internos"
+              },
+              "description": "Facing the fear within.",
+              "descriptions": {
+                "en-US": "Facing the fear within.",
+                "es-419": "Enfrentando el miedo interior."
+              },
+              "displayImage": "looping-lightning.mp4",
+              "displayImages": {
+                "en-US": "looping-lightning.mp4",
+                "es-419": "looping-lightning.mp4"
+              },
+              "columnIndex": 0,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 15,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFiles": {
+                "en-US": "funky-loop.wav",
+                "es-419": "funky-loop.wav"
+              },
+              "audioFileLength": 8,
+              "audioHold": 7000,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "48"
+              }
+            },
+            {
+              "id": "48",
+              "sceneId": "scene-2-3",
+              "code": "421",
+              "title": "The Labyrinth",
+              "titles": {
+                "en-US": "The Labyrinth",
+                "es-419": "El Laberinto"
+              },
+              "description": "The halls shift as you walk.",
+              "descriptions": {
+                "en-US": "The halls shift as you walk.",
+                "es-419": "Los pasillos cambian mientras caminas."
+              },
+              "displayImage": "puzzle.jpg",
+              "displayImages": {
+                "en-US": "puzzle.jpg",
+                "es-419": "puzzle.jpg"
+              },
+              "columnIndex": 1,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 12,
+              "audioFileLengths": {
+                "en-US": 12,
+                "es-419": 12
+              },
+              "routingType": "Variable",
+              "routingConfig": {
+                "variableName": "scout_friend",
+                "variableMappings": [
+                  {
+                    "value": "true",
+                    "nodeId": "49"
+                  },
+                  {
+                    "value": "false",
+                    "nodeId": "52"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "49",
+              "sceneId": "scene-2-3",
+              "code": "422A",
+              "title": "Scout's Hidden Path",
+              "titles": {
+                "en-US": "Scout's Hidden Path",
+                "es-419": "Camino Oculto del Explorador"
+              },
+              "description": "The scout's map leads you safely through.",
+              "descriptions": {
+                "en-US": "The scout's map leads you safely through.",
+                "es-419": "El mapa del explorador te guía con seguridad."
+              },
+              "displayImage": "mystery-man.jpg",
+              "displayImages": {
+                "en-US": "mystery-man.jpg",
+                "es-419": "mystery-man.jpg"
+              },
+              "columnIndex": 2,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 10,
+              "status": "IDLE",
+              "audioFile": "dwc-narrator.wav",
+              "audioFiles": {
+                "en-US": "dwc-narrator.wav",
+                "es-419": "dwc-narrator-es.wav"
+              },
+              "audioFileLength": 10,
+              "audioFileLengths": {
+                "en-US": 10,
+                "es-419": 10
+              },
+              "routingType": "Buttons",
+              "routingConfig": {
+                "buttons": [
+                  {
+                    "label": "Follow Light",
+                    "labels": {
+                      "en-US": "Follow Light",
+                      "es-419": "Seguir la Luz"
+                    },
+                    "nextNodeId": "51A",
+                    "variableName": "ordeal_outcome",
+                    "variableValue": "purity"
+                  },
+                  {
+                    "label": "Follow Shadow",
+                    "labels": {
+                      "en-US": "Follow Shadow",
+                      "es-419": "Seguir la Sombra"
+                    },
+                    "nextNodeId": "51B",
+                    "variableName": "ordeal_outcome",
+                    "variableValue": "dominance"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "52",
+              "sceneId": "scene-2-3",
+              "code": "422B",
+              "title": "Twisting Halls",
+              "titles": {
+                "en-US": "Twisting Halls",
+                "es-419": "Pasillos Retorcidos"
+              },
+              "description": "Lost and alone, you struggle to find the center.",
+              "descriptions": {
+                "en-US": "Lost and alone, you struggle to find the center.",
+                "es-419": "Perdido y solo, luchas por encontrar el centro."
+              },
+              "displayImage": "looping-moon.mp4",
+              "displayImages": {
+                "en-US": "looping-moon.mp4",
+                "es-419": "looping-moon.mp4"
+              },
+              "columnIndex": 2,
+              "slotIndex": 1,
+              "timecode": 0,
+              "duration": 10,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFiles": {
+                "en-US": "funky-loop.wav",
+                "es-419": "funky-loop.wav"
+              },
+              "audioFileLength": 10,
+              "audioFileLengths": {
+                "en-US": 10,
+                "es-419": 10
+              },
+              "routingType": "Buttons",
+              "routingConfig": {
+                "buttons": [
+                  {
+                    "label": "Force Entry",
+                    "labels": {
+                      "en-US": "Force Entry",
+                      "es-419": "Forzar Entrada"
+                    },
+                    "nextNodeId": "51A",
+                    "variableName": "ordeal_outcome",
+                    "variableValue": "aggressive"
+                  },
+                  {
+                    "label": "Meditate",
+                    "labels": {
+                      "en-US": "Meditate",
+                      "es-419": "Meditar"
+                    },
+                    "nextNodeId": "51B",
+                    "variableName": "ordeal_outcome",
+                    "variableValue": "calm"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "scene-2-4",
+          "name": "The Reward",
+          "displayImage": "suspect.jpg",
+          "displayImages": {
+            "en-US": "suspect.jpg",
+            "es-419": "suspect.jpg"
+          },
+          "nodes": [
+            {
+              "id": "30",
+              "sceneId": "scene-2-4",
+              "code": "501",
+              "title": "The Hidden Vault",
+              "titles": {
+                "en-US": "The Hidden Vault",
+                "es-419": "La Bóveda Oculta"
+              },
+              "description": "Recovering the legendary elixir.",
+              "descriptions": {
+                "en-US": "Recovering the legendary elixir.",
+                "es-419": "Recuperando el legendario elixir."
+              },
+              "displayImage": "suspect.jpg",
+              "displayImages": {
+                "en-US": "suspect.jpg",
+                "es-419": "suspect.jpg"
+              },
+              "columnIndex": 0,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 20,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioHold": 10000,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "50"
+              }
+            },
+            {
+              "id": "50",
+              "sceneId": "scene-2-4",
+              "code": "502",
+              "title": "The Elixir of Life",
+              "titles": {
+                "en-US": "The Elixir of Life",
+                "es-419": "El Elixir de la Vida"
+              },
+              "description": "The legendary drink glows with ancient power.",
+              "descriptions": {
+                "en-US": "The legendary drink glows with ancient power.",
+                "es-419": "La legendaria bebida brilla con un poder antiguo."
+              },
+              "displayImage": "ace-card.jpg",
+              "displayImages": {
+                "en-US": "ace-card.jpg",
+                "es-419": "ace-card.jpg"
+              },
+              "columnIndex": 1,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 15,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFiles": {
+                "en-US": "funky-loop.wav",
+                "es-419": "funky-loop.wav"
+              },
+              "audioFileLength": 15,
+              "audioFileLengths": {
+                "en-US": 15,
+                "es-419": 15
+              },
+              "routingType": "Buttons",
+              "routingConfig": {
+                "buttons": [
+                  {
+                    "label": "Drink Now",
+                    "labels": {
+                      "en-US": "Drink Now",
+                      "es-419": "Beber Ahora"
+                    },
+                    "nextNodeId": "51A",
+                    "variableName": "elixir_usage",
+                    "variableValue": "personal"
+                  },
+                  {
+                    "label": "Save for Later",
+                    "labels": {
+                      "en-US": "Save for Later",
+                      "es-419": "Guardar para Después"
+                    },
+                    "nextNodeId": "51B",
+                    "variableName": "elixir_usage",
+                    "variableValue": "shared"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "51A",
+              "sceneId": "scene-2-4",
+              "code": "503A",
+              "title": "Ascension (Personal)",
+              "titles": {
+                "en-US": "Ascension (Personal)",
+                "es-419": "Ascensión (Personal)"
+              },
+              "description": "A temporary feeling of divinity as the power fills YOU.",
+              "descriptions": {
+                "en-US": "A temporary feeling of divinity as the power fills YOU.",
+                "es-419": "Una sensación temporal de divinidad mientras el poder TE llena."
+              },
+              "displayImage": "think-outside-the-box.jpg",
+              "displayImages": {
+                "en-US": "think-outside-the-box.jpg",
+                "es-419": "think-outside-the-box.jpg"
+              },
+              "columnIndex": 2,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 10,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioFileLengths": {
+                "en-US": 10,
+                "es-419": 10
+              },
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene"
+              }
+            },
+            {
+              "id": "51B",
+              "sceneId": "scene-2-4",
+              "code": "503B",
+              "title": "Ascension (Shared)",
+              "titles": {
+                "en-US": "Ascension (Shared)",
+                "es-419": "Ascensión (Compartida)"
+              },
+              "description": "A temporary feeling of divinity as you holding the power for later.",
+              "descriptions": {
+                "en-US": "A temporary feeling of divinity as you holding the power for later.",
+                "es-419": "Una sensación temporal de divinidad mientras guardas el poder para después."
+              },
+              "displayImage": "think-outside-the-box.jpg",
+              "displayImages": {
+                "en-US": "think-outside-the-box.jpg",
+                "es-419": "think-outside-the-box.jpg"
+              },
+              "columnIndex": 2,
+              "slotIndex": 1,
+              "timecode": 0,
+              "duration": 10,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioFileLengths": {
+                "en-US": 10,
+                "es-419": 10
+              },
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "act-3",
+      "name": "The Return",
+      "displayImage": "new-chapter.jpg",
+      "displayImages": {
+        "en-US": "new-chapter.jpg",
+        "es-419": "new-chapter.jpg"
+      },
+      "scenes": [
+        {
+          "id": "scene-3-1",
+          "name": "The Road Back",
+          "displayImage": "mystery-man.jpg",
+          "displayImages": {
+            "en-US": "mystery-man.jpg",
+            "es-419": "mystery-man.jpg"
+          },
+          "nodes": [
+            {
+              "id": "35",
+              "sceneId": "scene-3-1",
+              "code": "601A",
+              "title": "Homeward Bound",
+              "titles": {
+                "en-US": "Homeward Bound",
+                "es-419": "Camino a Casa"
+              },
+              "description": "The long trek back to the village.",
+              "descriptions": {
+                "en-US": "The long trek back to the village.",
+                "es-419": "El largo camino de regreso al pueblo."
+              },
+              "displayImage": "mystery-man.jpg",
+              "displayImages": {
+                "en-US": "mystery-man.jpg",
+                "es-419": "mystery-man.jpg"
+              },
+              "columnIndex": 0,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 15,
+              "status": "IDLE",
+              "audioFile": "dwc-narrator.wav",
+              "audioFiles": {
+                "en-US": "dwc-narrator.wav",
+                "es-419": "dwc-narrator-es.wav"
+              },
+              "audioFileLength": 11,
+              "audioHold": 4000,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "60"
+              }
+            },
+            {
+              "id": "60",
+              "sceneId": "scene-3-1",
+              "code": "602",
+              "title": "The Great Pursuit",
+              "titles": {
+                "en-US": "The Great Pursuit",
+                "es-419": "La Gran Persecución"
+              },
+              "description": "Creatures of the dark tower are chasing you!",
+              "descriptions": {
+                "en-US": "Creatures of the dark tower are chasing you!",
+                "es-419": "¡Criaturas de la torre oscura te están persiguiendo!"
+              },
+              "displayImage": "looping-lightning.mp4",
+              "displayImages": {
+                "en-US": "looping-lightning.mp4",
+                "es-419": "looping-lightning.mp4"
+              },
+              "columnIndex": 1,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 15,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFiles": {
+                "en-US": "funky-loop.wav",
+                "es-419": "funky-loop.wav"
+              },
+              "audioFileLength": 15,
+              "audioFileLengths": {
+                "en-US": 15,
+                "es-419": 15
+              },
+              "routingType": "Buttons",
+              "routingConfig": {
+                "buttons": [
+                  {
+                    "label": "Hide in Caves",
+                    "labels": {
+                      "en-US": "Hide in Caves",
+                      "es-419": "Esconderse en Cuevas"
+                    },
+                    "nextNodeId": "61A",
+                    "variableName": "escape_mode",
+                    "variableValue": "stealth"
+                  },
+                  {
+                    "label": "Run Fast",
+                    "labels": {
+                      "en-US": "Run Fast",
+                      "es-419": "Correr Rápido"
+                    },
+                    "nextNodeId": "61B",
+                    "variableName": "escape_mode",
+                    "variableValue": "agility"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "61A",
+              "sceneId": "scene-3-1",
+              "code": "603A",
+              "title": "Shadow Escape",
+              "titles": {
+                "en-US": "Shadow Escape",
+                "es-419": "Escape en las Sombras"
+              },
+              "description": "The caves provide safety from the pursuers.",
+              "descriptions": {
+                "en-US": "The caves provide safety from the pursuers.",
+                "es-419": "Las cuevas proporcionan seguridad frente a los perseguidores."
+              },
+              "displayImage": "mystery-man.jpg",
+              "displayImages": {
+                "en-US": "mystery-man.jpg",
+                "es-419": "mystery-man.jpg"
+              },
+              "columnIndex": 2,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 10,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioFileLengths": {
+                "en-US": 10,
+                "es-419": 10
+              },
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene"
+              }
+            },
+            {
+              "id": "61B",
+              "sceneId": "scene-3-1",
+              "code": "603B",
+              "title": "Speed Escape",
+              "titles": {
+                "en-US": "Speed Escape",
+                "es-419": "Escape Veloz"
+              },
+              "description": "Your agility outpaces the dark creatures.",
+              "descriptions": {
+                "en-US": "Your agility outpaces the dark creatures.",
+                "es-419": "Tu agilidad supera a las criaturas oscuras."
+              },
+              "displayImage": "mystery-man.jpg",
+              "displayImages": {
+                "en-US": "mystery-man.jpg",
+                "es-419": "mystery-man.jpg"
+              },
+              "columnIndex": 2,
+              "slotIndex": 1,
+              "timecode": 0,
+              "duration": 10,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 10,
+              "audioFileLengths": {
+                "en-US": 10,
+                "es-419": 10
+              },
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene"
+              }
+            }
+          ]
+        },
+        {
+          "id": "scene-3-2",
+          "name": "Resurrection",
+          "displayImage": "looping-lightning.mp4",
+          "displayImages": {
+            "en-US": "looping-lightning.mp4",
+            "es-419": "looping-lightning.mp4"
+          },
+          "nodes": [
+            {
+              "id": "38",
+              "sceneId": "scene-3-2",
+              "code": "610",
+              "title": "Final Reckoning",
+              "titles": {
+                "en-US": "Final Reckoning",
+                "es-419": "Ajuste de Cuentas"
+              },
+              "description": "One last burst of strength.",
+              "descriptions": {
+                "en-US": "One last burst of strength.",
+                "es-419": "Un último estallido de fuerza."
+              },
+              "displayImage": "looping-lightning.mp4",
+              "displayImages": {
+                "en-US": "looping-lightning.mp4",
+                "es-419": "looping-lightning.mp4"
+              },
+              "columnIndex": 0,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 15,
+              "status": "IDLE",
+              "audioFile": "dwc-narrator.wav",
+              "audioFiles": {
+                "en-US": "dwc-narrator.wav",
+                "es-419": "dwc-narrator-es.wav"
+              },
+              "audioFileLength": 15,
+              "audioFileLengths": {
+                "en-US": 15,
+                "es-419": 15
+              },
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "70"
+              }
+            },
+            {
+              "id": "70",
+              "sceneId": "scene-3-2",
+              "code": "611",
+              "title": "The Spirit World",
+              "titles": {
+                "en-US": "The Spirit World",
+                "es-419": "El Mundo de los Espíritus"
+              },
+              "description": "A vision of those who came before.",
+              "descriptions": {
+                "en-US": "A vision of those who came before.",
+                "es-419": "Una visión de aquellos que vinieron antes."
+              },
+              "displayImage": "book-reading.jpg",
+              "displayImages": {
+                "en-US": "book-reading.jpg",
+                "es-419": "book-reading.jpg"
+              },
+              "columnIndex": 1,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 15,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 15,
+              "audioFileLengths": {
+                "en-US": 15,
+                "es-419": 15
+              },
+              "routingType": "Buttons",
+              "routingConfig": {
+                "buttons": [
+                  {
+                    "label": "Accept Fate",
+                    "labels": {
+                      "en-US": "Accept Fate",
+                      "es-419": "Aceptar el Destino"
+                    },
+                    "nextNodeId": "71A",
+                    "variableName": "final_legacy",
+                    "variableValue": "martyr"
+                  },
+                  {
+                    "label": "Demand Life",
+                    "labels": {
+                      "en-US": "Demand Life",
+                      "es-419": "Exigir Vida"
+                    },
+                    "nextNodeId": "71B",
+                    "variableName": "final_legacy",
+                    "variableValue": "king"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "71A",
+              "sceneId": "scene-3-2",
+              "code": "612A",
+              "title": "Martyr Rebirth",
+              "titles": {
+                "en-US": "Martyr Rebirth",
+                "es-419": "Renacimiento del Mártir"
+              },
+              "description": "Emerging from the visions with a noble heart.",
+              "descriptions": {
+                "en-US": "Emerging from the visions with a noble heart.",
+                "es-419": "Emergiendo de las visiones con un corazón noble."
+              },
+              "displayImage": "looping-moon.mp4",
+              "displayImages": {
+                "en-US": "looping-moon.mp4",
+                "es-419": "looping-moon.mp4"
+              },
+              "columnIndex": 2,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 12,
+              "audioFileLengths": {
+                "en-US": 12,
+                "es-419": 12
+              },
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene"
+              }
+            },
+            {
+              "id": "71B",
+              "sceneId": "scene-3-2",
+              "code": "612B",
+              "title": "King Rebirth",
+              "titles": {
+                "en-US": "King Rebirth",
+                "es-419": "Renacimiento del Rey"
+              },
+              "description": "Emerging from the visions with a commanding presence.",
+              "descriptions": {
+                "en-US": "Emerging from the visions with a commanding presence.",
+                "es-419": "Emergiendo de las visiones con una presencia imponente."
+              },
+              "displayImage": "looping-moon.mp4",
+              "displayImages": {
+                "en-US": "looping-moon.mp4",
+                "es-419": "looping-moon.mp4"
+              },
+              "columnIndex": 2,
+              "slotIndex": 1,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 12,
+              "audioFileLengths": {
+                "en-US": 12,
+                "es-419": 12
+              },
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene"
+              }
+            }
+          ]
+        },
+        {
+          "id": "scene-3-3",
+          "name": "Return with Elixir",
+          "displayImage": "book-reading.jpg",
+          "displayImages": {
+            "en-US": "book-reading.jpg",
+            "es-419": "book-reading.jpg"
+          },
+          "nodes": [
+            {
+              "id": "40",
+              "sceneId": "scene-3-3",
+              "code": "601B",
+              "title": "The Return Home",
+              "titles": {
+                "en-US": "The Return Home",
+                "es-419": "El Regreso a Casa"
+              },
+              "description": "Returning to the village as a changed soul.",
+              "descriptions": {
+                "en-US": "Returning to the village as a changed soul.",
+                "es-419": "Regresando al pueblo como un alma cambiada."
+              },
+              "displayImage": "book-reading.jpg",
+              "displayImages": {
+                "en-US": "book-reading.jpg",
+                "es-419": "book-reading.jpg"
+              },
+              "columnIndex": 0,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 15,
+              "status": "IDLE",
+              "audioFile": "dwc-narrator.wav",
+              "audioFiles": {
+                "en-US": "dwc-narrator.wav",
+                "es-419": "dwc-narrator-es.wav"
+              },
+              "audioFileLength": 11,
+              "audioHold": 4000,
+              "routingType": "Variable",
+              "routingConfig": {
+                "variableName": "final_legacy",
+                "variableMappings": [
+                  {
+                    "value": "martyr",
+                    "nodeId": "80"
+                  },
+                  {
+                    "value": "king",
+                    "nodeId": "80"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "80",
+              "sceneId": "scene-3-3",
+              "code": "620",
+              "title": "The Village Celebration",
+              "titles": {
+                "en-US": "The Village Celebration",
+                "es-419": "La Celebración del Pueblo"
+              },
+              "description": "Friends and family gather around the returning hero.",
+              "descriptions": {
+                "en-US": "Friends and family gather around the returning hero.",
+                "es-419": "Amigos y familiares se reúnen en torno al héroe que regresa."
+              },
+              "displayImage": "mystery-man.jpg",
+              "displayImages": {
+                "en-US": "mystery-man.jpg",
+                "es-419": "mystery-man.jpg"
+              },
+              "columnIndex": 1,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 15,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFiles": {
+                "en-US": "funky-loop.wav",
+                "es-419": "funky-loop.wav"
+              },
+              "audioFileLength": 15,
+              "audioFileLengths": {
+                "en-US": 15,
+                "es-419": 15
+              },
+              "routingType": "Variable",
+              "routingConfig": {
+                "variableName": "alignment",
+                "variableMappings": [
+                  {
+                    "value": "diplomatic",
+                    "nodeId": "81"
+                  },
+                  {
+                    "value": "aggressive",
+                    "nodeId": "81"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "81",
+              "sceneId": "scene-3-3",
+              "code": "621",
+              "title": "The Eternal Flame",
+              "titles": {
+                "en-US": "The Eternal Flame",
+                "es-419": "La Llama Eterna"
+              },
+              "description": "How will you be remembered in the histories?",
+              "descriptions": {
+                "en-US": "How will you be remembered in the histories?",
+                "es-419": "¿Cómo serás recordado en las historias?"
+              },
+              "displayImage": "book-reading.jpg",
+              "displayImages": {
+                "en-US": "book-reading.jpg",
+                "es-419": "book-reading.jpg"
+              },
+              "columnIndex": 2,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 20,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 20,
+              "audioFileLengths": {
+                "en-US": 20,
+                "es-419": 20
+              },
+              "routingType": "Buttons",
+              "routingConfig": {
+                "buttons": [
+                  {
+                    "label": "Legacy of Wisdom",
+                    "labels": {
+                      "en-US": "Legacy of Wisdom",
+                      "es-419": "Legado de Sabiduría"
+                    },
+                    "nextNodeId": "82"
+                  },
+                  {
+                    "label": "Legacy of Power",
+                    "labels": {
+                      "en-US": "Legacy of Power",
+                      "es-419": "Legado de Poder"
+                    },
+                    "nextNodeId": "83"
+                  },
+                  {
+                    "label": "Legacy of Peace",
+                    "labels": {
+                      "en-US": "Legacy of Peace",
+                      "es-419": "Legado de Paz"
+                    },
+                    "nextNodeId": "84"
+                  },
+                  {
+                    "label": "Legacy of Love",
+                    "labels": {
+                      "en-US": "Legacy of Love",
+                      "es-419": "Legado de Amor"
+                    },
+                    "nextNodeId": "85"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "82",
+              "sceneId": "scene-3-3",
+              "code": "END_A",
+              "title": "End: Wisdom",
+              "titles": {
+                "en-US": "End: Wisdom",
+                "es-419": "Fin: Sabiduría"
+              },
+              "description": "Your legend becomes a source of endless learning.",
+              "descriptions": {
+                "en-US": "Your legend becomes a source of endless learning.",
+                "es-419": "Tu leyenda se convierte en una fuente de aprendizaje infinito."
+              },
+              "displayImage": "puzzle.jpg",
+              "displayImages": {
+                "en-US": "puzzle.jpg",
+                "es-419": "puzzle.jpg"
+              },
+              "columnIndex": 3,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 30,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 30,
+              "audioFileLengths": {
+                "en-US": 30,
+                "es-419": 30
+              },
+              "routingType": "End",
+              "routingConfig": {}
+            },
+            {
+              "id": "83",
+              "sceneId": "scene-3-3",
+              "code": "END_B",
+              "title": "End: Power",
+              "titles": {
+                "en-US": "End: Power",
+                "es-419": "Fin: Poder"
+              },
+              "description": "Your legend inspires strength in the face of darkness.",
+              "descriptions": {
+                "en-US": "Your legend inspires strength in the face of darkness.",
+                "es-419": "Tu leyenda inspira fuerza ante la oscuridad."
+              },
+              "displayImage": "puzzle.jpg",
+              "displayImages": {
+                "en-US": "puzzle.jpg",
+                "es-419": "puzzle.jpg"
+              },
+              "columnIndex": 3,
+              "slotIndex": 1,
+              "timecode": 0,
+              "duration": 30,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFiles": {
+                "en-US": "funky-loop.wav",
+                "es-419": "funky-loop.wav"
+              },
+              "audioFileLength": 30,
+              "audioFileLengths": {
+                "en-US": 30,
+                "es-419": 30
+              },
+              "routingType": "End",
+              "routingConfig": {}
+            },
+            {
+              "id": "84",
+              "sceneId": "scene-3-3",
+              "code": "END_C",
+              "title": "End: Peace",
+              "titles": {
+                "en-US": "End: Peace",
+                "es-419": "Fin: Paz"
+              },
+              "description": "Your legend brings a thousand years of prosperity.",
+              "descriptions": {
+                "en-US": "Your legend brings a thousand years of prosperity.",
+                "es-419": "Tu leyenda trae mil años de prosperidad."
+              },
+              "displayImage": "puzzle.jpg",
+              "displayImages": {
+                "en-US": "puzzle.jpg",
+                "es-419": "puzzle.jpg"
+              },
+              "columnIndex": 3,
+              "slotIndex": 2,
+              "timecode": 0,
+              "duration": 30,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFiles": {
+                "en-US": "stratosphere-music.wav",
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLength": 30,
+              "audioFileLengths": {
+                "en-US": 30,
+                "es-419": 30
+              },
+              "routingType": "End",
+              "routingConfig": {}
+            },
+            {
+              "id": "85",
+              "sceneId": "scene-3-3",
+              "code": "END_D",
+              "title": "End: Love",
+              "titles": {
+                "en-US": "End: Love",
+                "es-419": "Fin: Amor"
+              },
+              "description": "Your legend reminds the world of what truly matters.",
+              "descriptions": {
+                "en-US": "Your legend reminds the world of what truly matters.",
+                "es-419": "Tu leyenda le recuerda al mundo lo que realmente importa."
+              },
+              "displayImage": "puzzle.jpg",
+              "displayImages": {
+                "en-US": "puzzle.jpg",
+                "es-419": "puzzle.jpg"
+              },
+              "columnIndex": 3,
+              "slotIndex": 3,
+              "timecode": 0,
+              "duration": 30,
+              "status": "IDLE",
+              "audioFile": "dwc-narrator.wav",
+              "audioFiles": {
+                "en-US": "dwc-narrator.wav",
+                "es-419": "dwc-narrator-es.wav"
+              },
+              "audioFileLength": 30,
+              "audioFileLengths": {
+                "en-US": 30,
+                "es-419": 30
+              },
+              "routingType": "End",
+              "routingConfig": {}
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "selectedActId": "act-1",
+  "projectScheduleType": "User initiated",
+  "projectSpecifiedTimes": [],
+  "projectRecurringConfig": [],
+  "projectLanguages": [
+    "en-US",
+    "es-419"
+  ],
+  "projectButtonStyling": {
+    "bgHex": "#333333",
+    "labelHex": "#FFFFFF",
+    "borderHex": "#333333",
+    "borderWidth": 1,
+    "borderStyle": "solid",
+    "borderRadius": 12,
+    "padding": "16px 24px",
+    "textAlign": "center",
+    "fontSize": "14px",
+    "textDecoration": "none"
+  },
+  "projectIcon": "star.png",
+  "interfaceColors": {
+    "background": "#09090b",
+    "highlights": "#00E5FF",
+    "headings": "#FFFFFF",
+    "text": "#A1A1AA"
+  },
+  "projectTypography": {
+    "default": {
+      "family": "Inter",
+      "weight": "normal"
+    },
+    "headings": {
+      "family": "Space Grotesk",
+      "weight": "bold"
+    },
+    "subtitles": {
+      "family": "Inter",
+      "weight": "normal"
+    },
+    "buttons": {
+      "family": "Inter",
+      "weight": "medium"
+    }
+  },
+  "projectGeofences": [
+    {
+      "id": "gf-village",
+      "name": "Village Boundary",
+      "json": "{\n  \"type\": \"FeatureCollection\",\n  \"features\": [\n    {\n      \"type\": \"Feature\",\n      \"properties\": {},\n      \"geometry\": {\n        \"type\": \"Polygon\",\n        \"coordinates\": [\n          [\n            [\n              -70.05909355786285,\n              42.432317933675165\n            ],\n            [\n              -71.0578210333,\n              42.432317933675165\n            ],\n            [\n              -71.0578210333,\n              42.43161351590595\n            ],\n            [\n              -70.05909355786285,\n              42.43161351590595\n            ],\n            [\n              -70.05909355786285,\n              42.432317933675165\n            ]\n          ]\n        ]\n      }\n    }\n  ]\n}"
+    }
+  ],
+  "projectBarcodes": [
+    {
+      "id": "bc-dragon",
+      "type": "QR Code",
+      "name": "Dragon Statue Plaque",
+      "value": "https://CleverAdventure.com/dragon-statue"
+    }
+  ],
+  "projectIBeacons": [
+    {
+      "id": "beacon-market",
+      "major": 1,
+      "minor": 1,
+      "name": "Market Beacon"
+    }
+  ],
+  "projectIBeaconUUID": "E2C56DB5-DFFB-48D2-B060-D0F5A71096E0",
+  "projectPhotoConfig": {
+    "capturePrioritization": "Speed",
+    "jpegQuality": 0.95,
+    "resolutionWidth": 1080,
+    "resolutionHeight": 1080
+  },
+  "schemaVersion": "26.05.26.11.17",
+  "version": "1.138.0",
+  "exportedAt": "2026-05-24T19:17:12.702Z"
+}

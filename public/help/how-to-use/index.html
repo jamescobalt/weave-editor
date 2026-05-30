@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Use Weave | Weave Help</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Source+Sans+3:wght@400;500;600;700&family=Outfit:wght@500;600&display=swap');
+
+        :root {
+            --primary: #8039FA;
+            --primary-gradient: linear-gradient(90deg, #8039FA 0%, #18A6D4 62%, #69C9C3 100%);
+            --font-display: 'Comfortaa', 'Nunito Sans', system-ui, sans-serif;
+            --font-body: 'Source Sans 3', 'Source Sans Pro', system-ui, sans-serif;
+            --font-label: 'Outfit', 'Antic', system-ui, sans-serif;
+        }
+
+        .theme-dark {
+            --bg-base: #0B1020;
+            --bg-card: #101827;
+            --bg-hover: #151E30;
+            --text-primary: #F9FAFB;
+            --text-secondary: rgba(249, 250, 251, 0.72);
+            --border: rgba(249, 250, 251, 0.14);
+            --code-bg: #070B14;
+            color-scheme: dark;
+        }
+
+        .theme-light {
+            --bg-base: #F9FAFB;
+            --bg-card: #E6E7EB;
+            --bg-hover: #e5e7eb;
+            --text-primary: #070B14;
+            --text-secondary: #0B1020;
+            --border: #C2A6FF;
+            --code-bg: #E6E7EB;
+            color-scheme: light;
+        }
+
+        body {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            line-height: 1.6;
+            font-family: var(--font-body);
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        .logo {
+            height: 32px;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            font-weight: 500;
+            font-family: var(--font-label);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            letter-spacing: -0.02em;
+        }
+
+        h1 { margin-bottom: 2rem; }
+
+        a {
+            color: var(--primary);
+            text-decoration-thickness: 1px;
+            text-underline-offset: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            font-size: 0.95rem;
+        }
+
+        th {
+            text-align: left;
+            background-color: var(--bg-card);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        pre {
+            background: var(--code-bg);
+            padding: 1.25rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            margin: 1.5rem 0;
+        }
+
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.9em;
+            background: var(--code-bg);
+            padding: 0.2em 0.4em;
+            border-radius: 4px;
+        }
+
+        pre code {
+            padding: 0;
+            background: transparent;
+        }
+
+        blockquote {
+            margin: 2rem 0;
+            padding-left: 1.5rem;
+            border-left: 3px solid var(--primary);
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .section-nav {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        details {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        summary {
+            padding: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        summary:hover {
+            background: var(--bg-hover);
+        }
+
+        details[open] summary {
+            border-bottom: 1px solid var(--border);
+        }
+
+        details > div, details > p {
+            padding: 1rem;
+        }
+
+        .preview-trigger {
+            padding: 4px;
+            border-radius: 4px;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            color: var(--text-secondary);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .preview-trigger:hover {
+            background: var(--bg-hover);
+            color: var(--primary);
+        }
+
+        .preview-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            padding: 2rem;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .preview-modal.open {
+            display: flex;
+        }
+
+        .preview-content {
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            padding: 1.5rem;
+        }
+
+        .close-preview {
+            position: sticky;
+            top: 0;
+            right: 0;
+            float: right;
+            background: var(--bg-hover);
+            border: none;
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body class="theme-dark">
+    <script>
+        (function() {
+            // Early URL localization router
+            const urlParams = new URLSearchParams(window.location.search);
+            const lang = urlParams.get('lang');
+            if (!lang) return;
+
+            const validLangs = ['es', 'tr', 'hi', 'fr', 'bn', 'pt', 'de', 'ja', 'ar'];
+            let path = window.location.pathname;
+            
+            let currentPathLang = 'en';
+            for (const l of validLangs) {
+                if (path.includes('/' + l + '/')) {
+                    currentPathLang = l;
+                    break;
+                }
+            }
+
+            if (currentPathLang !== lang) {
+                // Strip existing language subdirectory from pathname if any
+                if (currentPathLang !== 'en') {
+                    path = path.replace('/' + currentPathLang + '/', '/');
+                }
+                // Prepend target language subdirectory if not English
+                if (lang !== 'en') {
+                    path = path.replace('/help/', '/help/' + lang + '/');
+                }
+                window.location.href = path + window.location.search;
+            }
+        })();
+    </script>
+    <header>
+        <img id="logo" src="/weave-full-logo-dark-theme.png" alt="Weave Logo" class="logo">
+        <nav>
+            <ul>
+                <li><a href="/help/index.html" class="help-link" id="nav-about">About</a></li>
+                <li><a href="/help/release-notes/index.html" class="help-link" id="nav-release-notes">Release Notes</a></li>
+                <li><a href="/help/how-to-use/index.html" class="help-link" id="nav-how-to-use">How to Use</a></li>
+                <li><a href="/help/schemas/index.html" class="help-link" id="nav-schemas">Schemas</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>How to Use Weave</h1>
+        <p>Create immersive, interactive real-world adventures by following this structured design workflow. Weave is built to support the delivery of synchronized audio experiences that connect guests to their environment and each other.</p>
+<h3>Introduction to Experience Design</h3>
+<p>Building an experience in Weave is about choreographing attention, movement, and sound. Our interface is designed to help you organize a narrative that unfolds in physical space, keeping guests engaged without pulling them into their screens.</p>
+<h3>1. Global Setup: The Foundation</h3>
+<p>Before crafting individual beats, it is essential to establish the overarching parameters of your project.</p>
+<h4>Project Settings (Ctrl+P)</h4>
+<ul>
+<li><strong>Why it exists</strong>: Defines the identity and core behavior of your experience.</li>
+<li><strong>Possibilities</strong>: Set the project title, author, and primary language. This forms the metadata guests will see.</li>
+<li><strong>Limitations</strong>: Modifying these mid-project won't break existing content, but maintaining a clear, final title early prevents confusion.</li>
+</ul>
+<h4>Appearance (Ctrl+A)</h4>
+<ul>
+<li><strong>Why it exists</strong>: Controls the visual layer of the delivery system. Even though Weave emphasizes keeping eyes in the physical world, the brief moments guests interact with the app must align with your brand.</li>
+<li><strong>Possibilities</strong>: Configure themes, primary colors, and logo assets that guests will see when starting the experience or making key choices.</li>
+<li><strong>Limitations</strong>: The goal is a distraction-free UI. You cannot build deep, multi-page app navigation—the focus remains firmly on audio and the physical world.</li>
+</ul>
+<h4>Environmental Setup: Timezones &amp; Scheduling</h4>
+<ul>
+<li><strong>Why it exists</strong>: Ensures synchronized, shared experiences map correctly to local reality.</li>
+<li><strong>Possibilities</strong>: Set the Project Timezone to reflect the physical venue. Use scheduling blocks (either at specific dates/times or recurring intervals) to automate when the experience is available or when live runs occur.</li>
+<li><strong>Limitations</strong>: Timezones must be accurate to ensure proper scheduled launches across different participant devices.</li>
+</ul>
+<h3>2. Organizing the Journey: Acts and Scenes</h3>
+<p>With settings established, you will architect the flow of your journey.</p>
+<h4>Acts</h4>
+<ul>
+<li><strong>Why it exists</strong>: Acts serve as the macro-structure of your narrative, allowing you to sequence large blocks of the experience effectively.</li>
+<li><strong>Possibilities</strong>: Use Acts to separate major physical locations (e.g., &quot;The Grand Hall&quot;, &quot;The Garden&quot;) or narrative chapters (e.g., &quot;Introduction&quot;, &quot;The Climax&quot;).</li>
+<li><strong>Limitations</strong>: Acts flow sequentially by default. You cannot jump backwards to previous Acts once completed.</li>
+</ul>
+<h4>Scenes</h4>
+<ul>
+<li><strong>Why it exists</strong>: Scenes are the micro-locations or specific moments within an Act.</li>
+<li><strong>Possibilities</strong>: Group related interactive beats together. A scene might represent a single exhibit or a timed collaborative challenge involving multiple team members.</li>
+<li><strong>Limitations</strong>: Scene management must stay focused. Too many scenes in one act can over-complicate the visual timeline.</li>
+</ul>
+<h3>3. Crafting the Experience: Nodes and Audio</h3>
+<p>Nodes are the fundamental interactive moments of your shared adventure.</p>
+<h4>Adding Nodes</h4>
+<ul>
+<li><strong>Why it exists</strong>: Nodes represent a single state in time—a piece of audio playing, a decision point, or an environmental cue.</li>
+<li><strong>Possibilities</strong>: Drag and drop nodes into your scenes. Select sample audio. Create nodes that play background ambiance while specific dialogue triggers.</li>
+<li><strong>Limitations</strong>: A node is a distinct step. If an audio file spans multiple interactive touchpoints, it should be split into discrete nodes synchronized to physical movement.</li>
+</ul>
+<h4>Synchronizing Audio</h4>
+<ul>
+<li><strong>Why it exists</strong>: This is the heart of Weave. Audio connects people to place.</li>
+<li><strong>Possibilities</strong>: Upload and assign audio tracks to nodes. Utilize varying layers (voice-over, environment, effects) that build tension and guide guests’ attention to specific physical objects or each other.</li>
+<li><strong>Limitations</strong>: Weave optimizes audio delivery, but ensure your files are cleanly edited and volume-balanced before importing for best results in field tests.</li>
+</ul>
+<h3>4. Dynamic Interaction: Routing and Variables</h3>
+<p>Engagement requires agency. You can craft paths that react to guests' choices.</p>
+<h4>Variable Management (Ctrl+V)</h4>
+<ul>
+<li><strong>Why it exists</strong>: Allows the experience to &quot;remember&quot; guest actions.</li>
+<li><strong>Possibilities</strong>: Track points in a scavenger hunt, remember past dialogue choices, or record which path a team chose.</li>
+<li><strong>Limitations</strong>: Variables are currently simple key-value pairs (strings) and evaluated globally across the current session.</li>
+</ul>
+<h4>Setting Routing Rules</h4>
+<ul>
+<li><strong>Why it exists</strong>: Dictates how guests progress from the current Node to the next point in the journey.</li>
+<li><strong>Possibilities</strong>:
+<ul>
+<li><strong>Assign Node</strong>: Move seamlessly to the next track. Ideal for linear story segments.</li>
+<li><strong>Buttons</strong>: Present the guests with deliberate choices (e.g., &quot;Investigate the door&quot;, &quot;Open the chest&quot;).</li>
+<li><strong>Variable Path</strong>: Automatically route guests based on previous actions. (e.g., If <code>has_key</code> is true, route to &quot;Unlock Node&quot;).</li>
+</ul>
+</li>
+<li><strong>Limitations</strong>: Avoid creating &quot;dead ends.&quot; Ensure all custom routing networks eventually funnel back into the main timeline or offer a satisfying conclusion.</li>
+</ul>
+<h3>5. Finalizing the Shared Adventure</h3>
+<h4>Target Routing (Ctrl+T)</h4>
+<ul>
+<li><strong>Why it exists</strong>: Provides an overview of the complex connections you have made.</li>
+<li><strong>Possibilities</strong>: Verify that every branch connects correctly and that no paths are broken.</li>
+</ul>
+<h4>The Mobile Client &amp; Preview</h4>
+<ul>
+<li><strong>Why it exists</strong>: Experiences must be felt to be understood.</li>
+<li><strong>Possibilities</strong>: Use the built-in preview to rehearse the narrative flow, test variable conditions, and confirm audio timing.</li>
+<li><strong>Limitations</strong>: The desktop preview simulates the flow. Always run a dress rehearsal in the actual physical venue to verify timing, walking distances, and audio clarity.</li>
+</ul>
+<h3>Keyboard Shortcuts Reference</h3>
+<p>Accelerate your workflow with these keyboard shortcuts:</p>
+<h4>Interface Panels</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Action</th>
+<th style="text-align:left">Shortcut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Project Settings</strong></td>
+<td style="text-align:left"><kbd>Ctrl</kbd> + <kbd>P</kbd></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Appearance</strong></td>
+<td style="text-align:left"><kbd>Ctrl</kbd> + <kbd>A</kbd></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Variables Setup</strong></td>
+<td style="text-align:left"><kbd>Ctrl</kbd> + <kbd>V</kbd></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Target Routing Overview</strong></td>
+<td style="text-align:left"><kbd>Ctrl</kbd> + <kbd>T</kbd></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Project Issues</strong></td>
+<td style="text-align:left"><kbd>Ctrl</kbd> + <kbd>I</kbd></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Version History</strong></td>
+<td style="text-align:left"><kbd>Ctrl</kbd> + <kbd>H</kbd></td>
+</tr>
+</tbody>
+</table>
+<h4>Workspace Commands</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Action</th>
+<th style="text-align:left">Shortcut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Close active modal</strong></td>
+<td style="text-align:left"><kbd>Esc</kbd></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Delete selected node</strong></td>
+<td style="text-align:left"><kbd>Delete</kbd></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Copy node</strong></td>
+<td style="text-align:left"><kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>Cmd</kbd> + <kbd>C</kbd></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Cut node</strong></td>
+<td style="text-align:left"><kbd>Ctrl</kbd> + <kbd>X</kbd> / <kbd>Cmd</kbd> + <kbd>X</kbd></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Multi-select items</strong></td>
+<td style="text-align:left"><kbd>Shift</kbd> + <kbd>Left Click</kbd> and <kbd>Shift</kbd> + <kbd>Click+Drag</kbd></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Undo history step</strong></td>
+<td style="text-align:left"><kbd>Ctrl</kbd> + <kbd>&lt;</kbd></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Redo history step</strong></td>
+<td style="text-align:left"><kbd>Ctrl</kbd> + <kbd>&gt;</kbd></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Export current project</strong></td>
+<td style="text-align:left"><kbd>Ctrl</kbd> + <kbd>E</kbd></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Test/Run experience</strong></td>
+<td style="text-align:left"><kbd>Ctrl</kbd> + <kbd>R</kbd></td>
+</tr>
+</tbody>
+</table>
+
+
+        <div id="previewModal" class="preview-modal" onclick="if(event.target === this) closePreview()">
+            <div class="preview-content">
+                <button class="close-preview" id="preview-close-btn" onclick="closePreview()">Close</button>
+                <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem;">
+                    <h2 id="previewTitle" style="margin: 0; font-size: 1.25rem;">Schema Preview</h2>
+                    <div style="display: flex; background: var(--bg-hover); padding: 4px; border-radius: 6px; border: 1px solid var(--border);">
+                        <button id="tab-schema" class="tab-btn active" onclick="switchTab('schema')">Schema Definition</button>
+                        <button id="tab-example" class="tab-btn" onclick="switchTab('example')">JSON Data Example</button>
+                    </div>
+                </div>
+                <pre><code id="previewCode" style="font-size: 12px; line-height: 1.4;"></code></pre>
+            </div>
+        </div>
+    </main>
+
+    <footer class="section-nav">
+        <p id="copyright-text">&copy; 2026 Clever Adventure. All rights reserved.</p>
+    </footer>
+
+    <style>
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: var(--bg-card);
+            color: var(--primary);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+    </style>
+
+    <script>
+        const layoutTranslations = {
+            en: {
+                about: "About",
+                releaseNotes: "Release Notes",
+                howToUse: "How to Use",
+                schemas: "Schemas",
+                close: "Close",
+                schemaDefinition: "Schema Definition",
+                jsonDataExample: "JSON Data Example",
+                copyright: "© 2026 Clever Adventure. All rights reserved."
+            },
+            es: {
+                about: "Acerca de",
+                releaseNotes: "Notas de la versión",
+                howToUse: "Cómo usar",
+                schemas: "Esquemas",
+                close: "Cerrar",
+                schemaDefinition: "Definición de esquema",
+                jsonDataExample: "Ejemplo de datos JSON",
+                copyright: "© 2026 Clever Adventure. Todos los derechos reservados."
+            },
+            tr: {
+                about: "Hakkında",
+                releaseNotes: "Sürüm Notları",
+                howToUse: "Nasıl Kullanılır",
+                schemas: "Şemalar",
+                close: "Kapat",
+                schemaDefinition: "Şema Tanımı",
+                jsonDataExample: "JSON Veri Örneği",
+                copyright: "© 2026 Clever Adventure. Tüm hakları saklıdır."
+            },
+            hi: {
+                about: "बारे में",
+                releaseNotes: "रिलीज़ नोट्स",
+                howToUse: "उपयोग कैसे करें",
+                schemas: "स्कीमा",
+                close: "बंद करें",
+                schemaDefinition: "स्कीमा परिभाषा",
+                jsonDataExample: "JSON डेटा उदाहरण",
+                copyright: "© 2026 Clever Adventure. सर्वाधिकार सुरक्षित।"
+            },
+            fr: {
+                about: "À propos",
+                releaseNotes: "Notes de version",
+                howToUse: "Mode d’emploi",
+                schemas: "Schémas",
+                close: "Fermer",
+                schemaDefinition: "Définition du schéma",
+                jsonDataExample: "Exemple de données JSON",
+                copyright: "© 2026 Clever Adventure. Tous droits réservés."
+            },
+            bn: {
+                about: "সম্পর্কে",
+                releaseNotes: "রিলিজ নোট",
+                howToUse: "কিভাবে ব্যবহার করবেন",
+                schemas: "স্কিমাস",
+                close: "বন্ধ করুন",
+                schemaDefinition: "স্কিমা ডেফিনিশন",
+                jsonDataExample: "JSON ডেটা উদাহরণ",
+                copyright: "© 2026 Clever Adventure. সর্বস্বত্ব সংরক্ষিত।"
+            },
+            pt: {
+                about: "Sobre",
+                releaseNotes: "Notas de lançamento",
+                howToUse: "Como usar",
+                schemas: "Esquemas",
+                close: "Fechar",
+                schemaDefinition: "Definição de esquema",
+                jsonDataExample: "Exemplo de dados JSON",
+                copyright: "© 2026 Clever Adventure. Todos os direitos reservados."
+            },
+            de: {
+                about: "Über",
+                releaseNotes: "Versionshinweise",
+                howToUse: "Bedienungsanleitung",
+                schemas: "Schemas",
+                close: "Schließen",
+                schemaDefinition: "Schema-Definition",
+                jsonDataExample: "JSON-Datenbeispiel",
+                copyright: "© 2026 Clever Adventure. Alle Rechte vorbehalten."
+            },
+            ja: {
+                about: "概要",
+                releaseNotes: "リリースノート",
+                howToUse: "使用方法",
+                schemas: "スキーマ",
+                close: "閉じる",
+                schemaDefinition: "スキーマ定義",
+                jsonDataExample: "JSONデータ例",
+                copyright: "© 2026 Clever Adventure. All rights reserved."
+            },
+            ar: {
+                about: "حول",
+                releaseNotes: "ملاحظات الإصدار",
+                howToUse: "كيف تستعمل",
+                schemas: "المخططات",
+                close: "إغلاق",
+                schemaDefinition: "تعريف المخطط",
+                jsonDataExample: "مثال بيانات JSON",
+                copyright: "© 2026 Clever Adventure. جميع الحقوق محفوظة."
+            }
+        };
+
+        let currentVersion = null;
+        let currentTab = 'schema';
+        const dataCache = { schema: {}, example: {} };
+
+            
+        window.showPreview = async function(version) {
+            currentVersion = version;
+            currentTab = 'schema';
+            
+            const modal = document.getElementById('previewModal');
+            const title = document.getElementById('previewTitle');
+            
+            if (!modal || !title) return;
+
+            title.innerText = "v" + version + " Reference";
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            
+            await updatePreviewContent();
+        };
+
+        window.switchTab = async function(tab) {
+            currentTab = tab;
+            await updatePreviewContent();
+        };
+
+        async function updatePreviewContent() {
+            const code = document.getElementById('previewCode');
+            const tabSchema = document.getElementById('tab-schema');
+            const tabExample = document.getElementById('tab-example');
+
+            tabSchema.classList.toggle('active', currentTab === 'schema');
+            tabExample.classList.toggle('active', currentTab === 'example');
+
+            code.innerText = 'Loading...';
+
+            try {
+                if (!dataCache[currentTab][currentVersion]) {
+                    const path = currentTab === 'schema' 
+                        ? `/schemas/${currentVersion}.json`
+                        : `/schemas/${currentVersion}.sample-data.json`;
+                    
+                    const response = await fetch(path);
+                    if (!response.ok) throw new Error('File not found');
+                    const text = await response.text();
+                    dataCache[currentTab][currentVersion] = text;
+                }
+                code.innerText = dataCache[currentTab][currentVersion];
+            } catch (err) {
+                code.innerText = currentTab === 'schema' 
+                    ? `Schema definition for ${currentVersion} not available in /schemas/ directory.`
+                    : `Sample data for ${currentVersion} not available in /schemas/ directory.`;
+            }
+        }
+
+        window.closePreview = function() {
+            const modal = document.getElementById('previewModal');
+            if (modal) {
+                modal.classList.remove('open');
+            }
+            document.body.style.overflow = 'auto';
+        };
+    
+
+        function updateTheme() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const theme = urlParams.get('theme') || 'dark';
+            const lang = urlParams.get('lang') || 'en';
+            
+            document.body.className = 'theme-' + theme;
+            
+            if (lang === 'ar') {
+                document.documentElement.dir = 'rtl';
+            } else {
+                document.documentElement.dir = 'ltr';
+            }
+            
+            const logo = document.getElementById('logo');
+            if (theme === 'light') {
+                logo.src = '/weave-full-logo-light-theme.png';
+            } else {
+                logo.src = '/weave-full-logo-dark-theme.png';
+            }
+
+            // Apply translations to layout UI
+            const t = layoutTranslations[lang] || layoutTranslations['en'];
+            const ab = document.getElementById('nav-about');
+            if (ab) ab.innerText = t.about;
+            
+            const rn = document.getElementById('nav-release-notes');
+            if (rn) rn.innerText = t.releaseNotes;
+            
+            const hu = document.getElementById('nav-how-to-use');
+            if (hu) hu.innerText = t.howToUse;
+            
+            const sc = document.getElementById('nav-schemas');
+            if (sc) sc.innerText = t.schemas;
+            
+            const cl = document.getElementById('preview-close-btn');
+            if (cl) cl.innerText = t.close;
+            
+            const sd = document.getElementById('tab-schema');
+            if (sd) sd.innerText = t.schemaDefinition;
+            
+            const ex = document.getElementById('tab-example');
+            if (ex) ex.innerText = t.jsonDataExample;
+            
+            const cp = document.getElementById('copyright-text');
+            if (cp) cp.innerHTML = t.copyright;
+
+            // Append theme and lang to all links
+            document.querySelectorAll('a').forEach(link => {
+                const href = link.getAttribute('href');
+                if (!href) return;
+                
+                // Only modify relative/internal help links
+                if (href.startsWith('/help/') || href.startsWith('../') || href.startsWith('./') || link.hostname === window.location.origin) {
+                    try {
+                        const url = new URL(link.href, window.location.origin);
+                        let path = url.pathname;
+                        
+                        const validLangs = ['es', 'tr', 'hi', 'fr', 'bn', 'pt', 'de', 'ja', 'ar'];
+                        for (const l of validLangs) {
+                            if (path.startsWith(`/help/${l}/`)) {
+                                path = '/help/' + path.substring(`/help/${l}/`.length);
+                                break;
+                            }
+                        }
+                        
+                        if (lang !== 'en') {
+                            if (path.startsWith('/help/')) {
+                                path = '/help/' + lang + '/' + path.substring('/help/'.length);
+                            }
+                        }
+                        
+                        url.pathname = path;
+                        url.searchParams.set('theme', theme);
+                        url.searchParams.set('lang', lang);
+                        link.href = url.pathname + url.search;
+                    } catch (e) {
+                        // ignore
+                    }
+                }
+            });
+        }
+        
+        // Update on load
+        updateTheme();
+        
+        // Listen for message from parent app if embedded (optional)
+        window.addEventListener('message', (event) => {
+            if (event.data.theme) {
+                document.body.className = 'theme-' + event.data.theme;
+                const logo = document.getElementById('logo');
+                if (event.data.theme === 'light') {
+                    logo.src = '/weave-full-logo-light-theme.png';
+                } else {
+                    logo.src = '/weave-full-logo-dark-theme.png';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

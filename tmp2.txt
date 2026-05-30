@@ -1,0 +1,39 @@
+310:            --wave-color: ${color === '#00E5FF' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)'};
+720:        { label: 'Buy Map', labels: { "en-US": "Buy Map", "es-419": "Comprar Mapa" }, nextNodeId: '3', bgHex: '#00E5FF', labelHex: '#000000', sfx: 'confirmation_001.ogg', variableName: 'has_map', variableValue: 'true' },
+2341:                    style={{ backgroundColor: interfaceColors?.highlights || '#00E5FF' }}
+2347:                    style={{ color: interfaceColors?.highlights || '#00E5FF', opacity: 0.8 }}
+2473:                      style={{ backgroundColor: interfaceColors?.highlights || '#00E5FF' }}
+2498:                        borderColor: isSelected ? (interfaceColors?.highlights || '#00E5FF') : (btn.borderHex || projectButtonStyling?.borderHex || 'transparent'),
+2503:                        boxShadow: btn.boxShadow || projectButtonStyling?.boxShadow || (isSelected ? `0 0 0 2px ${interfaceColors?.highlights || '#00E5FF'}` : '0 10px 15px -3px rgba(0,0,0,0.1)'),
+3089:      highlights: '#00E5FF',
+6095:      highlights: '#00E5FF',
+6140:      highlights: '#00E5FF',
+6224:      highlights: '#00E5FF',
+6390:                        ? 'bg-[#2C2C2E] border-[#3C3C3E] text-white hover:border-[#00E5FF] hover:bg-[#2C2C2E]/80' 
+6391:                        : 'bg-gray-50 border-gray-200 text-gray-800 hover:border-[#00E5FF] hover:bg-white'
+6394:                    <div className={`p-3 rounded-lg flex-shrink-0 ${isDarkMode ? 'bg-[#1C1C1E] text-[#00E5FF]' : 'bg-[#E0FBFF] text-[#00A3B0]'}`}>
+6413:                        ? 'bg-[#2C2C2E] border-[#3C3C3E] text-white hover:border-[#00E5FF] hover:bg-[#2C2C2E]/80' 
+6414:                        : 'bg-gray-50 border-gray-200 text-gray-800 hover:border-[#00E5FF] hover:bg-white'
+6417:                    <div className={`p-3 rounded-lg flex-shrink-0 ${isDarkMode ? 'bg-[#1C1C1E] text-[#00E5FF]' : 'bg-[#E0FBFF] text-[#00A3B0]'}`}>
+6500:                      <div className={`p-6 rounded-2xl transition-all ${isDarkMode ? 'bg-[#2C2C2E] border-[#3C3C3E] text-[#00E5FF] hover:bg-[#00E5FF] hover:text-black hover:scale-110 shadow-lg animate-pulse' : 'bg-[#E0FBFF] border border-[#B2F0F7] text-[#00A3B0] hover:bg-[#00E5FF] hover:text-black hover:scale-110 shadow-md animate-pulse'}`}>
+6503:                      <span className={`text-[10px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#00E5FF]' : 'text-[#00A3B0]'}`}>Restore</span>
+6630:              <div className="p-3 bg-[#00E5FF]/10 text-[#00E5FF] rounded-xl">
+6657:              <div className={`p-5 flex-1 rounded-xl border ${isDarkMode ? 'bg-[#00E5FF]/5 border-[#00E5FF]/20' : 'bg-[#E0FBFF] border-[#B2F0F7]'}`}>
+6658:                <span className="text-[10px] font-bold uppercase tracking-widest text-[#00E5FF] mb-2 block">Latest Version</span>
+6660:                  <span className="text-3xl font-black text-[#00E5FF]">{CURRENT_SCHEMA_VERSION}</span>
+6661:                  <span className="text-xs text-[#00E5FF] font-bold uppercase">Target</span>
+6664:                  <li className="text-[11px] text-[#00E5FF] flex items-center gap-2">
+6665:                    <div className="size-1.5 rounded-full bg-[#00E5FF]" />
+6690:                  <div className={`p-4 rounded-lg font-mono text-[9px] h-64 overflow-auto border ${isDarkMode ? 'bg-[#00E5FF]/5 border-[#00E5FF]/10 text-[#00E5FF]/70' : 'bg-[#E0FBFF] border-[#B2F0F7] text-[#00A3B0]'}`}>
+6713:                className="px-8 py-2.5 rounded-xl text-sm font-bold bg-[#00E5FF] text-black hover:scale-105 active:scale-95 transition-all shadow-[0_0_15px_rgba(0,229,255,0.3)]"
+6753:                className="px-8 py-2.5 rounded-xl text-sm font-bold bg-[#00E5FF] text-black hover:scale-105 active:scale-95 transition-all shadow-[0_0_15px_rgba(0,229,255,0.3)]"
+7554:                      const pathColor = isHighlight ? (isTraversedPlayPath ? (isDarkMode ? "#00838F" : "#00B8D4") : "#00E5FF") : (isExecuting ? (isDarkMode ? "#004B57" : "#B2EBF2") : strokeColor);
+7820:                                            ? 'bg-[#002B30] border-[#00E5FF]/40 text-[#00E5FF] hover:bg-[#00424A] hover:border-[#00E5FF] hover:text-[#00E5FF]' 
+8291:                                      color={isDarkMode ? "#00E5FF" : "#00BCD4"}
+8292:                                      progressColor={isDarkMode ? "#00E5FF" : "#00BCD4"}
+8374:                                  color={isDarkMode ? "#00E5FF" : "#00BCD4"}
+8375:                                  progressColor={isDarkMode ? "#00E5FF" : "#00BCD4"}
+9182:                                  <input type="color" value={btn?.borderHex || '#00E5FF'} className="w-full h-4 rounded cursor-pointer bg-transparent" title="Border Color" onChange={(e) => {
+10027:              <User className={`size-4 ${isDarkMode ? 'text-[#00E5FF]' : 'text-[#00A3B0]'}`} />
+10029:              <Users className={`size-4 ${isDarkMode ? 'text-[#00E5FF]' : 'text-[#00A3B0]'}`} />
+10769:                      <input type="color" value={colors?.highlights || '#00E5FF'} className="w-full h-8 rounded cursor-pointer bg-transparent" title="Highlights Color" onChange={(e) => setColors({ ...colors, highlights: e.target.value })} />

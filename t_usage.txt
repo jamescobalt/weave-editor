@@ -1,0 +1,714 @@
+7: const WaveAudioPlayerElement = customElements.get('wave-audio-path-player');
+22: const contentType = res.headers.get('content-type') || '';
+73: useEffect(() => {
+85: link = document.createElement('link');
+119: useEffect(() => {
+127: if (res.ok && !res.headers.get('content-type')?.includes('text/html')) {
+145: useEffect(() => {
+164: tooltip = document.createElement('div');
+183: const rect = input.getBoundingClientRect();
+184: const containerRect = sliderContainer.getBoundingClientRect();
+218: const t = setTimeout(setupTooltip, 100);
+219: return () => clearTimeout(t);
+249: wave-audio-path-player::part(play) {
+252: wave-audio-path-player::part(button) {
+256: wave-audio-path-player::part(currenttime) {
+259: wave-audio-path-player::part(duration) {
+262: wave-audio-path-player::part(svg) {
+365: useEffect(() => {
+373: {!isNone && <button onClick={onClear} className={`text-[8px] font-bold uppercase tracking-widest transition-colors cursor-pointer ${isDarkMode ? 'text-[#666] hover:text-[#FF5252]' : 'text-gray-400 hover:text-[#FF5252]'}`}> {t("ui.clear")} </button>}
+385: onSelect(val);
+389: <option value="custom">{t("ui.custom_file_local")}</option>
+390: <option value="none">{t("ui.none")}</option>
+391: <optgroup label={t("ui.sample_library")}>
+397: const spaces = '\u00A0'.repeat(paddingNeeded);
+413: onSelect(file.name);
+418: <span className="truncate">{!isSample && !isNone && value ? value : t("ui.select_local_file")}</span>
+2820: const lines = vttStr.split(/\r?\n/);
+2838: const startH = parseInt(timeMatch[1] || '0', 10);
+2839: const startM = parseInt(timeMatch[2], 10);
+2840: const startS = parseInt(timeMatch[3], 10);
+2841: const startMs = parseInt(timeMatch[4], 10);
+2843: const endH = parseInt(timeMatch[5] || '0', 10);
+2844: const endM = parseInt(timeMatch[6], 10);
+2845: const endS = parseInt(timeMatch[7], 10);
+2846: const endMs = parseInt(timeMatch[8], 10);
+2855: if (timeMatch === null && !line.includes('-->') && !/^\d+$/.test(line)) {
+2933: useEffect(() => {
+2940: useEffect(() => {
+2947: const t = setTimeout(() => {
+2950: return () => clearTimeout(t);
+2970: useEffect(() => {
+2978: fetch(url).then(res => res.text()).then(text => {
+2994: useEffect(() => {
+2996: setTimeLeft(0);
+3003: setTimeLeft(remaining);
+3057: setTimeout(() => {
+3128: {timeLeft}{t("ui.s_remaining")} </div>}
+3137: <span className="text-white/50 font-bold uppercase tracking-widest text-[10px]">{t("ui.previously_captured_")}</span>
+3140: background: `linear-gradient(to bottom, transparent, ${interfaceColors?.background || '#000000'})`
+3179: {currentCaption.split('\n').map((line, i) => <span key={i}>
+3181: {i < currentCaption.split('\n').length - 1 && <br />}
+3210: <span className="size-2 rounded-full bg-[#FF4949] animate-pulse" /> {t("ui.rec")} </span>
+3225: <span className="font-mono text-[9px] uppercase tracking-widest text-white/50 bg-black/20 px-1.5 py-0.5 rounded"> {t("ui.capture")} {currentNode.routingConfig.photoCapture || 'Back Camera'}
+3228: <span>{t("ui.iso_100")}</span>
+3229: <span>{t("ui.f28")}</span>
+3303: <div className={`text-[9px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#555]' : 'text-gray-300'}`}>{t("ui.active_node")}</div>
+3309: <div className={`text-[9px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#555]' : 'text-gray-300'}`}>{t("ui.next_exec")}</div>
+3317: <div className={`text-[9px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#555]' : 'text-gray-300'}`}>{t("ui.audio_playing")}</div>
+3518: }].sort((a, b) => a.name.localeCompare(b.name));
+3523: const mm = String(now.getMonth() + 1).padStart(2, '0');
+3524: const dd = String(now.getDate()).padStart(2, '0');
+3525: const hh = String(now.getHours()).padStart(2, '0');
+3526: const min = String(now.getMinutes()).padStart(2, '0');
+3595: useEffect(() => {
+3622: useEffect(() => {
+3625: useEffect(() => {
+3645: useEffect(() => {
+3709: useEffect(() => {
+3712: useEffect(() => {
+3740: useEffect(() => {
+3755: useEffect(() => {
+3758: useEffect(() => {
+3763: runNodeRef.current(nextId);
+3767: useEffect(() => {
+3791: useEffect(() => {
+3802: useEffect(() => {
+4069: useEffect(() => {
+4218: useEffect(() => {
+4221: useEffect(() => {
+4226: useEffect(() => {
+4264: useEffect(() => {
+4275: handleExport();
+4292: const lines = fileContent.split('\n').slice(0, 20).join('\n');
+4293: setInvalidFileContent(lines);
+4308: const lines = (event.target?.result as string || '').split('\n').slice(0, 20).join('\n');
+4309: setInvalidFileContent(lines);
+4313: reader.readAsText(file);
+4392: const idVal = parseInt(node.id) || 0;
+4402: const upgraded = upgradeProject(upgradeData.original, upgradeData.version);
+4470: const maxId = nodes.reduce((max, n) => Math.max(max, parseInt(n.id) || 0), 0);
+4475: useEffect(() => {
+4501: dragTimerRef.current = setTimeout(() => {
+4508: const rect = workspaceRef.current.getBoundingClientRect();
+4519: useEffect(() => {
+4522: const rect = workspaceRef.current.getBoundingClientRect();
+4544: clearTimeout(dragTimerRef.current);
+4553: const rect = workspaceRef.current.getBoundingClientRect();
+4587: const sortedGroup = [...groupNodes].sort((a, b) => a.slotIndex - b.slotIndex);
+4656: if (n.routingType === 'Assign Node' && getGroupMovedTarget(n.routingConfig?.assignedNodeId)) {
+4659: if (n.routingType === 'Photo' && getGroupMovedTarget(n.routingConfig?.photoNextNodeId)) {
+4662: if (n.routingType === 'Buttons' && n.routingConfig?.buttons?.some((b: any) => getGroupMovedTarget(b.nextNodeId))) {
+4665: if (n.routingType === 'Variable' && n.routingConfig?.variableMappings?.some((m: any) => getGroupMovedTarget(m.nodeId))) {
+4709: if (target.closest('.node-card') || target.closest('button') || target.closest('input') || target.closest('select') || target.closest('textarea') || target.closest('[role="menu"]')) {
+4713: e.preventDefault();
+4720: setPanStart({
+4753: e.preventDefault();
+4756: const rect = workspaceRef.current.getBoundingClientRect();
+4769: const currentRect = workspaceRef.current.getBoundingClientRect();
+4788: const finalSelection = [...new Set([...initialSelected, ...newSelectedIds])];
+4853: const a = document.createElement('a');
+4867: useEffect(() => {
+4876: useEffect(() => {
+4880: setBackupProject(JSON.parse(saved));
+4886: useEffect(() => {
+4920: setBackupProject(data);
+4987: const idVal = parseInt(node.id) || 0;
+5086: React.useEffect(() => {
+5157: useEffect(() => {
+5204: if (executionTimeoutRef.current) clearTimeout(executionTimeoutRef.current);
+5205: executionTimeoutRef.current = setTimeout(() => {
+5332: await toneManager.start();
+5333: await new Promise(resolve => setTimeout(resolve, 50));
+5343: if (executionTimeoutRef.current) clearTimeout(executionTimeoutRef.current);
+5352: if (executionTimeoutRef.current) clearTimeout(executionTimeoutRef.current);
+5357: useEffect(() => {
+5390: useEffect(() => {
+5409: useEffect(() => {
+5644: let translated = t(key);
+5719: name: gf.name || t('ui.unnamed'),
+5720: fields: [isNameEmpty ? t('ui.name') : '', isJsonEmpty ? t('ui.geojson_payload') : ''].filter(Boolean).join(', ')
+5742: name: beacon.name || t('ui.unnamed'),
+5743: fields: [isNameEmpty ? t('ui.name') : '', isMajorEmpty ? t('ui.major') : '', isMinorEmpty ? t('ui.minor') : ''].filter(Boolean).join(', ')
+5764: } else if (!uuidRegex.test(projectIBeaconUUID)) {
+5793: name: barcode.name || t('ui.unnamed'),
+5794: fields: [isNameEmpty ? t('ui.friendly_name') : '', isValueEmpty ? t('ui.payload_string') : ''].filter(Boolean).join(', ')
+5816: nodeCode: `ACT-${act.id.split('-')[1] || act.id}`,
+5839: nodeCode: `SCN-${scene.id.split('-').slice(-1)[0] || scene.id}`,
+5856: nodeCode: `SCN-${scene.id.split('-').slice(-1)[0] || scene.id}`,
+5870: nodeCode: `SCN-${scene.id.split('-').slice(-1)[0] || scene.id}`,
+5885: nodeCode: `SCN-${scene.id.split('-').slice(-1)[0] || scene.id}`,
+5902: nodeCode: `SCN-${scene.id.split('-').slice(-1)[0] || scene.id}`,
+6195: return issues.sort((a, b) => {
+6261: useEffect(() => {
+6325: useEffect(() => {
+6328: e.preventDefault();
+6348: e.preventDefault();
+6353: e.preventDefault();
+6358: e.preventDefault();
+6368: e.preventDefault();
+6372: e.preventDefault();
+6376: e.preventDefault();
+6380: e.preventDefault();
+6384: e.preventDefault();
+6388: e.preventDefault();
+6389: handleExport();
+6392: e.preventDefault();
+6400: e.preventDefault();
+6412: e.preventDefault();
+6419: e.preventDefault();
+6422: e.preventDefault();
+6425: e.preventDefault();
+6428: e.preventDefault();
+6499: const sourceNodes = nodes.filter(n => idsToDuplicate.includes(n.id) && n.sceneId === currentSceneId).sort((a, b) => a.columnIndex - b.columnIndex || a.slotIndex - b.slotIndex);
+6502: alert("Step 1 cannot have more than one node.");
+6601: alert("Step 1 cannot have more than one node.");
+6608: const sortedCopy = [...clipboardNodes].sort((a, b) => a.columnIndex - b.columnIndex || a.slotIndex - b.slotIndex);
+6887: useEffect(() => {
+7020: const maxId = INITIAL_NODES.reduce((max, node) => Math.max(max, parseInt(node.id) || 0), 0);
+7156: return <div className={`flex flex-col h-screen overflow-hidden font-sans transition-colors ${isDarkMode ? 'text-on-surface bg-surface' : 'bg-[#F5F5F7] text-gray-900'}`} onContextMenu={e => e.preventDefault()}>
+7167: background: isDarkMode ? 'linear-gradient(137deg, rgb(12 48 66 / 89%) 0%, rgb(14 53 44 / 61%) 50%, rgb(62 11 118 / 64%) 100%)' : 'linear-gradient(137deg, rgb(40 95 121) 0%, rgb(87 199 173 / 76%) 50%, rgb(91 18 170) 100%)'
+7170: setShowExperiencePrompt(false);
+7172: setShowExperiencePrompt(true);
+7191: <h1 className={`text-2xl font-black tracking-tight mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{t("welcome.chooseProject")}</h1>
+7193: {t("welcome.chooseProjectDesc")}
+7199: startNewProject();
+7200: setShowExperiencePrompt(false);
+7206: <h3 className={`text-sm font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{t("welcome.group")}</h3>
+7208: {t("welcome.groupDesc")}
+7215: startNewProject('Individual');
+7216: setShowExperiencePrompt(false);
+7223: <h3 className={`text-sm font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{t("welcome.individual")}</h3>
+7226: {t("welcome.individualDesc")}
+7232: <button onClick={() => setShowExperiencePrompt(false)} className={`px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all border ${isDarkMode ? 'border-[#2C2C2E] hover:bg-white/5 text-white/75 hover:text-white' : 'border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900'}`}>
+7233: {t("welcome.cancel")}
+7236: <h1 className={`text-2xl font-black tracking-tight mb-3 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{t("welcome.title")}</h1>
+7238: {t("welcome.desc")}
+7242: <div className="flex flex-col items-center gap-3 cursor-pointer group" onMouseEnter={() => setHoveredOptionMsg(t("welcome.sample.desc"))} onMouseLeave={() => setHoveredOptionMsg(null)} onClick={loadSampleProject}>
+7246: <span className={`text-[10px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#888]' : 'text-gray-400'}`}>{t("welcome.sample")}</span>
+7249: <div className="flex flex-col items-center gap-3 cursor-pointer group" onMouseEnter={() => setHoveredOptionMsg(t("welcome.open.desc"))} onMouseLeave={() => setHoveredOptionMsg(null)} onClick={() => {
+7260: <span className={`text-[10px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#888]' : 'text-gray-400'}`}>{t("welcome.open")}</span>
+7263: <div className="flex flex-col items-center gap-3 cursor-pointer group" onMouseEnter={() => setHoveredOptionMsg(t("welcome.new.desc"))} onMouseLeave={() => setHoveredOptionMsg(null)} onClick={() => setShowExperiencePrompt(true)}>
+7267: <span className={`text-[10px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#888]' : 'text-gray-400'}`}>{t("welcome.new")}</span>
+7270: <div className="flex flex-col items-center gap-3 cursor-pointer group" onMouseEnter={() => setHoveredOptionMsg(t("welcome.settings.desc"))} onMouseLeave={() => setHoveredOptionMsg(null)} onClick={() => setIsAppSettingsOpen(true)}>
+7276: <span className={`text-[10px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#888]' : 'text-gray-400'}`}>{t("welcome.settings")}</span>
+7279: {backupProject && <div className="flex flex-col items-center gap-3 cursor-pointer group" onMouseEnter={() => setHoveredOptionMsg(`${t("welcome.restore.desc")}: ${backupProject.projectName || 'Untitled'}`)} onMouseLeave={() => setHoveredOptionMsg(null)} onClick={handleRestore}>
+7283: <span className={`text-[10px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#8039FA]' : 'text-[#18A6D4]'}`}>{t("welcome.restore")}</span>
+7325: <h2 className="text-xs font-black uppercase tracking-[0.3em] text-primary">{t("settings.title")}</h2>
+7334: <label className={`block text-[10px] font-black uppercase tracking-widest mb-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>{t("settings.language")}</label>
+7336: <option value="en">{t("ui.english")}</option>
+7337: <option value="es">{t("ui.espaol")}</option>
+7338: <option value="tr">{t("ui.trke")}</option>
+7339: <option value="hi">{t("ui.hindi")}</option>
+7340: <option value="fr">{t("ui.french")}</option>
+7341: <option value="bn">{t("ui.bengali")}</option>
+7342: <option value="pt">{t("ui.portuguese")}</option>
+7343: <option value="de">{t("ui.german")}</option>
+7344: <option value="ja">{t("ui.japanese")}</option>
+7345: <option value="ar">{t("ui.arabic")}</option>
+7350: <p className={`text-sm ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("settings.cloud")}</p>
+7356: {t("settings.close")}
+7396: <input autoFocus type="text" placeholder={t("ui.search_nodes_variabl")} value={globalSearchQuery} onChange={e => setGlobalSearchQuery(e.target.value)} className={`flex-1 bg-transparent border-none outline-none text-base placeholder:opacity-50 ${isDarkMode ? 'text-white' : 'text-gray-900'}`} />
+7397: <button onClick={() => setIsSearchOpen(false)} title={t("ui.close_esc")} className={`p-2 rounded-full transition-colors ${isDarkMode ? 'hover:bg-white/10 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`}>
+7444: </div> : <div className={`p-8 text-center text-sm ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}> {t("ui.no_results_found_for")}{globalSearchQuery}"
+7446: })() : <div className={`p-8 text-center text-sm ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}> {t("ui.type_to_search_your_")} </div>}
+7465: <h2 className="text-xs font-black uppercase tracking-[0.3em] text-primary">{t("ui.upgrade_project_sche")}</h2>
+7476: <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}> {t("ui.this_file_uses_an_ol")} </p>
+7480: <span className={`text-[9px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-gray-500' : 'text-gray-400'} mb-2 block`}>{t("ui.your_file_version")}</span>
+7486: <div className="size-1.5 rounded-full bg-gray-500" /> {t("ui.older_data_structure")} </li>
+7495: <span className="text-[9px] font-bold uppercase tracking-widest text-[#8039FA] mb-2 block">{t("ui.latest_version")}</span>
+7498: <span className="text-[9px] text-[#8039FA] font-bold uppercase">{t("ui.target")}</span>
+7502: <div className="size-1.5 rounded-full bg-[#8039FA]" /> {t("ui.full_compatibility")} </li>
+7515: <div className="mb-2 pb-2 border-b border-white/5 opacity-50 uppercase tracking-tighter">{t("ui.current_file_partial")}</div>
+7522: <div className="mb-2 pb-2 border-b border-white/5 opacity-50 uppercase tracking-tighter">{t("ui.upgrade_preview_v")}{CURRENT_SCHEMA_VERSION})</div>
+7523: <pre>{JSON.stringify(upgradeProject(upgradeData.original, upgradeData.version), (key, value) => {
+7536: }} className={`px-6 py-2 font-bold text-[10px] uppercase tracking-widest transition-colors ${isDarkMode ? 'text-gray-400 hover:text-white' : 'text-gray-500 hover:text-black'}`}> {t("ui.cancel")} </button>
+7537: <button onClick={handleUpgradeProject} className="px-8 py-2 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all rounded shadow-md"> {t("ui.upgrade__open")} </button>
+7555: <h2 className="text-xs font-black uppercase tracking-[0.3em] text-red-500">{t("ui.invalid_file_format")}</h2>
+7566: <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}> {t("ui.this_file_doesnt_app")} </p>
+7571: <span className="uppercase tracking-widest text-[9px] font-bold">{t("ui.raw_source_preview_f")}</span>
+7581: }} className="px-8 py-2 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all rounded shadow-md"> {t("ui.go_to_start_screen")} </button>
+7603: <span className={`text-[12px] font-black tracking-[1px] uppercase leading-tight ${isDarkMode ? 'text-white' : 'text-gray-900'}`}> {t("ui.weave_editor")} </span>
+7613: <button onClick={() => setIsHistoryModalOpen(true)} className={`p-2 rounded-full transition-colors flex items-center justify-center ${isDarkMode ? 'text-[#666] hover:text-white' : 'text-gray-400 hover:text-black'}`} title={t("ui.change_history_ctrlh")}>
+7621: }} className={`relative p-2 rounded-full transition-colors flex items-center justify-center ${isDarkMode ? 'text-[#666] hover:text-white' : 'text-gray-400 hover:text-black'} ${isIssuesPanelOpen ? isDarkMode ? 'bg-white/5 text-white' : 'bg-gray-100 text-black' : ''}`} title={t("ui.project_issues_ctrli")}>
+7639: <div className={`text-[10px] font-bold uppercase tracking-widest mb-4 ${isDarkMode ? 'text-[#777]' : 'text-gray-400'}`}>{t("ui.project_issues")}</div>
+7640: {projectIssues.length === 0 ? <div className={`text-xs text-center py-4 ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}>{t("ui.no_warnings_or_error")}</div> : <div className="space-y-2">
+7657: setTimeout(() => setHighlightedField(null), 2500);
+7667: setTimeout(() => setHighlightedField(null), 2500);
+7686: setTimeout(() => setHighlightedField(null), 2500);
+7698: setTimeout(() => setHighlightedField(null), 2500);
+7702: setTimeout(() => setHighlightedField(null), 2500);
+7706: setTimeout(() => setHighlightedField(null), 2500);
+7710: setTimeout(() => setHighlightedField(null), 2500);
+7717: {issue.category === 'node' ? t('ui.node_label_prefix') + ' ' : ''}{issue.nodeCode}: {issue.nodeTitle}
+7726: <button onClick={() => setIsSearchOpen(true)} className={`p-2 rounded-full transition-colors flex items-center justify-center ${isDarkMode ? 'text-[#666] hover:text-white' : 'text-gray-400 hover:text-black'}`} title={t("ui.search_ctrls")}>
+7757: {currentAct ? currentAct.id === 'prelude' ? `${t("ui.prelude")}: ${currentAct.name}` : `${t("ui.act")} ${worldStructure.filter(a => a.id !== 'prelude').indexOf(currentAct) + 1}: ${currentAct.name}` : ''}
+7780: <div className={`text-[10px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#777]' : 'text-gray-400'}`}>{t("ui.world_hierarchy")}</div>
+7784: }} className={`p-1.5 rounded transition-colors group ${isDarkMode ? 'hover:bg-white/5 text-[#666] hover:text-primary' : 'hover:bg-gray-100 text-gray-400 hover:text-primary'}`} title={t("ui.manage_hierarchy")}>
+7793: <span>{act.id === 'prelude' ? t("ui.prelude") : `${t("ui.act")} ${worldStructure.filter(a => a.id !== 'prelude').indexOf(act) + 1}`}</span>
+7838: <button onClick={() => setIsRunPickerOpen(!isRunPickerOpen)} className={`p-2 rounded-full transition-colors flex items-center justify-center ${isDarkMode ? 'text-[#666] hover:text-white' : 'text-gray-400 hover:text-black'} ${selectedRun ? 'text-primary' : ''}`} title={t("ui.scheduled_runs")}>
+7854: <span className={`text-[9px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#555]' : 'text-gray-400'}`}>{t("ui.select_run")}</span>
+7858: }} className="text-[9px] font-bold text-primary hover:underline"> {t("ui.clear")} </button>}
+7872: </button>) : <div className={`px-3 py-4 text-center text-[10px] italic ${isDarkMode ? 'text-[#444]' : 'text-gray-400'}`}> {t("ui.no_specific_times_se")} </div> : <div className={`px-3 py-4 text-center text-[10px] italic ${isDarkMode ? 'text-[#444]' : 'text-gray-400'}`}> {t("ui.recurring_schedule_a")} </div>}
+7882: <button onClick={() => setIsVariablesModalOpen(true)} title={t("ui.variables_ctrlv")} className={`p-2 rounded-full transition-colors flex items-center justify-center ${isDarkMode ? 'text-[#666] hover:text-white' : 'text-gray-400 hover:text-black'}`}>
+7886: <button onClick={() => setIsTargetRoutingOpen(true)} title={t("ui.target_routing_ctrlt")} className={`p-2 rounded-full transition-colors flex items-center justify-center ${isDarkMode ? 'text-[#666] hover:text-white' : 'text-gray-400 hover:text-black'}`}>
+7890: <button onClick={() => setIsAppearanceOpen(true)} title={t("ui.appearance_ctrla")} className={`p-2 rounded-full transition-colors flex items-center justify-center ${isDarkMode ? 'text-[#666] hover:text-white' : 'text-gray-400 hover:text-black'}`}>
+7894: <button onClick={() => setIsProjectSettingsOpen(true)} title={t("ui.project_settings_ctr")} className={`p-2 rounded-full transition-colors flex items-center justify-center ${isDarkMode ? 'text-[#666] hover:text-white' : 'text-gray-400 hover:text-black'}`}>
+7897: <button onClick={handleExport} title={t("ui.export_ctrle")} className={`flex items-center gap-2 px-3 py-1.5 border text-[11px] font-bold tracking-tight uppercase rounded-sm transition-all shadow-sm active:scale-95 ${isDarkMode ? 'bg-[#1F1F1F] border-white/10 text-[#E0E0E0] hover:border-white/20' : 'bg-white border-gray-200 text-gray-700 hover:border-gray-300'}`}>
+7898: <Download className="size-3.5" /> {t("ui.export")} </button>
+7901: <button onClick={() => setIsPlaying(!isPlaying)} title={`${isPlaying ? t("ui.stop") : t("ui.run")} (Ctrl+R)`} className={`h-[30px] px-4 min-w-[76px] justify-center transition-all text-[11px] font-black uppercase tracking-widest flex items-center gap-2 rounded-s ${isPlaying ? 'bg-[#FF5252] text-white hover:brightness-110' : 'bg-[linear-gradient(90deg,#69C9C3_0%,#18A6D4_50%,#4973e6_100%)] text-white hover:brightness-110'}`}>
+7903: {isPlaying ? t("ui.stop") : t("ui.run")}
+7910: }} className={`w-[36px] justify-center h-[30px] transition-all flex items-center gap-1.5 rounded-e text-white hover:brightness-110 border-s-2 ${isPlaying ? 'bg-[#FF5252] border-[#b71c1c] cursor-default' : `bg-[linear-gradient(90deg,#4973e6_0%,#8039FA_100%)] border-[#2a15df] ${projectLanguages.length > 1 ? 'cursor-pointer' : 'cursor-default'}`}`}>
+7930: <span>{langInfo ? langInfo.name.split(' (')[0] : lang}</span>
+7933: {lang === projectLanguages[0] && <span className="text-[7px] font-black bg-primary/10 text-primary px-1 rounded">{t("ui.def")}</span>}
+7981: <span className={`text-[10px] font-black uppercase tracking-wider ${isDarkMode ? 'text-[#e5c158] opacity-90' : 'text-amber-600'}`}>{t("ui.scene")} {projectType === 'Individual' ? 'Estimated Length' : 'Length'}</span>
+7985: <span>{t("ui.starts")} {formatWallClockTime(clockIconTimelineData.sceneStartOffset)}</span>
+7986: <span>{t("ui.ends")} {formatWallClockTime(clockIconTimelineData.sceneStartOffset + clockIconTimelineData.sceneLength)}</span>
+7995: <span className={`text-[10px] font-black uppercase tracking-wider ${isDarkMode ? 'text-[#7bc5cd] opacity-90' : 'text-cyan-600'}`}>{t("ui.act")} {projectType === 'Individual' ? 'Estimated Length' : 'Length'}</span>
+7999: <span>{t("ui.starts")} {formatWallClockTime(clockIconTimelineData.actStartOffset)}</span>
+8000: <span>{t("ui.ends")} {formatWallClockTime(clockIconTimelineData.actStartOffset + clockIconTimelineData.actLength)}</span>
+8009: <span className={`text-[10px] font-black uppercase tracking-wider ${isDarkMode ? 'text-primary' : 'text-indigo-600'}`}>{t("ui.project")} {projectType === 'Individual' ? 'Estimated Length' : 'Length'}</span>
+8013: <span>{t("ui.starts")} {formatWallClockTime(0)}</span>
+8014: <span>{t("ui.ends")} {formatWallClockTime(clockIconTimelineData.projectLength)}</span>
+8025: e.preventDefault();
+8047: <span className={`font-mono text-[9px] tracking-widest ${isActive ? 'text-primary' : col.index === 0 && highlightedField === 'step-1' ? 'text-red-500 font-bold' : isDarkMode ? 'text-[#555]' : 'text-gray-300'}`}> {t("ui.step")} {col.index + 1}
+8064: ({col.breakdown.pauseBefore === 0 ? '0' : `${col.breakdown.pauseBefore.toFixed(1)}s`} + {col.breakdown.audioLength.toFixed(1)}{t("ui.s_")} {col.breakdown.pauseAfter === 0 ? '0' : `${col.breakdown.pauseAfter.toFixed(1)}s`})
+8071: }} className={`absolute end-4 p-1.5 rounded-sm cursor-pointer transition-all ${isDarkMode ? 'hover:bg-white/10 text-primary hover:text-white' : 'hover:bg-black/5 text-primary hover:text-primary-dark'} opacity-0 group-hover:opacity-100 z-50`} title={t("ui.insert_step_column")}>
+8087: <Layers className={`size-3 ${isStep1 ? 'opacity-30' : ''}`} /> {t("ui.duplicate")} </button>;
+8090: <span className="flex items-center gap-2"><Copy className="size-3" /> {t("ui.copy")}</span>
+8094: <span className="flex items-center gap-2"><Scissors className="size-3" /> {t("ui.cut")}</span>
+8099: <Trash2 className="size-3" /> {t("ui.delete_node")} </button>
+8102: <Plus className="size-3" /> {t("ui.add_node_to_step")} {contextMenu.colIndex + 1}
+8108: <span className="flex items-center gap-2"><Copy className="size-3 text-secondary" /> {t("ui.paste_node")}</span>
+8118: const rect = workspaceRef.current.getBoundingClientRect();
+8256: const widthVal = parseFloat(pathWidth);
+8319: opacity: Math.min(1.0, (parseFloat(pathOpacity) || 0.6) * 1.35),
+8341: e.preventDefault();
+8343: const rect = workspaceRef.current.getBoundingClientRect();
+8415: e.preventDefault();
+8418: const rect = workspaceRef.current.getBoundingClientRect();
+8440: }} title={t("ui.run_workflow")}>
+8448: }} title={t("ui.end_of_workflow")}>
+8452: const outOfScene = getNodeOutOfSceneTarget(node);
+8459: e.preventDefault();
+8471: <span className="w-1 h-3 bg-cyan-500 rounded-sm inline-block"></span> {t("ui.jump_outside_scene")} </div>
+8473: <div><strong className="opacity-60 text-[8px]">{t("ui.act")}</strong> {dest.actName}</div>
+8474: <div><strong className="opacity-60 text-[8px]">{t("ui.scene")}</strong> {dest.sceneName}</div>
+8475: {dest.nodeCode ? <div className="truncate max-w-[150px]"><strong className="opacity-60 text-[8px]">{t("ui.node")}</strong> {dest.nodeCode} - {dest.nodeTitle}</div> : <div className="italic opacity-50 text-[8px]">{t("ui.starts_from_first_no")}</div>}
+8477: <div className="text-[7px] text-cyan-500 font-bold mt-0.5 border-t pt-1 border-dotted border-opacity-20 text-center animate-pulse"> {t("ui.click_to_teleport")} </div>
+8512: <button type="button" onClick={() => window.open(`/help/index.html?theme=${isDarkMode ? 'dark' : 'light'}`, '_blank')} className={`p-2 flex items-center justify-center transition-all duration-200 active:scale-95 hover:scale-105 ${isDarkMode ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-zinc-900'}`} title={t("ui.help__documentation")}>
+8535: <span className="text-xs font-black uppercase tracking-wider text-[#4CAF50]">{t("ui.keyboard_shortcuts")}</span>
+8540: <h3 className={`text-[10px] font-bold uppercase tracking-widest mb-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>{t("ui.settings_screens")}</h3>
+8543: <span className={`${isDarkMode ? 'text-[#AAA]' : 'text-gray-600'}`}>{t("ui.change_history")}</span>
+8544: <span className={`px-1.5 py-0.5 rounded border text-[10px] ${isDarkMode ? 'bg-[#2A2A2F] border-transparent text-[#CCC]' : 'bg-gray-100 border-gray-200 text-gray-700'}`}>{t("ui.ctrlh")}</span>
+8547: <span className={`${isDarkMode ? 'text-[#AAA]' : 'text-gray-600'}`}>{t("ui.project_issues")}</span>
+8548: <span className={`px-1.5 py-0.5 rounded border text-[10px] ${isDarkMode ? 'bg-[#2A2A2F] border-transparent text-[#CCC]' : 'bg-gray-100 border-gray-200 text-gray-700'}`}>{t("ui.ctrli")}</span>
+8551: <span className={`${isDarkMode ? 'text-[#AAA]' : 'text-gray-600'}`}>{t("ui.variables")}</span>
+8552: <span className={`px-1.5 py-0.5 rounded border text-[10px] ${isDarkMode ? 'bg-[#2A2A2F] border-transparent text-[#CCC]' : 'bg-gray-100 border-gray-200 text-gray-700'}`}>{t("ui.ctrlv")}</span>
+8555: <span className={`${isDarkMode ? 'text-[#AAA]' : 'text-gray-600'}`}>{t("ui.target_routing_setup")}</span>
+8556: <span className={`px-1.5 py-0.5 rounded border text-[10px] ${isDarkMode ? 'bg-[#2A2A2F] border-transparent text-[#CCC]' : 'bg-gray-100 border-gray-200 text-gray-700'}`}>{t("ui.ctrlt")}</span>
+8559: <span className={`${isDarkMode ? 'text-[#AAA]' : 'text-gray-600'}`}>{t("ui.appearance")}</span>
+8560: <span className={`px-1.5 py-0.5 rounded border text-[10px] ${isDarkMode ? 'bg-[#2A2A2F] border-transparent text-[#CCC]' : 'bg-gray-100 border-gray-200 text-gray-700'}`}>{t("ui.ctrla")}</span>
+8563: <span className={`${isDarkMode ? 'text-[#AAA]' : 'text-gray-600'}`}>{t("ui.project_settings")}</span>
+8564: <span className={`px-1.5 py-0.5 rounded border text-[10px] ${isDarkMode ? 'bg-[#2A2A2F] border-transparent text-[#CCC]' : 'bg-gray-100 border-gray-200 text-gray-700'}`}>{t("ui.ctrlp")}</span>
+8572: <h3 className={`text-[10px] font-bold uppercase tracking-widest mb-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>{t("ui.commands")}</h3>
+8575: <span className={`${isDarkMode ? 'text-[#AAA]' : 'text-gray-600'}`}>{t("ui.delete_node")}</span>
+8576: <span className={`px-1.5 py-0.5 rounded border text-[10px] ${isDarkMode ? 'bg-[#2A2A2F] border-transparent text-[#CCC]' : 'bg-gray-100 border-gray-200 text-gray-700'}`}>{t("ui.delete")}</span>
+8579: <span className={`${isDarkMode ? 'text-[#AAA]' : 'text-gray-600'}`}>{t("ui.previous_node_in_his")}</span>
+8580: <span className={`px-1.5 py-0.5 rounded border text-[10px] ${isDarkMode ? 'bg-[#2A2A2F] border-transparent text-[#CCC]' : 'bg-gray-100 border-gray-200 text-gray-700'}`}>{t("ui.ctrl")}</span>
+8583: <span className={`${isDarkMode ? 'text-[#AAA]' : 'text-gray-600'}`}>{t("ui.next_node_in_history")}</span>
+8584: <span className={`px-1.5 py-0.5 rounded border text-[10px] ${isDarkMode ? 'bg-[#2A2A2F] border-transparent text-[#CCC]' : 'bg-gray-100 border-gray-200 text-gray-700'}`}>{t("ui.ctrl")}</span>
+8587: <span className={`${isDarkMode ? 'text-[#AAA]' : 'text-gray-600'}`}>{t("ui.copy")}</span>
+8588: <span className={`px-1.5 py-0.5 rounded border text-[10px] ${isDarkMode ? 'bg-[#2A2A2F] border-transparent text-[#CCC]' : 'bg-gray-100 border-gray-200 text-gray-700'}`}>{t("ui.ctrlc__cmdc")}</span>
+8591: <span className={`${isDarkMode ? 'text-[#AAA]' : 'text-gray-600'}`}>{t("ui.cut")}</span>
+8592: <span className={`px-1.5 py-0.5 rounded border text-[10px] ${isDarkMode ? 'bg-[#2A2A2F] border-transparent text-[#CCC]' : 'bg-gray-100 border-gray-200 text-gray-700'}`}>{t("ui.ctrlx__cmdx")}</span>
+8595: <span className={`${isDarkMode ? 'text-[#AAA]' : 'text-gray-600'}`}>{t("ui.multi_select")}</span>
+8596: <span className={`px-1.5 py-0.5 rounded border text-[10px] text-end ${isDarkMode ? 'bg-[#2A2A2F] border-transparent text-[#CCC]' : 'bg-gray-100 border-gray-200 text-gray-700'}`}>{t("ui.shiftclick__shiftdra")}</span>
+8599: <span className={`${isDarkMode ? 'text-[#AAA]' : 'text-gray-600'}`}>{t("ui.export")}</span>
+8600: <span className={`px-1.5 py-0.5 rounded border text-[10px] ${isDarkMode ? 'bg-[#2A2A2F] border-transparent text-[#CCC]' : 'bg-gray-100 border-gray-200 text-gray-700'}`}>{t("ui.ctrle")}</span>
+8603: <span className={`${isDarkMode ? 'text-[#AAA]' : 'text-gray-600'}`}>{t("ui.run")}</span>
+8604: <span className={`px-1.5 py-0.5 rounded border text-[10px] ${isDarkMode ? 'bg-[#2A2A2F] border-transparent text-[#CCC]' : 'bg-gray-100 border-gray-200 text-gray-700'}`}>{t("ui.ctrlr")}</span>
+8607: <span className={`${isDarkMode ? 'text-[#AAA]' : 'text-gray-600'}`}>{t("ui.close_modals__desele")}</span>
+8608: <span className={`px-1.5 py-0.5 rounded border text-[10px] ${isDarkMode ? 'bg-[#2A2A2F] border-transparent text-[#CCC]' : 'bg-gray-100 border-gray-200 text-gray-700'}`}>{t("ui.esc")}</span>
+8627: <button type="button" onClick={() => setIsDarkMode(!isDarkMode)} className={`p-2 flex items-center justify-center transition-all duration-200 active:scale-95 hover:scale-105 ${isDarkMode ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-zinc-900'}`} title={isDarkMode ? t("ui.switch_light_mode") : t("ui.switch_dark_mode")}>
+8638: <div className={`font-mono text-[9px] uppercase tracking-widest font-bold ${isDarkMode ? 'text-[#666]' : 'text-gray-300'}`}>{t("ui.node_id")} {selectedNode.code}</div>
+8639: <div className={`text-[9px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-secondary' : 'text-primary'}`}>{t("ui.entity")}</div>
+8645: <label className={`block text-[9px] font-bold uppercase ms-0.5 ${isDarkMode ? 'text-[#555]' : 'text-gray-400'}`}>{t("ui.node_name")}</label>
+8646: <button onClick={() => setIsNodeDescriptionOpen(!isNodeDescriptionOpen)} className={`p-1.5 rounded transition-all cursor-pointer ${isNodeDescriptionOpen ? 'text-primary bg-primary/10 shadow-inner' : !selectedNode.description || selectedNode.description.trim() === '' ? `text-yellow-500 hover:text-yellow-400 hover:bg-yellow-500/10 ${highlightedField === 'description' ? 'ring-4 ring-yellow-500/50 animate-bounce' : ''}` : isDarkMode ? 'text-[#666] hover:bg-white/5 hover:text-[#AAA]' : 'text-gray-400 hover:bg-gray-50 hover:text-gray-600'} ${highlightedField === 'description' ? 'scale-125 ring-2 ring-yellow-500 bg-yellow-500/20' : ''}`} title={t("ui.edit_description")}>
+8652: })} className={`w-full text-primary text-[14px] font-bold p-2 rounded-sm outline-none transition-colors border ${isDarkMode ? 'bg-[#111] border-[#222] focus:border-primary/50' : 'bg-gray-50 border-gray-100 focus:border-primary/50'}`} placeholder={t("ui.eg_opening_dialogue")} />
+8669: <span className={`text-[9px] font-bold uppercase ${isDarkMode ? 'text-[#555]' : 'text-gray-400'}`}>{t("ui.description")}</span>
+8676: })} rows={4} className={`w-full text-[11px] p-2 rounded-sm outline-none transition-all duration-500 border resize-none leading-relaxed custom-scrollbar ${highlightedField === 'description' ? 'border-yellow-500 bg-yellow-500/5 ring-2 ring-yellow-500/20' : isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-[#AAA] focus:border-primary/30' : 'bg-[#F9F9FB] border-gray-100 text-gray-600 focus:border-primary/30'}`} placeholder={t("ui.describe_the_nodes_f")} />
+8685: return <button key={tab} disabled={isDisplayDisabled} onClick={() => setActiveNodeTab(tab)} className={`flex-1 py-1.5 text-[10px] font-bold uppercase tracking-wider border-b-2 transition-all ${isDisplayDisabled ? 'opacity-40 cursor-not-allowed border-transparent text-gray-500 bg-transparent' : activeNodeTab === tab ? 'border-primary text-primary bg-primary/5 cursor-pointer' : `border-transparent cursor-pointer ${isDarkMode ? 'text-[#555] hover:text-[#888] hover:bg-white/5' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}`} title={isDisplayDisabled ? t("ui.display_disabled_tooltip") : ''}>
+8686: {t(`ui.${tab.toLowerCase()}_tab`)}
+8698: <h3 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#888]' : 'text-gray-400'}`}>{t("ui.audio")}</h3>
+8717: <SmartFilePicker label={t("ui.audio_file")} value={langAudioFile} category="node-audio" isDarkMode={isDarkMode} fileInputRef={audioFileInputRef} accept=".wav,.mp3,.mid" hasError={hasLengthMismatch} errorMessage={t("issue.audio_length_mismatch", { lang: fullName, current: currentLength, default: defaultLength })} onSelect={val => {
+8786: <SmartFilePicker label={`${t("ui.cc_file")} (${lang})`} value={selectedNode.audioVttFiles?.[lang] || (idx === 0 ? selectedNode.audioVttFile : 'None')} category="node-cc" isDarkMode={isDarkMode} accept=".vtt,.srt" onSelect={val => {
+8811: <SmartFilePicker label={t("ui.audio_file")} value={selectedNode.audioFile} category="node-audio" isDarkMode={isDarkMode} fileInputRef={audioFileInputRef} accept=".wav,.mp3,.mid" onSelect={val => {
+8843: <SmartFilePicker label={t("ui.cc_file")} value={selectedNode.audioVttFile} category="node-cc" isDarkMode={isDarkMode} accept=".vtt,.srt" onSelect={val => updateNode(selectedNode.id, {
+8858: <div className={`text-[10px] font-mono text-end ${isDarkMode ? 'text-[#888]' : 'text-gray-500'}`}> {t("ui.total_playtime")} {((selectedNode.audioPauseBefore || 0) / 1000 + (selectedNode.audioFileLength || 0) + (selectedNode.audioHold || 0) / 1000).toFixed(1)}s
+8864: <label className={`block text-[9px] font-bold uppercase mb-1.5 ms-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{t("ui.pause_before_ms")}</label>
+8868: })} className={`w-full border p-2 text-[12px] font-mono outline-none rounded-sm ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F] text-primary focus:border-primary' : 'bg-gray-50 border-gray-100 text-primary focus:border-primary'}`} placeholder={t("ui.0_ms")} />
+8869: <span className={`absolute end-2 top-1/2 -translate-y-1/2 text-[10px] font-bold ${isDarkMode ? 'text-[#555]' : 'text-gray-300'}`}>{t("ui.ms")}</span>
+8873: <label className={`block text-[9px] font-bold uppercase mb-1.5 ms-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{t("ui.pause_after_ms")}</label>
+8877: })} className={`w-full border p-2 text-[12px] font-mono outline-none rounded-sm ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F] text-primary focus:border-primary' : 'bg-gray-50 border-gray-100 text-primary focus:border-primary'}`} placeholder={t("ui.0_ms")} />
+8878: <span className={`absolute end-2 top-1/2 -translate-y-1/2 text-[10px] font-bold ${isDarkMode ? 'text-[#555]' : 'text-gray-300'}`}>{t("ui.ms")}</span>
+8885: <label className={`text-[9px] font-bold uppercase ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{t("ui.background_volume")}</label>
+8899: <h3 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#888]' : 'text-gray-400'}`}>{t("ui.display_media")}</h3>
+8906: })}> {t("ui.fixed_assets")} </button>
+8916: }}> {t("ui.recently_captured")} </button>
+8920: <label className={`block text-[9px] font-bold uppercase mb-1.5 ms-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{t("ui.select_prior_photo_n")}</label>
+8936: <SmartFilePicker label={t("ui.background_media")} value={selectedNode.displayImages?.[lang] || (idx === 0 ? selectedNode.displayImage : 'None')} category="backgrounds" isDarkMode={isDarkMode} fileInputRef={fileInputRef} accept=".png,.jpg,.jpeg,.mp4,.webm" onSelect={val => {
+8959: }) : <SmartFilePicker label={t("ui.background_media")} value={selectedNode.displayImage || ''} category="backgrounds" isDarkMode={isDarkMode} fileInputRef={fileInputRef} accept=".png,.jpg,.jpeg,.mp4,.webm" onSelect={val => updateNode(selectedNode.id, {
+8970: <h3 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.node_routing")}</h3>
+9011: options.push(<option key={n.id} value={n.id}>{scene.name} - {formatNodeOptionText(n.code, n.title)}</option>);
+9019: options.push(<option key={n.id} value={n.id}>{scene.name} {t("ui.start_")} {formatNodeOptionText(n.code, n.title)}</option>);
+9028: return processedNodes.filter(n => n.columnIndex === selectedNode.columnIndex + 1).map(n => <option key={n.id} value={n.id}>{formatNodeOptionText(n.code, n.title)}</option>);
+9035: <label className={`block text-[9px] font-bold uppercase mb-1.5 ms-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{t("ui.type")}</label>
+9047: <option value="Assign Node">{t("ui.assign_node")}</option>
+9048: <option value="Buttons">{t("ui.buttons")}</option>
+9049: <option value="Variable">{t("ui.variable")}</option>
+9050: {projectGeofences.length > 0 && <option value="Geofence">{t("ui.geofence")}</option>}
+9051: {projectIBeacons.length > 0 && <option value="iBeacon">{t("ui.ibeacon")}</option>}
+9052: {projectBarcodes.length > 0 && <option value="Barcode">{t("ui.barcode")}</option>}
+9053: <option value="Photo">{t("ui.photo")}</option>
+9054: {(projectType === 'Individual' || !processedNodes.some(n => n.columnIndex > selectedNode.columnIndex) && currentActId !== 'prelude') && <option value="End">{t("ui.end")}</option>}
+9055: {isLastColOfLastPreludeScene && projectScheduleType !== 'User initiated' && <option value="Wait for Scheduled Run">{t("ui.wait_for_scheduled_r")}</option>}
+9061: <label htmlFor="btn-wait-input" className={`cursor-pointer text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-white' : 'text-gray-700'}`}> {t("ui.wait_for_user_input")} </label>
+9073: {selectedNode.routingType === 'End' && <div className={`p-4 mt-2 text-center text-[10px] rounded border ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F] text-[#888]' : 'bg-gray-50 border-gray-100 text-gray-500'}`}> {t("ui.this_node_will_end_t")} </div>}
+9075: {selectedNode.routingType === 'Wait for Scheduled Run' && <div className={`p-4 mt-2 text-center text-[10px] rounded border ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F] text-[#888]' : 'bg-gray-50 border-gray-100 text-gray-500'}`}> {t("ui.this_node_will_hold_")} </div>}
+9080: <label className={`block text-[9px] font-bold uppercase mb-1.5 ms-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{t("ui.evaluate_geofence")}</label>
+9091: <option value="" disabled>{t("ui.select_geofence")}</option>
+9098: <label className={`block text-[9px] font-bold uppercase mb-1.5 ms-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{t("ui.inside_fence")}</label>
+9105: <option value="" disabled>{t("ui.route_to")}</option>
+9110: <label className={`block text-[9px] font-bold uppercase mb-1.5 ms-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{t("ui.outside_fence")}</label>
+9117: <option value="" disabled>{t("ui.route_to")}</option>
+9127: <label className={`block text-[9px] font-bold uppercase mb-1.5 ms-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{t("ui.evaluate_ibeacon")}</label>
+9138: <option value="" disabled>{t("ui.select_beacon")}</option>
+9148: <label className={`w-20 text-[10px] font-bold uppercase tracking-wider text-end ${isDarkMode ? 'text-[#888]' : 'text-gray-500'}`}>{t(i18nKey)}</label>
+9155: <option value="" disabled>{t("ui.route_to")}</option>
+9177: }} className={`absolute top-2 end-2 p-1 rounded-sm ${isDarkMode ? 'hover:bg-white/5 text-[#555] active:text-[#fff]' : 'hover:bg-gray-200 text-gray-400 active:text-gray-600'}`} title={t("ui.remove_route")}>
+9194: <option value="" disabled>{t("ui.select_barcode")}</option>
+9214: {disableEmptyRoute ? <option value="next-scene">{t("ui.next_scene")}</option> : <>
+9215: <option value="" disabled>{t("ui.route_to")}</option>
+9217: {!processedNodes.some(n => n.columnIndex > selectedNode.columnIndex) && <option value="next-scene">{t("ui.next_scene")}</option>}
+9223: <input placeholder={t("ui.variable")} value={route.variableName || ''} onChange={e => {
+9236: <input placeholder={t("ui.value")} value={route.variableValue || ''} onChange={e => {
+9266: <PlusCircle className="size-3" /> {t("ui.add_barcode_route")} </button>
+9271: <label className={`text-[10px] font-bold uppercase tracking-wider flex-1 ${isDarkMode ? 'text-[#888]' : 'text-gray-500'}`}>{t("ui.unknown_fallback")}</label>
+9281: {disableEmptyRoute ? <option value="next-scene">{t("ui.next_scene")}</option> : <>
+9282: <option value="" disabled>{t("ui.route_to")}</option>
+9284: {!processedNodes.some(n => n.columnIndex > selectedNode.columnIndex) && <option value="next-scene">{t("ui.next_scene")}</option>}
+9295: <label className={`block text-[9px] font-bold uppercase mb-1.5 ms-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{t("ui.ui_preview")}</label>
+9302: <option value="Front Camera">{t("ui.front_camera")}</option>
+9303: <option value="Back Camera">{t("ui.back_camera")}</option>
+9304: <option value="Both Cameras">{t("ui.both_cameras")}</option>
+9308: <label className={`block text-[9px] font-bold uppercase mb-1.5 ms-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{t("ui.capture")}</label>
+9315: <option value="Front Camera">{t("ui.front_camera")}</option>
+9316: <option value="Back Camera">{t("ui.back_camera")}</option>
+9320: <label className={`block text-[9px] font-bold uppercase mb-1.5 ms-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{t("ui.next_node")}</label>
+9327: {disableEmptyRoute ? <option value="next-scene">{t("ui.next_scene")}</option> : <>
+9328: <option value="" disabled>{t("ui.route_to")}</option>
+9330: {!processedNodes.some(n => n.columnIndex > selectedNode.columnIndex) && <option value="next-scene">{t("ui.next_scene")}</option>}
+9339: <label className={`block text-[9px] font-bold uppercase mb-1.5 ms-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{t("ui.next_node")}</label>
+9350: {disableEmptyRoute ? isNextSceneAvailable(selectedNode) ? <option value="next-scene">{t("ui.next_scene")}</option> : <option value="" disabled>{t("ui.no_next_scene_availa")}</option> : <>
+9351: <option value="" disabled>{t("ui.select_node")}</option>
+9353: {!processedNodes.some(n => n.columnIndex > selectedNode.columnIndex) && isNextSceneAvailable(selectedNode) && <option value="next-scene">{t("ui.next_scene")}</option>}
+9356: {selectedNode.routingConfig.assignedNodeId === 'next-scene' && processedNodes.some(n => n.columnIndex > selectedNode.columnIndex) && <p className="text-[10px] text-[#FF5252] font-bold bg-[#FF5252]/10 p-2 rounded">{t("ui.warning_subsequent_n")}</p>}
+9363: <div className={`text-[9px] font-bold absolute -top-2 start-2 px-1 uppercase ${isDarkMode ? 'text-[#666] bg-[#080808]' : 'text-gray-400 bg-white'}`}>{t("ui.button")} {i + 1}</div>
+9374: }} className={`absolute -top-2 end-2 p-0.5 hover:text-[#FF5252] transition-colors opacity-0 group-hover/btn:opacity-100 cursor-pointer z-10 ${isDarkMode ? 'bg-[#080808] text-[#666]' : 'bg-white text-gray-300'}`} title={t("ui.delete_button")}>
+9404: </div> : <input placeholder={t("ui.label")} value={btn?.label || ''} onFocus={() => beginChange("Update Node", `Node ${selectedNode.code}: Button label changed`)} onBlur={() => endChange()} onChange={e => {
+9418: <input placeholder={t("ui.variable")} value={btn?.variableName || ''} className={`border text-[10px] p-1 rounded outline-none ${isDarkMode ? 'bg-[#111] border-[#222] text-white' : 'bg-white border-gray-100 text-gray-700'}`} onFocus={() => beginChange("Update Node", `Node ${selectedNode.code}: Button variable changed`)} onBlur={() => endChange()} onChange={e => {
+9431: <input placeholder={t("ui.value")} value={btn?.variableValue || ''} className={`border text-[10px] p-1 rounded outline-none ${isDarkMode ? 'bg-[#111] border-[#222] text-white' : 'bg-white border-gray-100 text-gray-700'}`} onFocus={() => beginChange("Update Node", `Node ${selectedNode.code}: Button value changed`)} onBlur={() => endChange()} onChange={e => {
+9462: {disableEmptyRoute ? <option value="next-scene">{t("ui.next_scene")}</option> : <>
+9463: <option value="" disabled>{t("ui.select_node")}</option>
+9465: {!processedNodes.some(n => n.columnIndex > selectedNode.columnIndex) && <option value="next-scene">{t("ui.next_scene")}</option>}
+9470: <label className={`block text-[8px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#333]' : 'text-gray-400'}`}>{t("ui.button_sfx")}</label>
+9489: <option value="None">{t("ui.no_sound")}</option>
+9494: <summary className={`text-[8px] font-bold uppercase tracking-widest cursor-pointer outline-none select-none ${isDarkMode ? 'text-[#888] hover:text-white' : 'text-gray-500 hover:text-black'}`}> {t("ui.styling")} </summary>
+9496: <input type="color" value={btn?.bgHex || '#333333'} className="w-full h-4 rounded cursor-pointer bg-transparent" title={t("ui.bg_color")} onChange={e => {
+9511: <input type="color" value={btn?.labelHex || '#FFFFFF'} className="w-full h-4 rounded cursor-pointer bg-transparent" title={t("ui.text_color")} onChange={e => {
+9526: <input type="color" value={btn?.borderHex || '#8039FA'} className="w-full h-4 rounded cursor-pointer bg-transparent" title={t("ui.border_color")} onChange={e => {
+9544: <label className={`block text-[8px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.border_width_px")}</label>
+9560: <label className={`block text-[8px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.border_style")}</label>
+9574: <option value="solid">{t("ui.solid")}</option>
+9575: <option value="dashed">{t("ui.dashed")}</option>
+9576: <option value="dotted">{t("ui.dotted")}</option>
+9577: <option value="none">{t("ui.none")}</option>
+9581: <label className={`block text-[8px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.border_radius_px")}</label>
+9597: <label className={`block text-[8px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.padding")}</label>
+9598: <input type="text" placeholder={t("ui.eg_16px_24px")} value={btn?.padding || ''} className={`w-full border p-1 rounded text-[10px] outline-none ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F] text-white' : 'bg-white border-gray-100 text-gray-700'}`} onChange={e => {
+9613: <label className={`block text-[8px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.font_size")}</label>
+9614: <input type="text" placeholder={t("ui.eg_14px")} value={btn?.fontSize || ''} className={`w-full border p-1 rounded text-[10px] outline-none ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F] text-white' : 'bg-white border-gray-100 text-gray-700'}`} onChange={e => {
+9629: <label className={`block text-[8px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.text_align")}</label>
+9643: <option value="center">{t("ui.center")}</option>
+9644: <option value="left">{t("ui.left")}</option>
+9645: <option value="right">{t("ui.right")}</option>
+9649: <label className={`block text-[8px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.box_shadow")}</label>
+9650: <input type="text" placeholder={t("ui.eg_0_4px_6px_rgba000")} value={btn?.boxShadow || ''} className={`w-full border p-1 rounded text-[10px] outline-none ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F] text-white' : 'bg-white border-gray-100 text-gray-700'}`} onChange={e => {
+9665: <label className={`block text-[8px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.text_dec")}</label>
+9679: <option value="none">{t("ui.none")}</option>
+9680: <option value="underline">{t("ui.underline")}</option>
+9681: <option value="line-through">{t("ui.linethrough")}</option>
+9698: }} className={`w-full border border-dashed text-[10px] py-2 hover:text-primary hover:border-primary/50 transition-colors uppercase font-bold ${isDarkMode ? 'border-[#222] text-[#444]' : 'border-gray-200 text-gray-400'}`}> {t("ui._add_button")} </button>}
+9729: <label className={`block text-[9px] font-bold uppercase mb-1.5 ms-1 ${isDarkMode ? 'text-[#444]' : 'text-gray-500'}`}>{t("ui.global_variable")}</label>
+9735: })} className={`w-full border p-2 text-secondary text-[12px] rounded outline-none ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F]' : 'bg-white border-gray-100'}`} placeholder={t("ui.eg_player_status")} />
+9738: <label className={`block text-[9px] font-bold uppercase ms-1 ${isDarkMode ? 'text-[#444]' : 'text-gray-500'}`}>{t("ui.mappings")}</label>
+9747: <input placeholder={t("ui.value")} value={mapping?.value || ''} onFocus={() => beginChange("Update Node", `Node ${selectedNode.code}: Variable mapping ${i + 1} changed`)} onBlur={() => endChange()} onChange={e => {
+9788: {disableEmptyRoute ? <option value="next-scene">{t("ui.next_scene")}</option> : <>
+9789: <option value="" disabled>{t("ui.select_node")}</option>
+9791: {!processedNodes.some(n => n.columnIndex > selectedNode.columnIndex) && <option value="next-scene">{t("ui.next_scene")}</option>}
+9832: }} className={`w-full border border-dashed text-[9px] py-1.5 hover:text-primary hover:border-primary/50 transition-colors uppercase font-bold mt-1 ${isDarkMode ? 'border-[#222] text-[#333]' : 'border-gray-100 text-gray-300'}`}> {t("ui._add_mapping")} </button>
+9844: <p className="text-[10px]">{t("ui.awaiting_selection")}</p>
+9879: <h2 className="text-xs font-black uppercase tracking-[0.3em] text-primary">{t("ui.insert_step")}</h2>
+9887: <p className={`text-sm mb-6 leading-relaxed ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}> {t("ui.inserting_a_new_step")} </p>
+9891: <button onClick={() => setInsertStepConfirmCol(null)} className={`px-6 py-2 font-bold text-[10px] uppercase tracking-widest transition-colors ${isDarkMode ? 'text-gray-400 hover:text-white' : 'text-gray-500 hover:text-black'}`}> {t("ui.cancel")} </button>
+9897: }} className="px-8 py-2 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all rounded shadow-md"> {t("ui.insert_step")} </button>
+10003: <h2 className={`text-xl font-black uppercase tracking-widest ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{t("ui.change_history")}</h2>
+10005: <button onClick={() => setIsHistoryModalOpen(false)} title={t("ui.close_esc")} className={`p-2 rounded-full transition-colors ${isDarkMode ? 'text-[#444] hover:text-white hover:bg-white/5' : 'text-gray-300 hover:text-gray-900 hover:bg-gray-100'}`}>
+10037: <div className="text-[8px] font-black text-primary/40 uppercase tracking-tighter">{t("ui.future")}</div>
+10057: <div className="text-[10px] font-bold text-primary uppercase tracking-widest">{t("ui.current_state")}</div>
+10058: <div className={`font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{t("ui.live_version")}</div>
+10060: <div className="px-3 py-1 bg-primary text-black text-[10px] font-bold rounded-full uppercase tracking-tighter">{t("ui.active")}</div>
+10103: {history.length === 0 && future.length === 0 && <div className={`py-20 text-center font-bold uppercase tracking-[0.2em] ${isDarkMode ? 'text-[#333]' : 'text-gray-300'}`}> {t("ui.no_changes_recorded_")} </div>}
+10108: <div>{t("ui.last_50_changes_reta")}</div>
+10110: <span className="flex items-center gap-1"><span className={isDarkMode ? 'text-[#666]' : 'text-gray-300'}>{t("ui.z")}</span> {t("ui.undo")}</span>
+10111: <span className="flex items-center gap-1"><span className={isDarkMode ? 'text-[#666]' : 'text-gray-300'}>{t("ui.z")}</span> {t("ui.redo")}</span>
+10148: <h2 className="text-xs font-black uppercase tracking-[0.3em] text-amber-500">{t("ui.unsaved_changes")}</h2>
+10168: }} className={`px-6 py-2 font-bold text-[10px] uppercase tracking-widest transition-colors ${isDarkMode ? 'text-[#888] hover:text-white' : 'text-gray-550 hover:text-black'}`}> {t("ui.cancel")} </button>
+10181: }} className="px-8 py-2 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all rounded shadow-md"> {t("ui.proceed_anyway")} </button>
+10274: alert("Directory Picking Restricted\n\n" + "Due to browser security policies in isolated environments, the native directory picker may be restricted.\n\n" + "Please type or paste your local project path directly into the input field.");
+10288: const date = now.toISOString().split('T')[0];
+10357: <span>{t("ui.project_settings")}</span>
+10361: <button onClick={handleClose} title={t("ui.close_esc")} className={`p-2 rounded-full transition-colors ${isDarkMode ? 'hover:bg-white/10 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`}>
+10371: <label className={`block text-[10px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.project_name")}</label>
+10372: <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder={t("ui.enter_project_name")} className={`w-full p-3 text-[13px] outline-none transition-all font-medium border rounded-xs ${isDarkMode ? 'bg-[#1A1A1A] border-[#333] text-white focus:border-primary' : 'bg-gray-50 border-gray-100 text-gray-900 focus:border-primary'}`} />
+10375: <label className={`block text-[10px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.access_code")}</label>
+10376: <input type="text" value={code} onChange={e => setCode(e.target.value)} placeholder={t("ui.required_code")} className={`w-full p-3 text-[13px] outline-none transition-all font-medium border rounded-xs ${highlightedField === 'accessCode' ? 'border-yellow-500 bg-yellow-500/10' : isDarkMode ? 'bg-[#1A1A1A] border-[#333] text-white focus:border-primary' : 'bg-gray-50 border-gray-100 text-gray-900 focus:border-primary'}`} />
+10380: <label className={`block text-[10px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.description")}</label>
+10381: <textarea value={desc} onChange={e => setDesc(e.target.value)} placeholder={t("ui.describe_this_workfl")} rows={4} className={`w-full p-3 text-[13px] outline-none transition-all resize-none font-normal h-32 border rounded-xs ${isDarkMode ? 'bg-[#1A1A1A] border-[#333] text-white focus:border-primary' : 'bg-gray-50 border-gray-100 text-gray-900 focus:border-primary'}`} />
+10387: <label className={`block text-[10px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.event_schedule")}</label>
+10390: <option value="User initiated">{t("ui.user_initiated")}</option>
+10391: <option value="Specified times">{t("ui.specified_times")}</option>
+10392: <option value="Recurring">{t("ui.recurring")}</option>
+10399: <label className={`block text-[10px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.timezone")}</label>
+10410: <span className={`text-[9px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#888]' : 'text-gray-400'}`}>{t("ui.scheduled_runs")}</span>
+10412: <Plus className="size-3" /> {t("ui.add_time")} </button>
+10416: {specTimes.length === 0 ? <div className={`text-[10px] text-center p-4 border border-dashed rounded-xs ${isDarkMode ? 'border-white/10 text-[#555]' : 'border-gray-200 text-gray-400'}`}> {t("ui.no_times_specified")} </div> : specTimes.map(item => <div key={item.id} className={`flex items-center gap-2 p-2 rounded-xs border ${isDarkMode ? 'bg-[#101827] border-white/15' : 'bg-white border-gray-100'}`}>
+10442: <label className={`block text-[10px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.recurring_rules")}</label>
+10444: <Plus className="size-3" /> {t("ui.add_rule_set")} </button>
+10448: {recurRules.length === 0 ? <div className={`text-[10px] text-center p-8 border border-dashed rounded-xs ${isDarkMode ? 'border-white/10 text-[#555]' : 'border-gray-200 text-gray-400'}`}> {t("ui.no_recurring_rules_d")} </div> : recurRules.map((rule, ruleIdx) => <div key={rule.id} className={`space-y-4 p-4 rounded-xs border relative ${isDarkMode ? 'bg-black/40 border-white/15' : 'bg-gray-50 border-gray-200'}`}>
+10454: <label className={`block text-[9px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.days_of_week")}</label>
+10459: {t(`day.short.${day.toLowerCase()}`)}
+10466: <label className={`block text-[9px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.frequency_mode")}</label>
+10475: }} className={`p-2 text-[10px] font-black uppercase tracking-widest border rounded-xs transition-all ${rule.mode === 'Specific Times' ? 'bg-primary/10 border-primary text-primary' : isDarkMode ? 'border-white/10 text-[#666]' : 'border-gray-100 text-gray-300'}`}> {t("ui.specific_times")} </button>
+10488: }} className={`p-2 text-[10px] font-black uppercase tracking-widest border rounded-xs transition-all ${rule.mode === 'Interval' ? 'bg-primary/10 border-primary text-primary' : isDarkMode ? 'border-white/10 text-[#666]' : 'border-gray-100 text-gray-300'}`}> {t("ui.interval")} </button>
+10494: <span className={`text-[8px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.times_of_day")}</span>
+10502: }} className="text-[8px] font-black uppercase tracking-widest text-primary hover:opacity-80 transition-opacity"> {t("ui._add_time")} </button>
+10534: <label className={`block text-[8px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.every_min")}</label>
+10541: everyMinutes: parseInt(e.target.value) || 0
+10548: <label className={`block text-[8px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.start")}</label>
+10565: <label className={`block text-[8px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.end")}</label>
+10588: <label className={`block text-[10px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.authors")}</label>
+10589: <textarea value={auths} onChange={e => setAuths(e.target.value)} placeholder={t("ui.list_project_authors")} rows={3} className={`w-full p-3 text-[13px] outline-none transition-all resize-none font-normal h-24 border rounded-xs ${highlightedField === 'authors' ? 'border-yellow-500 bg-yellow-500/10' : isDarkMode ? 'bg-[#1A1A1A] border-[#333] text-white focus:border-primary' : 'bg-gray-50 border-gray-100 text-gray-900 focus:border-primary'}`} />
+10598: <h3 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-primary' : 'text-primary'}`}>{t("ui.local_project_direct")}</h3>
+10599: {localDir && <span className={`text-[9px] font-mono opacity-50 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{localDir.length} {t("ui.chars")}</span>}
+10602: <p className={`text-[11px] mb-4 leading-relaxed ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}> {t("ui.define_the_directory")} </p>
+10608: <input id="local-project-dir-input" type="text" value={localDir} onChange={e => setLocalDir(e.target.value)} placeholder={t("ui.eg_usersnameprojects")} className={`w-full ps-9 pe-3 py-3 text-[13px] outline-none transition-all font-mono border rounded-xs ${isDarkMode ? 'bg-[#1A1A1A] border-[#333] text-primary focus:border-primary focus:bg-[#1f1f1f] shadow-inner' : 'bg-white border-gray-200 text-primary focus:border-primary focus:shadow-md'}`} />
+10610: <button onClick={handlePickDirectory} className={`px-4 flex items-center gap-2 border rounded-xs font-black text-[10px] uppercase tracking-widest transition-all active:scale-95 ${isDarkMode ? 'bg-[#1A1A1A] border-[#333] text-white hover:bg-primary hover:text-black hover:border-primary' : 'bg-white border-gray-200 text-gray-700 hover:bg-primary hover:text-black hover:border-primary shadow-sm'}`} title={t("ui.select_directory")}> {t("ui.browse")} </button>
+10617: <h3 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-primary' : 'text-primary'}`}>{t("ui.supported_languages")}</h3>
+10631: <input autoFocus type="text" placeholder={t("ui.search_languages")} value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className={`w-full p-2 text-[12px] outline-none rounded-xs ${isDarkMode ? 'bg-[#101827] text-white' : 'bg-gray-50 text-gray-900'}`} />
+10645: {filteredLanguages.length === 0 && <div className={`p-4 text-center text-[10px] italic ${isDarkMode ? 'text-[#444]' : 'text-gray-400'}`}> {t("ui.no_languages_found_m")}{searchTerm}"
+10660: <span className={`text-[9px] font-black uppercase tracking-tight ${isDarkMode ? 'text-primary' : 'text-primary'}`}>{label.split(' (')[0]}</span>
+10661: {idx === 0 && <span className="text-[7px] font-black text-primary opacity-60 uppercase">{t("ui.default")}</span>}
+10668: {langs.length === 0 && <div className={`text-[10px] italic ${isDarkMode ? 'text-[#444]' : 'text-gray-400'}`}>{t("ui.no_languages_selecte")}</div>}
+10674: <span className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#888]' : 'text-gray-500'}`}>{t("ui.enable_closed_captio")}</span>
+10681: <span className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#888]' : 'text-gray-500'}`}>{t("ui.enable_vtt_character")}</span>
+10686: <label className={`block text-[10px] font-black uppercase tracking-widest ${isDarkMode ? 'text-primary' : 'text-primary'}`}>{t("ui.configured_character")}</label>
+10691: <label className={`block text-[9px] font-bold uppercase tracking-widest mb-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.display_name")}</label>
+10695: setCharacterList(newList);
+10699: <label className={`block text-[9px] font-bold uppercase tracking-widest mb-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.character_id_used_in")}</label>
+10703: setCharacterList(newList);
+10708: <label className={`block text-[9px] font-bold uppercase tracking-widest mb-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.image_directory")}</label>
+10711: <input className={`w-full p-2 pe-10 text-[11px] outline-none transition-all border rounded-xs ${isDarkMode ? 'bg-[#1A1A1A] border-[#333] text-white focus:border-primary' : 'bg-white border-gray-200 text-gray-900 focus:border-primary'}`} value={char.directory} placeholder={t("ui.publiccharactersbot")} onChange={e => {
+10714: setCharacterList(newList);
+10726: const folderName = path.split('/')[0];
+10729: setCharacterList(newList);
+10733: setCharacterList(newList);
+10737: <label htmlFor={`dir-picker-${index}`} className={`px-3 flex items-center justify-center border rounded-xs transition-colors cursor-pointer ${isDarkMode ? 'border-[#333] hover:bg-[#2A2A2F] text-[#888] hover:text-white bg-[#1A1A1A]' : 'border-gray-200 hover:bg-gray-100 text-gray-500 hover:text-gray-900 bg-white'}`} title={t("ui.select_local_directo")}>
+10745: setCharacterList(newList);
+10752: setCharacterList([...characterList, {
+10758: <Plus className="size-3" /> {t("ui.add_character")} </button>
+10768: <button onClick={onClose} className={`px-6 py-2 font-bold text-[10px] uppercase tracking-widest transition-colors ${isDarkMode ? 'text-gray-400 hover:text-white' : 'text-gray-500 hover:text-black'}`}> {t("ui.cancel")} </button>
+10783: })} className="px-8 py-2 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all rounded shadow-md"> {t("ui.save_settings")} </button>
+10791: <h3 className="text-xs font-black uppercase tracking-widest">{t("ui.unsaved_changes")}</h3>
+10793: <p className={`text-[12px] leading-relaxed mb-6 ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}> {t("ui.you_have_pending_cha")} </p>
+10809: })} className="w-full py-2.5 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all rounded shadow-md"> {t("ui.save_and_close")} </button>
+10811: <button onClick={onClose} className={`flex-1 py-2 font-bold text-[10px] uppercase tracking-widest border transition-all rounded ${isDarkMode ? 'border-[#2A2A2F] text-[#E0E0E0] hover:bg-white/5' : 'border-gray-200 text-gray-700 hover:bg-gray-50'}`}> {t("ui.discard_changes")} </button>
+10812: <button onClick={() => setShowConfirmClose(false)} className={`flex-1 py-2 font-bold text-[10px] uppercase tracking-widest transition-all ${isDarkMode ? 'text-gray-400 hover:text-white' : 'text-gray-500 hover:text-black'}`}> {t("ui.go_back")} </button>
+10927: <h2 className="text-xs font-black uppercase tracking-[0.3em] text-primary">{t("ui.appearance_settings")}</h2>
+10929: <button onClick={handleClose} title={t("ui.close_esc")} className={`p-2 rounded-full transition-colors ${isDarkMode ? 'hover:bg-white/10 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`}>
+10939: <h3 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-primary' : 'text-primary'}`}>{t("ui.project_icon")}</h3>
+10943: {icon && icon !== 'None' ? <img src={icon.startsWith('data:') ? icon : getMediaUrl(icon, 'icons')} alt="Project Icon" className="w-full h-full object-cover" /> : <div className={`text-[8px] text-center font-black uppercase tracking-tight leading-none px-2 ${isDarkMode ? 'text-[#333]' : 'text-gray-300'}`}> {t("ui.no_icon")} </div>}
+10946: <SmartFilePicker label={t("ui.source")} value={icon} category="icons" onSelect={val => setIcon(val)} onClear={() => setIcon('')} isDarkMode={isDarkMode} fileInputRef={iconInputRef} accept="image/*" />
+10954: <h3 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-primary' : 'text-primary'}`}>{t("ui.interface_colors")}</h3>
+10958: <label className={`text-[9px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.background")}</label>
+10959: <input type="color" value={colors?.background || '#09090b'} className="w-full h-8 rounded cursor-pointer bg-transparent" title={t("ui.background_color")} onChange={e => setColors({
+10965: <label className={`text-[9px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.highlights")}</label>
+10966: <input type="color" value={colors?.highlights || '#8039FA'} className="w-full h-8 rounded cursor-pointer bg-transparent" title={t("ui.highlights_color")} onChange={e => setColors({
+10972: <label className={`text-[9px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.headings")}</label>
+10973: <input type="color" value={colors?.headings || '#FFFFFF'} className="w-full h-8 rounded cursor-pointer bg-transparent" title={t("ui.headings_color")} onChange={e => setColors({
+10979: <label className={`text-[9px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.text")}</label>
+10980: <input type="color" value={colors?.text || '#A1A1AA'} className="w-full h-8 rounded cursor-pointer bg-transparent" title={t("ui.text_color")} onChange={e => setColors({
+10991: <h3 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-primary' : 'text-primary'}`}>{t("ui.default_button_styli")}</h3>
+10994: <input type="color" value={btnStyling?.bgHex || '#333333'} className="w-full h-8 rounded cursor-pointer bg-transparent" title={t("ui.bg_color")} onChange={e => setBtnStyling({
+10998: <input type="color" value={btnStyling?.labelHex || '#FFFFFF'} className="w-full h-8 rounded cursor-pointer bg-transparent" title={t("ui.text_color")} onChange={e => setBtnStyling({
+11002: <input type="color" value={btnStyling?.borderHex || '#333333'} className="w-full h-8 rounded cursor-pointer bg-transparent" title={t("ui.border_color")} onChange={e => setBtnStyling({
+11009: <label className={`block text-[9px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.border_width_px")}</label>
+11016: <label className={`block text-[9px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.border_style")}</label>
+11021: <option value="solid">{t("ui.solid")}</option>
+11022: <option value="dashed">{t("ui.dashed")}</option>
+11023: <option value="dotted">{t("ui.dotted")}</option>
+11024: <option value="none">{t("ui.none")}</option>
+11028: <label className={`block text-[9px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.border_radius_px")}</label>
+11035: <label className={`block text-[9px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.padding")}</label>
+11036: <input type="text" placeholder={t("ui.eg_16px_24px")} value={btnStyling?.padding || ''} className={`w-full border p-2 rounded text-[11px] outline-none ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F] text-white' : 'bg-white border-gray-100 text-gray-700'}`} onChange={e => setBtnStyling({
+11042: <label className={`block text-[9px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.font_size")}</label>
+11043: <input type="text" placeholder={t("ui.eg_14px")} value={btnStyling?.fontSize || ''} className={`w-full border p-2 rounded text-[11px] outline-none ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F] text-white' : 'bg-white border-gray-100 text-gray-700'}`} onChange={e => setBtnStyling({
+11049: <label className={`block text-[9px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.text_align")}</label>
+11054: <option value="center">{t("ui.center")}</option>
+11055: <option value="left">{t("ui.left")}</option>
+11056: <option value="right">{t("ui.right")}</option>
+11060: <label className={`block text-[9px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.box_shadow")}</label>
+11061: <input type="text" placeholder={t("ui.eg_0_4px_6px_rgba000")} value={btnStyling?.boxShadow || ''} className={`w-full border p-2 rounded text-[11px] outline-none ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F] text-white' : 'bg-white border-gray-100 text-gray-700'}`} onChange={e => setBtnStyling({
+11067: <label className={`block text-[9px] uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.text_dec")}</label>
+11072: <option value="none">{t("ui.none")}</option>
+11073: <option value="underline">{t("ui.underline")}</option>
+11074: <option value="line-through">{t("ui.linethrough")}</option>
+11095: }}> {t("ui.sample_action")} </button>
+11104: <h3 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-primary' : 'text-primary'}`}>{t("ui.typography")}</h3>
+11109: <label className={`block text-[10px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.default_text_font")}</label>
+11111: <option value="all">{t("ui.all")}</option>
+11112: <option value="serif">{t("ui.serif")}</option>
+11113: <option value="sans-serif">{t("ui.sansserif")}</option>
+11114: <option value="display">{t("ui.display")}</option>
+11115: <option value="handwriting">{t("ui.handwriting")}</option>
+11116: <option value="monospace">{t("ui.monospace")}</option>
+11143: <label className={`block text-[10px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.headings__titles_fon")}</label>
+11145: <option value="all">{t("ui.all")}</option>
+11146: <option value="serif">{t("ui.serif")}</option>
+11147: <option value="sans-serif">{t("ui.sansserif")}</option>
+11148: <option value="display">{t("ui.display")}</option>
+11149: <option value="handwriting">{t("ui.handwriting")}</option>
+11150: <option value="monospace">{t("ui.monospace")}</option>
+11177: <label className={`block text-[10px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.subtitles_font")}</label>
+11179: <option value="all">{t("ui.all")}</option>
+11180: <option value="serif">{t("ui.serif")}</option>
+11181: <option value="sans-serif">{t("ui.sansserif")}</option>
+11182: <option value="display">{t("ui.display")}</option>
+11183: <option value="handwriting">{t("ui.handwriting")}</option>
+11184: <option value="monospace">{t("ui.monospace")}</option>
+11211: <label className={`block text-[10px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.buttons_font")}</label>
+11213: <option value="all">{t("ui.all")}</option>
+11214: <option value="serif">{t("ui.serif")}</option>
+11215: <option value="sans-serif">{t("ui.sansserif")}</option>
+11216: <option value="display">{t("ui.display")}</option>
+11217: <option value="handwriting">{t("ui.handwriting")}</option>
+11218: <option value="monospace">{t("ui.monospace")}</option>
+11249: <button onClick={onClose} className={`px-6 py-2 font-bold text-[10px] uppercase tracking-widest transition-colors ${isDarkMode ? 'text-gray-400 hover:text-white' : 'text-gray-500 hover:text-black'}`}> {t("ui.cancel")} </button>
+11255: })} className="px-8 py-2 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all rounded shadow-md"> {t("ui.save_settings")} </button>
+11263: <h3 className="text-xs font-black uppercase tracking-widest">{t("ui.unsaved_changes")}</h3>
+11265: <p className={`text-[12px] leading-relaxed mb-6 ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}> {t("ui.you_have_pending_cha")} </p>
+11272: })} className="w-full py-2.5 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all rounded shadow-md"> {t("ui.save_and_close")} </button>
+11274: <button onClick={onClose} className={`flex-1 py-2 font-bold text-[10px] uppercase tracking-widest border transition-all rounded ${isDarkMode ? 'border-[#2A2A2F] text-[#E0E0E0] hover:bg-white/5' : 'border-gray-200 text-gray-700 hover:bg-gray-50'}`}> {t("ui.discard_changes")} </button>
+11275: <button onClick={() => setShowConfirmClose(false)} className={`flex-1 py-2 font-bold text-[10px] uppercase tracking-widest transition-all ${isDarkMode ? 'text-gray-400 hover:text-white' : 'text-gray-550 hover:text-black'}`}> {t("ui.go_back")} </button>
+11416: <h2 className="text-xs font-black uppercase tracking-[0.3em] text-primary">{t("ui.world_hierarchy")}</h2>
+11418: <button onClick={onClose} title={t("ui.close_esc")} className={`p-2 rounded-full transition-colors ${isDarkMode ? 'hover:bg-white/10 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`}>
+11428: <div className="text-gray-500/30 font-bold" title={t("ui.pinned_prelude")}>
+11431: <div className={`text-[9px] font-bold uppercase py-0.5 px-1.5 rounded tracking-widest ${isDarkMode ? 'bg-[#1F1F1F] text-gray-400' : 'bg-gray-100 text-gray-400'}`}> {t("ui.prelude")} </div>
+11434: <button onClick={() => handleAddScene('prelude')} className="p-1.5 hover:bg-primary/10 text-[#444] hover:text-primary rounded transition-colors" title={t("ui.add_scene")}>
+11440: })} className="p-1.5 hover:bg-primary/10 text-[#444] hover:text-primary rounded transition-colors" title={t("ui.prelude_settings")}>
+11459: <button onClick={() => handleDeleteScene('prelude', scene.id)} className={`opacity-0 group-hover/scene:opacity-100 p-1 hover:text-red-500 transition-all ${isDarkMode ? 'text-[#333]' : 'text-gray-300'}`} title={t("ui.delete_scene")} disabled={preludeAct.scenes.length <= 1}>
+11477: <div className={`text-[9px] font-bold uppercase py-0.5 px-1.5 rounded tracking-widest ${isDarkMode ? 'bg-[#1F1F1F] text-gray-400' : 'bg-gray-100 text-gray-500'}`}> {t("ui.act")} {worldStructure.filter(a => a.id !== 'prelude').indexOf(act) + 1}
+11481: <button onClick={() => handleAddScene(act.id)} className="p-1.5 hover:bg-primary/10 text-[#444] hover:text-primary rounded transition-colors" title={t("ui.add_scene")}>
+11484: <button onClick={() => handleDeleteAct(act.id)} className="p-1.5 hover:bg-red-500/10 text-[#444] hover:text-red-500 rounded transition-colors" title={t("ui.delete_act")} disabled={worldStructure.length <= 1}>
+11503: <button onClick={() => handleDeleteScene(act.id, scene.id)} className={`opacity-0 group-hover/scene:opacity-100 p-1 hover:text-red-500 transition-all ${isDarkMode ? 'text-[#333]' : 'text-gray-300'}`} title={t("ui.delete_scene")} disabled={act.scenes.length <= 1}>
+11514: <button onClick={onClose} className={`px-6 py-2 font-bold text-[10px] uppercase tracking-widest transition-colors ${isDarkMode ? 'text-gray-400 hover:text-white' : 'text-gray-500 hover:text-black'}`}> {t("ui.close")} </button>
+11516: <PlusCircle className="size-4" /> {t("ui.add_new_act")} </button>
+11590: {entity.id === 'prelude' ? t("ui.prelude_settings") : entity.type === 'act' ? t("ui.act_settings") : t("ui.scene_settings")} </h2>
+11592: <button onClick={onClose} title={t("ui.close_esc")} className={`p-2 rounded-full transition-colors ${isDarkMode ? 'hover:bg-white/10 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`}>
+11598: <label className={`block text-[9px] font-bold uppercase tracking-widest mb-2 ${isDarkMode ? 'text-[#444]' : 'text-gray-400'}`}>{t("ui.label")}</label>
+11606: <label className={`block text-[9px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#444]' : 'text-gray-400'}`}>{t("ui.display_media")}</label>
+11643: <SmartFilePicker label={t("ui.display_media")} value={data.displayImage} category="backgrounds" isDarkMode={isDarkMode} fileInputRef={imageInputRef} accept="image/*,video/*" onSelect={val => {
+11678: <SmartFilePicker label={t("ui.background_loop")} value={sceneData.backgroundLoops?.[lang] || (idx === 0 ? sceneData.backgroundLoop || 'None' : 'None')} category="music" isDarkMode={isDarkMode} fileInputRef={audioInputRef} accept=".wav,.mp3,.mid" hasError={hasLengthMismatch} errorMessage={t("issue.loop_length_mismatch", { lang: fullName, current: currentLength, default: defaultLength })} onSelect={val => {
+11715: <SmartFilePicker label={t("ui.background_loop")} value={sceneData.backgroundLoop} category="music" isDarkMode={isDarkMode} fileInputRef={audioInputRef} accept=".wav,.mp3,.mid" onSelect={val => {
+11732: <label className={`text-[9px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#444]' : 'text-gray-400'}`}>{t("ui.base_volume")}</label>
+11736: const val = parseInt(e.target.value);
+11750: <label className={`block text-[9px] font-bold uppercase tracking-widest mb-2 ${isDarkMode ? 'text-[#444]' : 'text-gray-400'}`}>{t("ui.start")}</label>
+11757: <option value="none">{t("ui.no_fade")}</option>
+11758: <option value="fade">{t("ui.fade_in")}</option>
+11762: <label className={`block text-[9px] font-bold uppercase tracking-widest mb-1.5 ${isDarkMode ? 'text-[#444]' : 'text-gray-400'}`}>{t("ui.length_ms")}</label>
+11766: fadeIn: parseInt(e.target.value) || 0
+11774: <label className={`block text-[9px] font-bold uppercase tracking-widest mb-2 ${isDarkMode ? 'text-[#444]' : 'text-gray-400'}`}>{t("ui.end")}</label>
+11781: <option value="none">{t("ui.no_fade")}</option>
+11782: <option value="fade">{t("ui.fade_out")}</option>
+11786: <label className={`block text-[9px] font-bold uppercase tracking-widest mb-1.5 ${isDarkMode ? 'text-[#444]' : 'text-gray-400'}`}>{t("ui.length_ms")}</label>
+11790: fadeOut: parseInt(e.target.value) || 0
+11866: <div className="text-[8px] text-primary/60 font-mono tracking-tighter uppercase whitespace-nowrap">{t("ui.dur")} {node.duration.toFixed(1)}s</div>
+11867: <div className={`text-[8px] font-mono tracking-tighter uppercase whitespace-nowrap ${isDarkMode ? 'text-[#555]' : 'text-gray-300'}`}>{t("ui.t")} {node.timecode}s</div>
+11903: variablesMap.set(name, {
+11909: return variablesMap.get(name)!;
+11961: const ctx = getNodeContext(nodeId);
+11978: const assignedNodes = Array.from(new Set(v.assignments.filter(a => a.value === value).map(a => a.nodeId)));
+11979: const referencedNodes = Array.from(new Set(v.references.filter(r => r.value === value).map(r => r.nodeId)));
+11988: rows: rows.sort((a, b) => a.value.localeCompare(b.value))
+11998: const ctx = getNodeContext(id);
+12001: const ctx = getNodeContext(id);
+12036: <h2 className="text-xs font-black uppercase tracking-[0.3em] text-primary">{t("ui.variables")}</h2>
+12040: <input type="text" placeholder={t("ui.search_variables_or_")} className={`bg-transparent outline-none text-xs w-64 ${isDarkMode ? 'text-white placeholder:text-gray-500' : 'text-black placeholder:text-gray-400'}`} value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+12043: <button onClick={onClose} title={t("ui.close_esc")} className={`p-2 rounded-full transition-colors ${isDarkMode ? 'hover:bg-white/10 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`}>
+12052: <th className="py-3 px-4 w-1/4 bg-inherit">{t("ui.variable_name")}</th>
+12053: <th className={`py-3 px-4 w-1/4 border-s bg-inherit ${isDarkMode ? 'border-[#2A2A2F]' : 'border-gray-200'}`}>{t("ui.values")}</th>
+12054: <th className={`py-3 px-4 w-1/4 border-s bg-inherit ${isDarkMode ? 'border-[#2A2A2F]' : 'border-gray-200'}`}>{t("ui.assigned")}</th>
+12055: <th className={`py-3 px-4 w-1/4 border-s bg-inherit ${isDarkMode ? 'border-[#2A2A2F]' : 'border-gray-200'}`}>{t("ui.referenced")}</th>
+12060: <td colSpan={4} className={`py-8 text-center text-xs ${isDarkMode ? 'text-gray-600' : 'text-gray-400'}`}> {t("ui.no_variables_match_y")} </td>
+12069: <td colSpan={3} className={`py-4 px-4 text-[10px] italic ${isDarkMode ? 'text-gray-600' : 'text-gray-400'} border-s ${isDarkMode ? 'border-[#2A2A2F]/50' : 'border-gray-100'}`}> {t("ui.no_values")} </td>
+12166: <h2 className="text-xs font-black uppercase tracking-[0.3em] text-primary">{t("ui.target_routing_setup")}</h2>
+12168: <button onClick={onClose} title={t("ui.close_esc")} className={`p-2 rounded-full transition-colors ${isDarkMode ? 'hover:bg-white/10 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`}>
+12176: <h3 className={`text-[12px] font-bold uppercase tracking-widest mb-6 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{t("ui.location_targets")}</h3>
+12181: <h4 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>{t("ui.geofences")}</h4>
+12182: <a href="https://geojson.io/" target="_blank" rel="noopener noreferrer" className="text-[10px] font-bold uppercase tracking-widest text-[#18A6D4] hover:text-[#00C6D6] transition-colors flex items-center gap-1"> {t("ui.draw_geofence")} <ArrowRight className="size-3" />
+12193: }} placeholder={t("ui.geofence_name")} className={`flex-1 text-[12px] font-bold p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-white focus:border-[#444]' : 'bg-gray-50 border-gray-200 focus:border-gray-300'}`} />
+12197: }} className={`p-2.5 rounded text-red-500 hover:bg-red-500/10 transition-colors bg-transparent border-none`} title={t("ui.delete_geofence")}>
+12202: <label className={`text-[9px] uppercase tracking-widest font-bold mb-2 ms-1 block ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}>{t("ui.geojson_payload")}</label>
+12207: }} placeholder={t("ui.paste_full_geojson_s")} rows={6} className={`w-full text-[11px] font-mono p-3 rounded outline-none resize-y border custom-scrollbar leading-relaxed ${isDarkMode ? 'bg-[#0A0A0C] border-[#2A2A2F] text-gray-300 focus:border-[#444]' : 'bg-gray-100 border-gray-200 text-gray-700'}`} />
+12216: <PlusCircle className="size-4" /> {t("ui.add_geofence")} </button>
+12223: <h4 className={`text-[11px] font-bold uppercase mx-1 mb-5 tracking-widest ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>{t("ui.ibeacons")}</h4>
+12226: <label className={`text-[10px] uppercase font-bold tracking-widest mb-2 block ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>{t("ui.global_proximity_uui")}</label>
+12227: <input type="text" value={projectIBeaconUUID} onChange={e => setProjectIBeaconUUID(e.target.value)} placeholder={t("ui.eg_e2c56db5defc48d2b")} className={`w-full text-[12px] font-mono font-bold p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-secondary focus:border-secondary/50' : 'bg-white border-gray-200 focus:border-secondary/50'}`} />
+12236: }} placeholder={t("ui.locationbeacon_name")} className={`flex-1 text-[11px] font-bold p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-white focus:border-[#555]' : 'bg-white border-gray-200 focus:border-gray-400'}`} />
+12239: newBcns[i].major = parseInt(e.target.value) || 0;
+12241: }} placeholder={t("ui.major")} className={`w-20 text-[11px] font-mono p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-[#AAA] focus:border-[#555]' : 'bg-white border-gray-200 focus:border-gray-400'}`} title={t("ui.major_integer")} />
+12244: newBcns[i].minor = parseInt(e.target.value) || 0;
+12246: }} placeholder={t("ui.minor")} className={`w-20 text-[11px] font-mono p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-[#AAA] focus:border-[#555]' : 'bg-white border-gray-200 focus:border-gray-400'}`} title={t("ui.minor_integer")} />
+12261: <PlusCircle className="size-4" /> {t("ui.add_ibeacon")} </button>
+12267: <h3 className={`text-[12px] font-bold uppercase tracking-widest mb-6 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{t("ui.camera_targets")}</h3>
+12269: <h4 className={`text-[11px] font-bold uppercase mx-1 mb-5 tracking-widest ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>{t("ui.barcodes")}</h4>
+12278: }} placeholder={t("ui.friendly_name_eg_sec")} className={`flex-1 text-[11px] font-bold p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-white focus:border-[#555]' : 'bg-gray-50 border-gray-200 focus:border-gray-400'}`} />
+12282: }} className={`ms-2 p-2.5 rounded text-red-500 hover:bg-red-500/10 transition-colors bg-transparent border-none`} title={t("ui.delete_barcode")}>
+12292: <option value="Code 128">{t("ui.code_128")}</option>
+12293: <option value="Data Matrix">{t("ui.data_matrix")}</option>
+12294: <option value="QR Code">{t("ui.qr_code")}</option>
+12300: }} placeholder={t("ui.barcode_payload__str")} className={`flex-1 text-[11px] font-mono p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-[#AAA] focus:border-[#555]' : 'bg-gray-50 border-gray-200 focus:border-gray-400'}`} />
+12310: <PlusCircle className="size-4" /> {t("ui.add_barcode")} </button>
+12317: <h4 className={`text-[11px] font-bold uppercase mx-1 mb-5 tracking-widest ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>{t("ui.photos")}</h4>
+12320: <label className={`text-[10px] uppercase font-bold tracking-widest mb-2 block ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>{t("ui.capture_prioritizati")}</label>
+12325: <option value="Speed">{t("ui.speed")}</option>
+12326: <option value="Balanced">{t("ui.balanced")}</option>
+12327: <option value="Quality">{t("ui.quality")}</option>
+12332: <label className={`text-[10px] uppercase font-bold tracking-widest block ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>{t("ui.jpeg_quality")}</label>
+12337: jpegQuality: parseFloat(e.target.value)
+12341: <label className={`text-[10px] uppercase font-bold tracking-widest mb-2 block ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>{t("ui.resolution_pixels")}</label>
+12345: resolutionWidth: parseInt(e.target.value) || 0
+12346: })} placeholder={t("ui.width")} className={`flex-1 text-[11px] font-mono p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-[#AAA] focus:border-[#555]' : 'bg-gray-50 border-gray-200 focus:border-gray-400'}`} />
+12350: resolutionHeight: parseInt(e.target.value) || 0
+12351: })} placeholder={t("ui.height")} className={`flex-1 text-[11px] font-mono p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-[#AAA] focus:border-[#555]' : 'bg-gray-50 border-gray-200 focus:border-gray-400'}`} />

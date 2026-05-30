@@ -1,0 +1,481 @@
+{
+  "projectName": "Chronos Flow-Timeline",
+  "description": "My descriptoin",
+  "accessCode": "Code123!",
+  "authors": "Many great creators",
+  "acts": [
+    {
+      "id": "act-1",
+      "name": "The Departure",
+      "displayImage": "new-chapter.jpg",
+      "scenes": [
+        {
+          "id": "scene-1-1",
+          "name": "The Ordinary World",
+          "displayImage": "book-reading.jpg",
+          "backgroundLoop": "stratosphere-music.wav",
+          "fadeInEnabled": true,
+          "fadeIn": 2000,
+          "fadeOutEnabled": true,
+          "fadeOut": 1500,
+          "displayImages": {
+            "es-419": "ace-card.jpg"
+          },
+          "backgroundLoops": {
+            "es-419": "funky-loop.wav"
+          },
+          "backgroundLoopLengths": {
+            "es-419": 8
+          },
+          "nodes": [
+            {
+              "id": "1",
+              "sceneId": "scene-1-1",
+              "code": "101",
+              "title": "Awakening",
+              "description": "The protagonist wakes up in their humble village home.",
+              "columnIndex": 0,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 11,
+              "status": "IDLE",
+              "audioFile": "dwc-narrator.wav",
+              "audioFileLength": 11,
+              "audioHold": 0,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "2"
+              },
+              "audioFiles": {
+                "es-419": "dwc-narrator.wav"
+              },
+              "audioFileLengths": {
+                "es-419": 11
+              }
+            },
+            {
+              "id": "2",
+              "sceneId": "scene-1-1",
+              "code": "102",
+              "title": "Village Market",
+              "description": "A bustling market scene where the player makes their first choice.",
+              "columnIndex": 1,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 11,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFileLength": 8,
+              "audioHold": 3000,
+              "backgroundVolume": 80,
+              "routingType": "Buttons",
+              "routingConfig": {
+                "buttons": [
+                  {
+                    "label": "Buy Map",
+                    "nextNodeId": "3",
+                    "bgHex": "#00E5FF",
+                    "labelHex": "#000000",
+                    "sfx": "confirmation_001.ogg"
+                  },
+                  {
+                    "label": "Buy Rations",
+                    "nextNodeId": "4",
+                    "bgHex": "#FF5252",
+                    "labelHex": "#FFFFFF",
+                    "sfx": "confirmation_004.ogg"
+                  }
+                ]
+              },
+              "audioFiles": {
+                "es-419": "stratosphere-music.wav"
+              },
+              "audioFileLengths": {
+                "es-419": 120
+              }
+            },
+            {
+              "id": "3",
+              "sceneId": "scene-1-1",
+              "code": "103A",
+              "title": "The Cartographer",
+              "description": "Gaining a map of the forbidden lands.",
+              "columnIndex": 2,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFileLength": 10,
+              "audioHold": 0,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "5"
+              },
+              "audioFiles": {
+                "es-419": "livemylife.mp3"
+              },
+              "audioFileLengths": {
+                "es-419": 180
+              }
+            },
+            {
+              "id": "4",
+              "sceneId": "scene-1-1",
+              "code": "103B",
+              "title": "The Baker",
+              "description": "Fresh bread for the long road ahead.",
+              "columnIndex": 2,
+              "slotIndex": 1,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFileLength": 8,
+              "audioHold": 0,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "5"
+              },
+              "audioFiles": {},
+              "audioFileLengths": {}
+            },
+            {
+              "id": "5",
+              "sceneId": "scene-1-1",
+              "code": "104",
+              "title": "The Strange Artifact",
+              "description": "Finding something that doesn't belong in this world.",
+              "columnIndex": 3,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 15,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFileLength": 10,
+              "audioHold": 5000,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene"
+              },
+              "audioFiles": {},
+              "audioFileLengths": {},
+              "displayImages": {
+                "en-US": "book-reading.jpg",
+                "es-419": "card-suite-pattern.jpg"
+              },
+              "displayImage": "book-reading.jpg"
+            }
+          ]
+        },
+        {
+          "id": "scene-1-2",
+          "name": "Call to Adventure",
+          "displayImage": "mystery-man.jpg",
+          "backgroundLoop": "funky-loop.wav",
+          "fadeInEnabled": true,
+          "fadeIn": 3000,
+          "displayImages": {},
+          "nodes": [
+            {
+              "id": "10",
+              "sceneId": "scene-1-2",
+              "code": "201",
+              "title": "The Elder's Summons",
+              "description": "The village elder explains the true nature of the artifact.",
+              "columnIndex": 0,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 21,
+              "status": "IDLE",
+              "audioFile": "dwc-narrator.wav",
+              "audioFileLength": 11,
+              "audioHold": 0,
+              "backgroundVolume": 60,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "11"
+              }
+            },
+            {
+              "id": "11",
+              "sceneId": "scene-1-2",
+              "code": "202",
+              "title": "The Decision",
+              "description": "Accept the quest or try to stay behind?",
+              "columnIndex": 1,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 15,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFileLength": 10,
+              "audioHold": 5000,
+              "backgroundVolume": 100,
+              "routingType": "Buttons",
+              "routingConfig": {
+                "buttons": [
+                  {
+                    "label": "I will go",
+                    "nextNodeId": "next-scene",
+                    "bgHex": "#00E5FF"
+                  },
+                  {
+                    "label": "Too dangerous!",
+                    "nextNodeId": "12",
+                    "bgHex": "#333333"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "12",
+              "sceneId": "scene-1-2",
+              "code": "203",
+              "title": "Lingering Fear",
+              "description": "The protagonist hesitates, but fate is calling.",
+              "columnIndex": 2,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 10,
+              "status": "IDLE",
+              "audioFile": "None",
+              "audioFileLength": 10,
+              "audioHold": 0,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "next-scene"
+              }
+            }
+          ]
+        },
+        {
+          "id": "scene-1-3",
+          "name": "Crossing the Threshold",
+          "displayImage": "looping-moon.mp4",
+          "backgroundLoop": "stratosphere-music.wav",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "id": "act-2",
+      "name": "The Initiation",
+      "displayImage": "puzzle.jpg",
+      "scenes": [
+        {
+          "id": "scene-2-1",
+          "name": "Tests, Allies, Enemies",
+          "displayImage": "ace-card.jpg",
+          "nodes": [
+            {
+              "id": "20",
+              "sceneId": "scene-2-1",
+              "code": "301",
+              "title": "The First Trial",
+              "description": "Crossing the treacherous Iron Gorge.",
+              "columnIndex": 0,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 19,
+              "status": "IDLE",
+              "audioFile": "dwc-narrator.wav",
+              "audioFileLength": 11,
+              "audioHold": 0,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "21"
+              }
+            },
+            {
+              "id": "21",
+              "sceneId": "scene-2-1",
+              "code": "302",
+              "title": "The Shadow Stalker",
+              "description": "An enemy appears in the mist.",
+              "columnIndex": 1,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 13,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFileLength": 8,
+              "audioHold": 5000,
+              "backgroundVolume": 100,
+              "routingType": "Variable",
+              "routingConfig": {
+                "variableName": "combat_result",
+                "variableMappings": [
+                  {
+                    "value": "win",
+                    "nodeId": "22"
+                  },
+                  {
+                    "value": "escape",
+                    "nodeId": "23"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "22",
+              "sceneId": "scene-2-1",
+              "code": "303A",
+              "title": "Victory",
+              "description": "The enemy is defeated. Gaining gold.",
+              "columnIndex": 2,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "stratosphere-music.wav",
+              "audioFileLength": 10,
+              "audioHold": 0,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "24"
+              }
+            },
+            {
+              "id": "23",
+              "sceneId": "scene-2-1",
+              "code": "303B",
+              "title": "A Narrow Escape",
+              "description": "Fleeing into the caves. Losing equipment.",
+              "columnIndex": 2,
+              "slotIndex": 1,
+              "timecode": 0,
+              "duration": 12,
+              "status": "IDLE",
+              "audioFile": "snare.wav",
+              "audioFileLength": 2,
+              "audioHold": 0,
+              "backgroundVolume": 100,
+              "routingType": "Assign Node",
+              "routingConfig": {
+                "assignedNodeId": "24"
+              }
+            },
+            {
+              "id": "24",
+              "sceneId": "scene-2-1",
+              "code": "304",
+              "title": "The Sanctuary",
+              "description": "Resting before the approach to the dark tower.",
+              "columnIndex": 3,
+              "slotIndex": 0,
+              "timecode": 0,
+              "duration": 20,
+              "status": "IDLE",
+              "audioFile": "funky-loop.wav",
+              "audioFileLength": 8,
+              "audioHold": 0,
+              "backgroundVolume": 70,
+              "routingType": "Assign Node",
+              "routingConfig": {}
+            }
+          ]
+        },
+        {
+          "id": "scene-2-2",
+          "name": "The Approach",
+          "displayImage": "think-outside-the-box.jpg",
+          "nodes": []
+        },
+        {
+          "id": "scene-2-3",
+          "name": "The Ordeal",
+          "displayImage": "looping-lightning.mp4",
+          "backgroundLoop": "funky-loop.wav",
+          "nodes": []
+        },
+        {
+          "id": "scene-2-4",
+          "name": "The Reward",
+          "displayImage": "suspect.jpg",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "id": "act-3",
+      "name": "The Return",
+      "displayImage": "new-chapter.jpg",
+      "scenes": [
+        {
+          "id": "scene-3-1",
+          "name": "The Road Back",
+          "displayImage": "mystery-man.jpg",
+          "nodes": []
+        },
+        {
+          "id": "scene-3-2",
+          "name": "Resurrection",
+          "displayImage": "looping-lightning.mp4",
+          "nodes": []
+        },
+        {
+          "id": "scene-3-3",
+          "name": "Return with Elixir",
+          "displayImage": "book-reading.jpg",
+          "nodes": []
+        }
+      ]
+    }
+  ],
+  "selectedActId": "act-1",
+  "projectScheduleType": "Specified times",
+  "projectSpecifiedTimes": [
+    {
+      "id": "time-1779074222343",
+      "date": "2026-05-18",
+      "time": "09:00"
+    },
+    {
+      "id": "time-1779074223998",
+      "date": "2026-06-05",
+      "time": "13:05"
+    }
+  ],
+  "projectRecurringConfig": [],
+  "projectLanguages": [
+    "en-US",
+    "es-419"
+  ],
+  "projectButtonStyling": {
+    "bgHex": "#ae00ff",
+    "labelHex": "#FFFFFF",
+    "borderHex": "#000000",
+    "borderWidth": 1,
+    "borderStyle": "solid",
+    "borderRadius": 12,
+    "padding": "16px 24px",
+    "textAlign": "center",
+    "fontSize": "14px",
+    "textDecoration": "none"
+  },
+  "projectIcon": "prize.png",
+  "interfaceColors": {
+    "background": "#09090b",
+    "highlights": "#00E5FF",
+    "headings": "#a14f4f",
+    "text": "#ffffff"
+  },
+  "localProjectDirectory": "/home/user/projects/weave-interactive/my-epic-story",
+  "projectTypography": {
+    "default": { "family": "Inter", "weight": "400" },
+    "headings": { "family": "Inter", "weight": "700" },
+    "subtitles": { "family": "Inter", "weight": "500" },
+    "buttons": { "family": "Inter", "weight": "600" }
+  },
+  "schemaVersion": "26.05.20.05.15",
+  "version": "1.62.0",
+  "exportedAt": "2026-05-20T05:15:00Z"
+}

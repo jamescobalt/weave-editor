@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.120 --> 00:00:06.200
+Welcome, new students, to the 2009 Daniel
+Webster College Campus Orientation Tour.
+{
+ "type": "CharacterCue",
+ "id": "bot",
+ "position": "right",
+ "mirror": "false",
+ "image": "happy.svg"
+}
+
+00:00:06.200 --> 00:00:08.486
+{
+ "type": "CharacterCue",
+ "id": "bot",
+ "position": "left",
+ "mirror": "false",
+ "image": "neutral.svg"
+}
+
+00:00:08.486 --> 00:00:10.913
+I'm so happy right now I could throw up!
+{
+ "type": "CharacterCue",
+ "id": "bot",
+ "position": "center",
+ "mirror": "false",
+ "image": "crazy.svg"
+}

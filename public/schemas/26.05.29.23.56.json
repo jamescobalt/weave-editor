@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://CleverAdventure.com/project-26.05.28.04.15.schema.json",
+  "title": "Weave Project Schema 26.05.28.04.15",
+  "description": "Schema for Weave 26.05.28.04.15 projects (Added projectTimezone property to save schedule timezones).",
+  "type": "object",
+  "required": ["projectName", "acts", "schemaVersion"],
+  "properties": {
+    "projectName": { "type": "string" },
+    "description": { "type": "string" },
+    "accessCode": { "type": "string" },
+    "authors": { "type": "string" },
+    "acts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "scenes"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "displayImage": { "type": "string" },
+          "displayImages": { "type": "object" },
+          "scenes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "name", "nodes"],
+              "properties": {
+                "id": { "type": "string" },
+                "name": { "type": "string" },
+                "displayImage": { "type": "string" },
+                "displayImages": { "type": "object" },
+                "backgroundLoop": { "type": "string" },
+                "backgroundLoops": { "type": "object" },
+                "backgroundLoopLengths": { "type": "object" },
+                "fadeInEnabled": { "type": "boolean" },
+                "fadeIn": { "type": "number" },
+                "fadeOutEnabled": { "type": "boolean" },
+                "fadeOut": { "type": "number" },
+                "nodes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["id", "title", "routingType"],
+                    "properties": {
+                      "id": { "type": "string" },
+                      "sceneId": { "type": "string" },
+                      "code": { "type": "string" },
+                      "title": { "type": "string" },
+                      "titles": { "type": "object" },
+                      "description": { "type": "string" },
+                      "descriptions": { "type": "object" },
+                      "displayRecentNodePhotoId": { "type": "string" },
+                      "columnIndex": { "type": "number" },
+                      "slotIndex": { "type": "number" },
+                      "timecode": { "type": "number" },
+                      "duration": { "type": "number" },
+                      "audioFile": { "type": "string" },
+                      "audioFileLength": { "type": "number" },
+                      "audioVttFile": { "type": "string" },
+                      "audioVttFiles": { "type": "object" },
+                      "routingType": {
+                        "enum": ["Assign Node", "Buttons", "Variable", "Geofence", "iBeacon", "Barcode", "Photo", "End", "Wait for Scheduled Run"]
+                      },
+                      "routingConfig": {
+                        "type": "object",
+                        "properties": {
+                          "assignedNodeId": { "type": "string" },
+                          "buttons": { "type": "array" },
+                          "waitForUserInput": { "type": "boolean" },
+                          "variableName": { "type": "string" },
+                          "variableValue": { "type": "string" },
+                          "variableMappings": { "type": "array" },
+                          "geofenceId": { "type": "string" },
+                          "geofenceInsideNodeId": { "type": "string" },
+                          "geofenceOutsideNodeId": { "type": "string" },
+                          "iBeaconId": { "type": "string" },
+                          "iBeaconImmediateNodeId": { "type": "string" },
+                          "iBeaconNearNodeId": { "type": "string" },
+                          "iBeaconFarNodeId": { "type": "string" },
+                          "iBeaconUnknownNodeId": { "type": "string" },
+                          "barcodeRoutes": { "type": "array" },
+                          "unknownBarcodeNodeId": { "type": "string" },
+                          "photoUiPreview": { "type": "string" },
+                          "photoCapture": { "type": "string" },
+                          "photoNextNodeId": { "type": "string" }
+                        }
+                      },
+                      "audioFiles": { "type": "object" },
+                      "audioFileLengths": { "type": "object" },
+                      "displayImages": { "type": "object" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "selectedActId": { "type": "string" },
+    "projectScheduleType": {
+      "enum": ["User initiated", "Specified times", "Recurring"]
+    },
+    "projectTimezone": { "type": "string" },
+    "projectSpecifiedTimes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "date": { "type": "string" },
+          "time": { "type": "string" }
+        }
+      }
+    },
+    "projectRecurringConfig": { "type": "array" },
+    "projectType": { "type": "string" },
+    "projectLanguages": { "type": "array", "items": { "type": "string" } },
+    "projectCCEnabled": { "type": "boolean" },
+    "projectCharactersEnabled": { "type": "boolean" },
+    "projectCharacters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "directory": { "type": "string" }
+        }
+      }
+    },
+    "projectGeofences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "json": { "type": "string" }
+        }
+      }
+    },
+    "projectBarcodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "type": "string" },
+          "name": { "type": "string" },
+          "value": { "type": "string" }
+        }
+      }
+    },
+    "projectIBeacons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "major": { "type": "number" },
+          "minor": { "type": "number" },
+          "name": { "type": "string" }
+        }
+      }
+    },
+    "projectIBeaconUUID": { "type": "string" },
+    "projectPhotoConfig": {
+      "type": "object",
+      "properties": {
+        "capturePrioritization": { "type": "string" },
+        "jpegQuality": { "type": "number" },
+        "resolutionWidth": { "type": "number" },
+        "resolutionHeight": { "type": "number" }
+      }
+    },
+    "projectButtonStyling": {
+      "type": "object",
+      "properties": {
+        "bgHex": { "type": "string" },
+        "labelHex": { "type": "string" },
+        "borderHex": { "type": "string" },
+        "borderWidth": { "type": "number" },
+        "borderRadius": { "type": "number" }
+      }
+    },
+    "projectIcon": { "type": "string" },
+    "interfaceColors": {
+      "type": "object",
+      "properties": {
+        "background": { "type": "string" },
+        "highlights": { "type": "string" },
+        "headings": { "type": "string" },
+        "text": { "type": "string" }
+      }
+    },
+    "localProjectDirectory": { "type": "string" },
+    "projectTypography": {
+      "type": "object",
+      "properties": {
+        "default": {
+          "type": "object",
+          "properties": {
+            "family": { "type": "string" },
+            "weight": { "type": "string" }
+          }
+        },
+        "headings": {
+          "type": "object",
+          "properties": {
+            "family": { "type": "string" },
+            "weight": { "type": "string" }
+          }
+        },
+        "subtitles": {
+          "type": "object",
+          "properties": {
+            "family": { "type": "string" },
+            "weight": { "type": "string" }
+          }
+        },
+        "buttons": {
+          "type": "object",
+          "properties": {
+            "family": { "type": "string" },
+            "weight": { "type": "string" }
+          }
+        }
+      }
+    },
+    "schemaVersion": { "const": "26.05.29.23.56" },
+    "version": { "type": "string" },
+    "exportedAt": { "type": "string", "format": "date-time" }
+  }
+}

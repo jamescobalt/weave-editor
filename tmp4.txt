@@ -1,0 +1,2 @@
+3028:  const [projectCCEnabled, setProjectCCEnabled] = useState<boolean>(() => {
+9909:  const [isCCEnabled, setIsCCEnabled] = useState<boolean>(ccEnabled);
