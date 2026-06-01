@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sürüm Notları | Weave Help</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Source+Sans+3:wght@400;500;600;700&family=Outfit:wght@500;600&display=swap');
+
+        :root {
+            --primary: #8039FA;
+            --primary-gradient: linear-gradient(90deg, #8039FA 0%, #18A6D4 62%, #69C9C3 100%);
+            --font-display: 'Comfortaa', 'Nunito Sans', system-ui, sans-serif;
+            --font-body: 'Source Sans 3', 'Source Sans Pro', system-ui, sans-serif;
+            --font-label: 'Outfit', 'Antic', system-ui, sans-serif;
+        }
+
+        .theme-dark {
+            --bg-base: #0B1020;
+            --bg-card: #101827;
+            --bg-hover: #151E30;
+            --text-primary: #F9FAFB;
+            --text-secondary: rgba(249, 250, 251, 0.72);
+            --border: rgba(249, 250, 251, 0.14);
+            --code-bg: #070B14;
+            color-scheme: dark;
+        }
+
+        .theme-light {
+            --bg-base: #F9FAFB;
+            --bg-card: #E6E7EB;
+            --bg-hover: #e5e7eb;
+            --text-primary: #070B14;
+            --text-secondary: #0B1020;
+            --border: #C2A6FF;
+            --code-bg: #E6E7EB;
+            color-scheme: light;
+        }
+
+        body {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            line-height: 1.6;
+            font-family: var(--font-body);
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        .logo {
+            height: 32px;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            font-weight: 500;
+            font-family: var(--font-label);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            letter-spacing: -0.02em;
+        }
+
+        h1 { margin-bottom: 2rem; }
+
+        a {
+            color: var(--primary);
+            text-decoration-thickness: 1px;
+            text-underline-offset: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            font-size: 0.95rem;
+        }
+
+        th {
+            text-align: left;
+            background-color: var(--bg-card);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        pre {
+            background: var(--code-bg);
+            padding: 1.25rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            margin: 1.5rem 0;
+        }
+
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.9em;
+            background: var(--code-bg);
+            padding: 0.2em 0.4em;
+            border-radius: 4px;
+        }
+
+        pre code {
+            padding: 0;
+            background: transparent;
+        }
+
+        blockquote {
+            margin: 2rem 0;
+            padding-left: 1.5rem;
+            border-left: 3px solid var(--primary);
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .section-nav {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        details {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        summary {
+            padding: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        summary:hover {
+            background: var(--bg-hover);
+        }
+
+        details[open] summary {
+            border-bottom: 1px solid var(--border);
+        }
+
+        details > div, details > p {
+            padding: 1rem;
+        }
+
+        .preview-trigger {
+            padding: 4px;
+            border-radius: 4px;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            color: var(--text-secondary);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .preview-trigger:hover {
+            background: var(--bg-hover);
+            color: var(--primary);
+        }
+
+        .preview-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            padding: 2rem;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .preview-modal.open {
+            display: flex;
+        }
+
+        .preview-content {
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            padding: 1.5rem;
+        }
+
+        .close-preview {
+            position: sticky;
+            top: 0;
+            right: 0;
+            float: right;
+            background: var(--bg-hover);
+            border: none;
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body class="theme-dark">
+    <script>
+        (function() {
+            // Early URL localization router
+            const urlParams = new URLSearchParams(window.location.search);
+            const lang = urlParams.get('lang');
+            if (!lang) return;
+
+            const validLangs = ['es', 'tr', 'hi', 'fr', 'bn', 'pt', 'de', 'ja', 'ar'];
+            let path = window.location.pathname;
+            
+            let currentPathLang = 'en';
+            for (const l of validLangs) {
+                if (path.includes('/' + l + '/')) {
+                    currentPathLang = l;
+                    break;
+                }
+            }
+
+            if (currentPathLang !== lang) {
+                // Strip existing language subdirectory from pathname if any
+                if (currentPathLang !== 'en') {
+                    path = path.replace('/' + currentPathLang + '/', '/');
+                }
+                // Prepend target language subdirectory if not English
+                if (lang !== 'en') {
+                    path = path.replace('/help/', '/help/' + lang + '/');
+                }
+                window.location.href = path + window.location.search;
+            }
+        })();
+    </script>
+    <header>
+        <img id="logo" src="/weave-full-logo-dark-theme.png" alt="Weave Logo" class="logo">
+        <nav>
+            <ul>
+                <li><a href="/help/index.html" class="help-link" id="nav-about">About</a></li>
+                <li><a href="/help/release-notes/index.html" class="help-link" id="nav-release-notes">Release Notes</a></li>
+                <li><a href="/help/how-to-use/index.html" class="help-link" id="nav-how-to-use">How to Use</a></li>
+                <li><a href="/help/schemas/index.html" class="help-link" id="nav-schemas">Schemas</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Sürüm Notları</h1>
+        <h3>Sürüm 1.230.0 (En Son)</h3>
+<ul>
+<li><strong>Yardım Mikro Sitesinin Yeniden İnşası ve Restorasyonu</strong>: Weave Yardım Mikro Sitesi için dokuz küresel dildeki (Arapça, Bengalce, Almanca, İspanyolca, Fransızca, Hintçe, Japonca, Portekizce ve Türkçe) tüm yerelleştirilmiş sayfalar tamamen yeniden inşa edildi ve restore edildi.</li>
+</ul>
+<h3>Sürüm 1.229.0</h3>
+<ul>
+<li><strong>Yardım Mikro Sitesi Dil Senkronizasyonu</strong>: Weave'in Yardım Mikro Sitesine yerel çoklu dil desteği eklendi. Mikro site artık düzenleyicinin kullanıcı arayüzü dilini dinamik olarak okumakta ve benimsemektedir.</li>
+<li><strong>Çok Dilli Yardım Dokümantasyonu</strong>: Tüm dokümantasyon paketi (dizin, &quot;Nasıl Kullanılır&quot; kılavuzları, JSON Şeması özellikleri ve en son sürüm günlükleri) desteklenen dokuz küresel dile (Arapça, Bengalce, Almanca, İspanyolca, Fransızca, Hintçe, Japonca, Portekizce ve Türkçe) çevrildi.</li>
+<li><strong>Erken İstemci Tarafı Yönlendirme Normalizasyonu</strong>: Kullanıcıları URL sorgu ayarlarına göre anında uygun dil alt klasörlerine yönlendirmek için düzen içinde erken URL normalizasyonu uygulandı.</li>
+</ul>
+<h3>Sürüm 1.228.0</h3>
+<ul>
+<li><strong>RTL (Sağdan Sola) Dil Simgesi Yansıtma</strong>: Sağdan sola (RTL) modunda (Arapça) çalışırken, Eylem/Sahne seçici içindeki hiyerarşi ilerleme Chevron simgesi için otomatik yansıtma uygulandı. Bu, özel düzenler için doğru yapısal okumayı sağlar.</li>
+</ul>
+<h3>Sürüm 1.227.0</h3>
+<ul>
+<li><strong>Kapsamlı Küresel Çeviri Kapsamı</strong>: 9 hedef dilin (Arapça, Bengalce, Almanca, İspanyolca, Fransızca, Hintçe, Japonca, Portekizce ve Türkçe) tamamı için çeviriler tamamlandı. Weave Düzenleyici'deki her kullanıcı arayüzü dizisi ve öğesi, düğüm kenar çubuğu özellikleri paneli ve stil yapılandırmaları dahil olmak üzere %100 yerelleştirildi.</li>
+<li><strong>Otomatik Çeviri Hattı</strong>: Sandbox ücretsiz katman hız sınırlarına takılmadan eksik/aynı anahtar boşluklarını gidermek için iyileştirilmiş bir tek istekli çeviri hattı başarıyla çalıştırıldı.</li>
+</ul>
+<h3>Sürüm 1.226.0</h3>
+<ul>
+<li><strong>Evrensel Karşılama Ekranı Yerelleştirmesi</strong>: <strong>Geri Yükle</strong> tetikleyici anahtarlarının ve uygulama alt başlıklarının desteklenen on küresel dilin tamamında %100 çevrilmesini sağlayarak Karşılama ekranındaki yerel doğrulama boşlukları giderildi.</li>
+<li><strong>Otomatik Yerelleştirme Doğrulama Şeması</strong>: <code>src/locales/schema.json</code> adresinde birleşik bir referans şeması oluşturuldu ve çevirilerin katı bir şekilde senkronize edilmesini garanti etmek için ön yapı/test paketine gömülü <code>scripts/test-locales.js</code> adresinde otomatik bir kontrol hattı tanıtıldı.</li>
+</ul>
+<h3>Sürüm 1.225.0</h3>
+<ul>
+<li><strong>Dil Genişletilebilirlik Çerçevesi</strong>: Eksik dil profilleri (Fransızca, Almanca, Japonca, Portekizce, Bengalce) yeniden dolduruldu ve yerel kullanıcı arayüzü çevirilerinin öncelikli olmasını sağlayan sağlam bir yedekleme sistemi uygulandı.</li>
+<li><strong>Arapça Çeviri Genişletmesi</strong>: RTL mekanizmaları aktifken sürükleyici bir deneyim sağlamak için Arapça yerelleştirme sözlüğü yüzün üzerinde etkileşimli kullanıcı arayüzü bileşenini, komutu, uygulama arayüzünü ve bağlamsal iş akışı ipuçlarını kapsayacak şekilde genişletildi.</li>
+</ul>
+<h3>Sürüm 1.224.0</h3>
+<ul>
+<li><strong>Yer Tutucu Çeviri Anormallikleri Giderildi</strong>: Birden fazla çerçeve ile oluşturulmuş yerelleştirme profilinin (Fransızca, Almanca, Portekizce, Japonca, Bengalce) çevrilmemiş İngilizce yer tutucu sözlükleri içerdiği ve bu durumun kullanıcı arayüzünün seçildiğinde yanlış bir şekilde yanıt vermiyormuş gibi görünmesine neden olduğu bir sorun tespit edildi. Saf operasyonel tutarlılığı sağlamak için bu eksik dil profilleri seçiciden temizlendi.</li>
+<li><strong>Genişletilmiş Arapça (ar) Profili</strong>: Arapça dize sözlüğü önemli ölçüde genişletildi; temel Uygulama Arayüzü menüleri ve Düzenleyici arayüzleri için ham şema yer tutucuları yerel çevirilerle değiştirildi.</li>
+</ul>
+<h3>Sürüm 1.223.0</h3>
+<ul>
+<li><strong>Koşullu RTL Desteği ve Arapça Entegrasyonu</strong>: Sabit kodlanmış belge düzeyi <code>dir=&quot;rtl&quot;</code> özelliği kaldırıldı. Yalnızca RTL dilleri (örneğin Arapça) seçildiğinde kullanıcı arayüzü katmanını uygun şekilde çeviren dinamik belge yönü değerlendirme mantığı uygulandı.</li>
+<li><strong>Dil Genişletilebilirliği</strong>: Arapça ('ar'), platformun ayarlar açılır menüsünden resmi olarak seçilebilir bir arayüz dili olarak entegre edildi.</li>
+<li><strong>Düğüm Geometrisi ve Bağlantı Matrisi Çevirme</strong>: RTL modları için tuval motoruna programatik matris ölçeklendirme (<code>scaleX(-1)</code>) uygulanarak kenar işleme denklemleri ve mutlak bağlantı çapası kaplamaları geliştirildi; böylece yapısal Düğüm bağlantı çizgilerinin ve başlat/durdur simgesi yerleşimlerinin satır içi akışla mükemmel bir şekilde eşleşmesi sağlandı.</li>
+</ul>
+<h3>Sürüm 1.222.0</h3>
+<ul>
+<li><strong>Kapsamlı RTL Dil Desteği</strong>: Temel düzen motoru, Sağdan Sola (RTL) yapısal yansıtmayı yerel olarak destekleyecek şekilde yeniden düzenlendi. Tüm sabit kodlanmış yönsel stiller (kenar boşlukları, dolgu, sol/sağ konumlandırma, nesne ölçeklendirme, yuvarlatılmış köşeler ve mutlak yerleşim), modern CSS mantıksal özelliklerine (<code>margin-inline-start</code>, <code>inset-inline-start</code>, <code>text-start</code>, <code>text-end</code> vb.) dönüştürüldü. İstenmeyen yansıtmayı önlemek için dalga formu medya oynatıcıları gibi yönsel varlıklar için LTR kilidi yapılandırmaları uygulandı. Küresel çeviri sınırlarını değerlendirmek için belge kabuğunda <code>dir=&quot;rtl&quot;</code> zorunlu kılındı.</li>
+</ul>
+<h3>Sürüm 1.221.0</h3>
+<ul>
+<li><strong>Kapsamlı Küresel Çeviriler Yeniden Çevrildi</strong>: İlk çerçeve iskeletindeki varsayılan İngilizce yer tutucuların yerini alacak ve yerel doğruluk sağlayacak şekilde 6 yeni dil dosyasının (Fransızca, Almanca, Portekizce, Japonca, Hintçe ve Bengalce) tamamı sıfırdan yeniden çevrildi.</li>
+</ul>
+<h3>Sürüm 1.220.0</h3>
+<ul>
+<li><strong>i18n Yeniden Düzenlemesi</strong>: Yerelleştirme sistemi, hepsini tek bir devasa <code>i18n.ts</code> dosyasında toplamak yerine, <code>src/locales/</code> dizini içindeki ayrı <code>.json</code> dosyalarından dil sözlüklerini bağımsız olarak yükleyecek şekilde yeniden düzenlendi; bu da yükleme performansını ve modülerliği önemli ölçüde artırdı.</li>
+</ul>
+<h3>Sürüm 1.219.0</h3>
+<ul>
+<li><strong>Kapsamlı Küresel Çeviri Desteği</strong>: Yerelleştirilmiş arayüz desteği, 6 yepyeni dil eklenerek genişletildi: Hintçe (हिन्दी), Fransızca (Français), Bengalce (বাংলা), Portekizce (Português), Almanca (Deutsch) ve Japonca (日本語). 400'den fazla kullanıcı arayüzü anahtar sözlüğü, yüksek kaliteli toplu yerelleştirme teknikleri kullanılarak tamamen çevrildi, çeviri şemaları güncellendi ve ayarlar açılır menüsüne seçenek öğeleri eklendi.</li>
+</ul>
+<h3>Sürüm 1.218.0</h3>
+<ul>
+<li><strong>Açık/Koyu Mod Araç İpucu Çevirileri</strong>: Kayan açık/koyu mod değiştiricisinin araç ipuçları için dinamik çeviriler eklendi (&quot;Switch to Light Mode&quot; -&gt; &quot;Cambiar a modo claro&quot;/&quot;Açık Moda Geç&quot; ve &quot;Switch to Dark Mode&quot; -&gt; &quot;Cambiar a modo oscuro&quot;/&quot;Karanlık Moda Geç&quot;), İngilizce, İspanyolca ve Türkçe dil paketleri ve çeviri betikleri genelinde güncellendi.</li>
+</ul>
+<h3>Sürüm 1.217.0</h3>
+<ul>
+<li><strong>Duyarlı Oynat Düğmesi Genişlik Ayarı</strong>: Aktif Çalıştır/Durdur düğmesindeki sabit <code>w-[76px]</code> stili, dinamik yatay dolgu <code>px-4</code> ve güvenli minimum genişlik <code>min-w-[76px]</code> ile değiştirildi. Bu, oynat/durdur etiketlerinin herhangi bir görüntü taşması veya tasarım bozulması olmadan temiz bir şekilde genişlemesine ve yerelleştirilmiş dil çevirisi varyasyonlarına (daha uzun Türkçe veya İspanyolca karşılıklar gibi) uyum sağlamasına olanak tanıdı.</li>
+</ul>
+<h3>Sürüm 1.216.0</h3>
+<ul>
+<li><strong>Solan Ses Seçenekleri Çevirisi</strong>: Türkçe dil paketi ve ilgili manuel çeviri betikleri içinde ses başlatma/bitirme geçiş seçenekleri (&quot;Fading-In&quot; için &quot;Yavaşça Belirme&quot; ve &quot;Fading-Out&quot; için &quot;Yavaşça Silinme&quot;) düzeltildi ve tamamen çevrildi; böylece döngü solma seçenekleri için standart çoklu dil desteği tamamlandı.</li>
+</ul>
+<h3>Sürüm 1.215.0</h3>
+<ul>
+<li><strong>Hiyerarşi Açılır Menüsü Çeviri Entegrasyonu</strong>: Hem aktif görünüm durumu ekranında hem de iç açılır menü seçenek listelerinde kalıcı Perde (Act) ve Prelüd (Prelude) etiketleri için dinamik çeviriler eklendi. Perde etiketleri ve Prelüd başlıkları artık İspanyolca (Acto/Preludio) ve Türkçe (Perde/Prelüd) dillerine dinamik olarak sorunsuz bir şekilde çevrilerek tamamen senkronize edilmiş yerelleştirilmiş bir deneyim sunuyor ve sabit kodlanmış kalıntıları ortadan kaldırıyor.</li>
+</ul>
+<h3>Sürüm 1.214.0</h3>
+<ul>
+<li><strong>Sahne Ayarları Modal Yerelleştirmeleri</strong>: Perde ve Sahne Özellikleri yapılandırma modalı içindeki kalan son etiketler (&quot;Label&quot; -&gt; &quot;Etiqueta&quot;/&quot;Etiket&quot;, &quot;Start&quot; -&gt; &quot;Inicio&quot;/&quot;Başlangıç&quot; ve &quot;End&quot; -&gt; &quot;Fin&quot;/&quot;Bitiş&quot;) İngilizce, İspanyolca ve Türkçe dil paketleri genelinde tamamen çevrildi. Modal başlıkları, bağlama ve seçilen dile bağlı olarak doğru yerelleştirilmiş sürümleri (&quot;Act Settings&quot;, &quot;Scene Settings&quot;) görüntüleyecek şekilde standartlaştırıldı ve çevrildi.</li>
+</ul>
+<h3>Sürüm 1.213.0</h3>
+<ul>
+<li><strong>Yüksek Görünürlüklü Zaman Seçici Simgeleri (Koyu Mod)</strong>: Takvimler ve Saatler için düşük kontrastlı koyu mor simgeler, parlayan camgöbeği/vurgu (<code>text-secondary</code>) Lucide simgeleriyle değiştirildi. Başlangıç/bitiş aralığı zaman alanları, satır içi saat göstergeleri gömülerek, yerel tarayıcı takvim açılır pencereleri için dinamik modern <code>colorScheme: dark</code> mantığı uygulanarak ve yerel WebKit göstergeleri özel bir yüksek kontrastlı filtre ile şekillendirilerek standartlaştırıldı.</li>
+</ul>
+<h3>Sürüm 1.212.0</h3>
+<ul>
+<li><strong>Üst Menü Çubuğu Arka Plan Rengi Eşleşmesi</strong>: Üst başlık menü çubuğunun arka plan rengi, koyu moddaki sütun adım başlıklarının arka plan rengiyle mükemmel bir şekilde eşleşecek şekilde ayarlandı ve daha birleşik ve kesintisiz bir koyu mod çalışma alanı görünümü oluşturuldu.</li>
+</ul>
+<h3>Sürüm 1.211.0</h3>
+<ul>
+<li><strong>Kapsamlı Küresel Kullanıcı Arayüzü Çevirisi ve Yerelleştirme</strong>: Tüm aktif düzenleyici görünüm durumları ve panellerinde uluslararasılaştırma kapsamı tamamlandı. Düğüm düzenleyici sekmelerindeki, standart/özel yerel dosya seçimi girişlerindeki ve &quot;Çalıştır/Durdur&quot; oynatma durumu iş akışı düğmelerindeki sabit kodlanmış metin öğeleri yerelleştirildi. Arka plan döngü uzunluğu uyuşmazlıkları için çevrilmiş doğrulama uyarı mesajları eklendi ve &quot;Ses&quot; (Audio), &quot;Düğüm ID&quot; (Node ID), &quot;Yok&quot; (None) ve &quot;Temizle&quot; (Clear) için Türkçe yerel çeviri anahtarları düzeltilerek eksiksiz, yerel bir deneyim sağlandı.</li>
+</ul>
+<h3>Sürüm 1.210.0</h3>
+<ul>
+<li><strong>Zamanlama için Yerelleştirilmiş Hafta İçi Kısaltmaları</strong>: Yinelenen zamanlama kural setlerinde yerelleştirilmiş hafta içi günleri için güçlü destek eklendi; hafta içi etiketleri ve kısaltmaları için İngilizce, İspanyolca ve Türkçe dillerinde tam çeviri sözlüğü eşlemeleri uygulandı. Bu, sabit kodlanmış İngilizce gün adları listesi oluşturma işleminin yerini, seçilen sistem diliyle eşleşen dinamik olarak çevrilmiş terimlerle değiştirdi.</li>
+</ul>
+<h3>Sürüm 1.209.0</h3>
+<ul>
+<li><strong>Kapsamlı Proje Sorunu Yerelleştirmeleri</strong>: Proje sorunu raporlama kontrollerindeki (eksik döngü göstergeleri, ses formatı hataları, barkod yönlendirme, iBeacon uuid geçerliliği ve boş açıklama uyarılarını kapsayan) tüm sabit kodlanmış metin dizeleri, parametre enterpolasyonu ile <code>i18n</code>'den çekilen tamamen yerelleştirilmiş dinamik çeviri anahtarlarıyla değiştirildi.</li>
+<li><strong>Yerelleştirilmiş Yakınlık Etiketleri ve Önekleri</strong>: Sabit kodlanmış düğüm önek etiketleri (örneğin, arama sonuçlarında <code>'Node '</code>) ve yakınlık göstergeleri (iBeacon yönlendirme panellerinde <code>'Immediate'</code>, <code>'Near'</code>, <code>'Far'</code>, <code>'Unknown'</code>), İngilizce, İspanyolca ve Türkçe sözlükleri genelinde dinamik yerelleştirme anahtarlarıyla değiştirilerek uluslararasılaştırma kapsamı tamamlandı.</li>
+</ul>
+<h3>Sürüm 1.208.0</h3>
+<ul>
+<li><strong>Kapsamlı İspanyolca ve Türkçe Yerelleştirme Sözlüğü</strong>: Hem İspanyolca (<code>es</code>) hem de Türkçe (<code>tr</code>) sözlüklerindeki tüm çıkarılmış <code>ui.*</code> çeviri anahtarları (340'tan fazla giriş) tamamen dolduruldu. Bu, Karşılama ekranından veya Uygulama Ayarlarından dilleri değiştirirken, Weave Düzenleyici'nin kullanıcı arayüzünün tamamının İngilizceye geri dönmek yerine seçilen dilde sorunsuz bir şekilde oluşturulmasını garanti eder.</li>
+</ul>
+<h3>Sürüm 1.207.0</h3>
+<ul>
+<li><strong>Güçlü i18n Çeviri Temizliği</strong>: Çeviri kancası çağrıları, React'in işleme yaşam döngüsü kurallarına kesinlikle uyacak şekilde yeniden yapılandırıldı. Çalışma zamanı React kanca ihlali hatasını tamamen çözmek için alt rutinler, döngüler, eşlemeler ve liste geri aramaları içindeki iç içe veya koşullu kanca kayıtlarını temiz bir şekilde değiştirmek üzere <code>src/i18n.ts</code> içinde modül düzeyinde dışa aktarılan küresel/tekil bir <code>t</code> çeviri yardımcısı çıkarıldı.</li>
+</ul>
+<h3>Sürüm 1.206.0</h3>
+<ul>
+<li><strong>Evrensel Yerelleştirmeler</strong>: Weave düzenleyici arayüzündeki 450'den fazla statik metin dizesi (karmaşık alt bileşenler ve modallar dahil), i18n yerelleştirme motoru aracılığıyla sistematik olarak çıkarıldı, anahtarlara bağlandı ve ilişkilendirildi; böylece çeviri yetenekleri sadece Karşılama ekranının ötesine, küresel olarak genişletildi.</li>
+</ul>
+<h3>Sürüm 1.205.0</h3>
+<ul>
+<li><strong>Ayarlar Kullanıcı Arayüzü Düzeni</strong>: Dengeli ve simetrik bir arayüz sağlamak için Proje Ayarları sütunlarının genişliği eşitlendi.</li>
+</ul>
+<h3>Sürüm 1.204.0</h3>
+<ul>
+<li><strong>Karakter Yapılandırması Kullanıcı Arayüzü İyileştirmesi</strong>: Düzenleyici düzenini optimize etmek için Karakter kurulum bloğu, Görünen Ad ve Karakter Kimliği girişlerini ilk satırda yan yana yerleştirecek şekilde yeniden tasarlandı.</li>
+<li><strong>Görsel Karakter Motoru Eklemeleri</strong>: Karakter kimliklerini, görünen adları ve kaynak dizinleri tanımlamak için kullanıcı arayüzü yapılandırma öğeleri dahil olmak üzere karakter görsel sistemleri için güçlü destek tanıtıldı.</li>
+<li><strong>VTT Karakter Simülasyon Kaplaması</strong>: Temel kapalı altyazı ayrıştırma algoritması, <code>.vtt</code> ipuçlarından gömülü JSON meta verilerini doğru bir şekilde çıkarmak için yeniden düzenlendi; Mobil Önizleme oluşturucusunun üzerinde uygun şekilde konumlandırılmış, yansıtılmış ve ölçeklendirilmiş <code>CharacterCue</code> bileşenleri oluşturularak dinamik metinsel altyazı, görüntüleme yolunun dışına, üst yarım küreye temiz bir şekilde kaydırıldı.</li>
+</ul>
+<h3>Sürüm 1.202.0</h3>
+<ul>
+<li><strong>Koyu Mod Kenarlık ve Renk Standardizasyonu</strong>: Koyu moddaki çeşitli yüksek kontrastlı kenarlıklar ve ayırıcılar, çalışma alanının diğer kısımlarıyla eşleşen şık bir kömür grisi kenarlık kullanacak şekilde yeniden düzenlendi; üst başlık menüsünün, değişiklik geçmişinin, proje sorunları ekranının, açılır pencerelerin ve tabloların önceki beyaz çizgilerinin yerini aldı.</li>
+<li><strong>Değişkenler Tablosu Estetik İyileştirmesi</strong>: Değişkenler modalı içindeki yüksek kontrastlı beyaz satır çizgileri, uyumlu, yarı saydam kömür rengi kenarlıklarla değiştirildi. Değişken değer girişleri için hücre metni stili, standart mordandan canlı, parlak bir camgöbeğine (<code>text-cyan-400</code>) değiştirildi; bu, açık mod camgöbeği stiliyle eşleşti ve mor sütun çizgisi efekti kaldırıldı.</li>
+<li><strong>Gelişmiş Tipografi Seçim Kontrolleri</strong>: Etkileşimli yazı tipi seçme bileşenleri için özel tema sarmalayıcıları yapılandırıldı; koyu modda Google yazı tipi seçenekleri, uyumlu bir arduvaz-siyah zemin ve kömür rengi kenarlıklarla oluşturuldu.</li>
+</ul>
+<h3>Sürüm 1.201.0</h3>
+<ul>
+<li><strong>Modal Stil Standardizasyonu</strong>: Temel iletişim kutuları (<code>AppearanceModal</code>, <code>HierarchyModal</code>, <code>PropertiesModal</code> ve <code>VariablesModal</code>), son derece birleşik, ayırt edici bir tasarım şartnamesine uyacak şekilde yeniden düzenlendi. Konteyner arka planları, yüksek kontrastlı kenarlıklar, arama girişleri, arka plan kaplamaları, eylem satırı altbilgileri, kapatma kontrolleri ve duyarlı görsel dolgu standartlaştırıldı.</li>
+<li><strong>Hedef Yönlendirme Boşluk İyileştirmesi</strong>: Şık bir görsel profil oluşturmak için <code>TargetRoutingModal</code> başlık segmentinin dolgusu ve yüksekliği <code>p-6</code>'dan <code>p-4</code>'e düşürüldü.</li>
+</ul>
+<h3>Version 1.200.0</h3>
+<ul>
+<li><strong>Arrowhead Removal</strong>: Removed the SVG arrowhead definitions and path-end references from connection edges to clarify visual noise, relying entirely on the modern dash offset animations to show layout direction flow.</li>
+</ul>
+<h3>Version 1.199.0</h3>
+<ul>
+<li><strong>Active Execution Button Transitions</strong>: Prevented the preview language selection button from being hidden during workflow execution. It is now kept in a disabled, styled state that matches the Stop button's solid red hue, with its interactive dropdown behavior deactivated, while possessing synchronous, unified high-brightness hover states.</li>
+</ul>
+<h3>Version 1.198.0</h3>
+<ul>
+<li><strong>RUN Button Icon Color Fix</strong>: Set the &quot;RUN&quot; button icon color to white to ensure contrast consistency with the button text over gradient backgrounds.</li>
+</ul>
+<h3>Version 1.197.0</h3>
+<ul>
+<li><strong>Wave Audio Player Re-rendering Fix</strong>: Memoized the <code>WaveAudioPlayer</code> component with a custom comparison function as well as stabilized tooltip event listener dependencies. This avoids unneeded re-renders and re-instantiations of the custom audio element's shadow DOM when moving the cursor in the workspace, fully resolving the disappearing waveform issue.</li>
+</ul>
+<h3>Version 1.194.0</h3>
+<ul>
+<li><strong>State Selection History Race-Condition Fix</strong>: Decoupled the selection history tracker's conditional trigger array from rapidly updating <code>selectionHistory</code> and <code>historyIndex</code> states by wrapping them in stable <code>useRef</code> reference containers. This eliminates render phase state mismatches and comprehensively resolves the <code>Maximum update depth exceeded</code> infinite callback cycle.</li>
+</ul>
+<h3>Version 1.193.0</h3>
+<ul>
+<li><strong>Selection History Render-Loop Fix</strong>: Modified the selection-history tracking logic in the primary editor to extract conditional state changes and navigation indexes out of rendering updaters. This resolves a critical <code>Maximum update depth exceeded</code> infinite render-loop bug during node interactions.</li>
+</ul>
+<h3>Version 1.192.0</h3>
+<ul>
+<li><strong>Active Node Connection Visibility</strong>: Increased the default opacity of edges originating from nodes awaiting button triggers or variable inputs to a high-contrast <code>0.7</code> level. This guarantees outstanding visibility against both light and dark canvas backgrounds before pathways are resolved.</li>
+</ul>
+<h3>Version 1.191.0</h3>
+<ul>
+<li><strong>Seamless Flow Animation</strong>: Refined the CSS keyframes for the slowly animated dashed overlay on execution edges, aligning the <code>stroke-dashoffset</code> translation exactly to the length of the dash pattern to perfectly loop without visual reset artifacts.</li>
+</ul>
+<h3>Version 1.190.0</h3>
+<ul>
+<li><strong>Active Node Execution Border Styling</strong>: Replaced the previous blue execution border styling on the active node during flow playback with the standardized purple primary brand theme (<code>border-primary</code>). This provides visual consistency matching the active connection paths.</li>
+</ul>
+<h3>Version 1.189.0</h3>
+<ul>
+<li><strong>Edge Dynamics Refinement</strong>: Standardized workflow playback connection widths to a consistent, crisp 1.5px to prevent size changes on active pathways.</li>
+<li><strong>Background Integrity</strong>: Ensured the lower layer (original) edge stays clean and solid instead of turning dashed during playback execution, preventing redundant stacked dashed lines.</li>
+<li><strong>Top Flow Overlay Contrast</strong>: Significantly boosted the brightness and color saturation filters on the animated flowing dashed overlay to yield high-contrast, beautiful readability in both light and dark themes.</li>
+</ul>
+<h3>Version 1.188.0</h3>
+<ul>
+<li><strong>Animated Flow Overlays</strong>: Added an identical, beautifully animated dashed overlay on top of every connection pathway. Implemented a very slow, forward-moving marquee dash animation to gracefully suggest live signal flow in the direction of the edge.</li>
+<li><strong>Enhanced Overlay Contrast</strong>: Styled the animated flow layers with enhanced brightness filters and custom color saturations to preserve rich contrast against both dark and light workspace themes.</li>
+</ul>
+<h3>Version 1.187.0</h3>
+<ul>
+<li><strong>Visual Edge Directionality</strong>: Implemented high-contrast, subtle directional arrowheads (chevrons) pointing into the left edge of each target card. Standardized styling context inheritance so chevrons naturally map to connection colours and transition states (matching highlights, execution tracks, and opacity levels).</li>
+</ul>
+<h3>Version 1.186.0</h3>
+<ul>
+<li><strong>Settings Modal &amp; Localization</strong>: Implemented a global application settings modal, accessed directly via a new &quot;Settings&quot; button on the primary Welcome Screen.</li>
+<li><strong>Application Localization</strong>: Added a scalable language localization engine <code>i18n.ts</code> utilizing <code>localStorage</code> to persist user choices across sessions. The Welcome screen and Settings modal are fully localized, launching with support for English (Default), Spanish, and Turkish language mapping.</li>
+</ul>
+<h3>Version 1.182.0</h3>
+<ul>
+<li><strong>Design System Integration (Core Editor)</strong>: Migrated the core editor application UI to seamlessly align with the latest Weave Design System properties out of <code>DESIGN.md</code>.</li>
+<li><strong>Typography Swap</strong>: Introduced the Comfortaa, Source Sans 3, and Outfit typography scale across the editor suite. Kept JetBrains Mono strictly for technical code/data representations inside the flow builder and JSON visualizations.</li>
+<li><strong>Palette Unification</strong>: Implemented the dark-oriented Weave color system. Updated background/panel base colors to deep navy and off-whites. Exchanged the deprecated generic cyan accents with targeted brand highlights of Violet (<code>#8039FA</code>), Weave Cyan (<code>#69C9C3</code>), and Ocean Blue (<code>#18A6D4</code>). Buttons were elevated to utilize the official Weave linear CTA gradient class (<code>button-primary</code>).</li>
+</ul>
+<h3>Version 1.181.0</h3>
+<ul>
+<li><strong>Help Microsite Redesign</strong>: Overhauled the Help Microsite (<code>/help/*</code>) to align with the new Weave Design System. Introduced a refined typography scale (Comfortaa, Source Sans 3, Outfit) and a unified, immersive dark-first color palette.</li>
+<li><strong>Consultative Messaging Update</strong>: Rewrote the &quot;About Us&quot; and &quot;How to Use&quot; pages to reflect Weave's core design thesis: &quot;People + place + story + sound = shared adventure.&quot; Replaced generic SaaS terminology with professional experience design language, emphasizing real-world immersion over screen-time.</li>
+<li><strong>Expanded How to Use Guide</strong>: Restructured the experience workflow instructions sequentially for new creators. Added comprehensive contextual notes detailing the 'why', possibilities, and functional limitations for each primary UI element in the platform.</li>
+</ul>
+<h3>Version 1.180.0</h3>
+<ul>
+<li><strong>Resolved Duplicate Timezone Element Keys</strong>: Fixed a React rendering bug where duplicate keys (e.g., <code>America/Los_Angeles</code>, <code>America/New_York</code>, etc.) inside the timezone selection dropdown caused duplicate key react warnings and potential rendering inconsistencies by generating unique element keys combining their identifier value and index.</li>
+</ul>
+<h3>Version 1.179.0</h3>
+<ul>
+<li><strong>Unified Header Spacing &amp; Layout Consistency</strong>: Resolved nested flex containers and empty element layout double gaps. Flattened the right header section elements into a single-level layout, ensuring perfectly consistent, symmetric 16px (<code>mx-4</code> equivalent) visual spacing on both sides of each primary divider relative to adjacent control icons under all configurations.</li>
+</ul>
+<h3>Version 1.178.0</h3>
+<ul>
+<li><strong>Restored Header Divider</strong>: Restored the high-contrast vertical divider to the left of the Variables icon to separate the right control section cleanly from the selector, using exactly symmetric <code>mx-4</code> spacing that mirrors the search icon's divider to maintain balanced grid layouts.</li>
+</ul>
+<h3>Version 1.177.0</h3>
+<ul>
+<li><strong>Repositioned Visual Action Badges</strong>: Repositioned the Help icon to group with the command shortcuts overlay trigger in the bottom-left of the workspace overview, and moved the light/dark mode switch icon to the bottom-right viewport overlay. This effectively removes the redundant vertical divider from the workspace top-header bar.</li>
+<li><strong>Visual Button Standardization</strong>: Standardized the Help, command (⌘), and dark-mode action overlays to share matching circular border, background transit-colors, hover micro-interactions, active scaling, and shadow states.</li>
+</ul>
+<h3>Version 1.176.0</h3>
+<ul>
+<li><strong>&quot;Next Scene&quot; Routing Availability Filter</strong>: Hides or disables the &quot;Next Scene&quot; option in the &quot;Assign Node&quot; configuration if there is no subsequent scene in the acts and scenes structure of both Individual and Group projects.</li>
+<li><strong>Improved Variable and Buttons Routing for Individual Projects</strong>: Fixed a bug where targeting nodes of other scenes was restricted due to local workspace node filtering. Now, Individual Projects correctly support routing from Variables and Buttons select dropdowns to any starting node of other scenes across the entire project, matching standard Assign Node behavior.</li>
+</ul>
+<h3>Version 1.175.0</h3>
+<ul>
+<li><strong>Unified Node Selection Scaling</strong>: Improved workflow decorators (Run buttons, End icons, outside-scene jump triggers) to transition and scale dynamically in perfect unison with selected node cards, eliminating disjointed layouts during selection transitions.</li>
+</ul>
+<h3>Version 1.174.0</h3>
+<ul>
+<li><strong>Node ID Uniqueness on Import</strong>: Fixed an issue where creating new nodes after importing a project would result in duplicate IDs. The system now correctly evaluates all nested node IDs from the imported acts and scenes schema to properly resume the ID counter.</li>
+</ul>
+<h3>Version 1.173.0</h3>
+<ul>
+<li><strong>Resolved Key Collisions</strong>: Fixed React console warnings about non-unique keys in list items, particularly within the hierarchy and scene reordering components, by ensuring keys are uniquely namespaced where needed.</li>
+</ul>
+<h3>Version 1.172.0</h3>
+<ul>
+<li><strong>Project Structure Integrity &amp; Context Isolation</strong>: Fixed an issue where the Project Type (Individual vs. Group setting mode) was leaking and persisting globally across different projects in the workspace. Explicitly integrated <code>projectType</code> into the exported JSON project specifications, the standard LocalStorage backups, the data migration pipeline, and sample project loader routines. This guarantees that starting or loading individual as well as group projects isolation remains perfectly encapsulated within each specific project definition.</li>
+</ul>
+<h3>Version 1.169.0</h3>
+<ul>
+<li><strong>Comprehensive Database Timezones in Dropdown</strong>: Configured the dropdown to read from a newly modeled complete JSON database containing 108 timezone definitions with precise, up-to-date UTC hour/minute offset labels. This completely overrides the simplified timezone list and ensures full coverage of global zones.</li>
+</ul>
+<h3>Version 1.168.0</h3>
+<ul>
+<li><strong>Project Timezone Selection and Schema Integration</strong>: Introduced project-scoped timezone configuration directly within the Project Settings panel. This timezone dropdown conditionally appears following the Event Schedule selection when 'Recurring' or 'Specified times' is selected, defaulting to 'New York, NY (EST/EDT)'. It is saved as part of the project-specific configuration without leaking between different projects.</li>
+<li><strong>Automated Schema Transition &amp; Backup Snapshotting</strong>: Promoted the project definition schema to version <code>26.05.28.04.15</code> and implemented a robust data migration pathway starting from preceding schemas. Constructed a matching sample project backup and a detailed documentation record of the updated timezone attributes on the help site.</li>
+</ul>
+<h3>Version 1.167.0</h3>
+<ul>
+<li><strong>Choice Button Loopback &amp; Re-entry Freshness</strong>: Fixed an issue where returning to a previously visited decision node via loopback routing would display choice buttons as pre-selected/pre-highlighted or auto-advance on the stale path assignment. The engine now dynamically purges cached decisions and paths for the target node upon execute entry, ensuring clean interaction presentation on repeats.</li>
+</ul>
+<h3>Version 1.166.0</h3>
+<ul>
+<li><strong>Tooltip Positioning Fix</strong>: Updated the &quot;Jump Outside Scene&quot; routing tooltip to be right-aligned (<code>right-0</code>) and added a maximum width (<code>maxWidth: '200px'</code>) instead of a minimum width, preventing the tooltip from becoming obstructed or clipping across workspace boundaries.</li>
+</ul>
+<h3>Version 1.165.0</h3>
+<ul>
+<li><strong>Dynamic Workflow Start and Refined Indicator Layout Positioning</strong>: Upgraded the Start Workflow indicator logic to dynamically resolve the absolute first node when the Prelude act is disabled/bypassed (evaluating elements of Act 1 instead). Adjusted the Start indicator positioning off-axis to <code>left-[-32px]</code> to completely avoid overlapping or obstructing node metadata, titles, or description text.</li>
+</ul>
+<h3>Version 1.163.0</h3>
+<ul>
+<li><strong>Start of Workflow Left-Hand Indicators</strong>: Added a green Start indicator on the left side of the first node of the project (the node with columnIndex 0 in the first scene of the first act). The indicator features an ambient pulsing Play icon centered inside a green-accented background to clearly denote the entry point of the project workflow.</li>
+</ul>
+<h3>Version 1.162.0</h3>
+<ul>
+<li><strong>Visual Cross-Scene Routing Teleportation &amp; Workflow End Indicators</strong>: Added persistent 32x32 visual circles centered over the right edge connection anchor of all Node Cards. Inter-scene jump targets render a responsive Cyan arrow-teleport icon equipped with custom metadata hover-cards details (Act, Scene, Node) and click-to-teleport capabilities. Workflow Terminals (End types) show an ambient red Stop icon (filled Octagon) to mark workflow completion bounds clearly.</li>
+</ul>
+<h3>Version 1.161.0</h3>
+<ul>
+<li><strong>Comprehensive Clever Adventure Branding Translation</strong>: Completely re-branded any lingering occurrences of &quot;Weave Interactive&quot; or &quot;weave-interactive.com&quot; to &quot;Clever Adventure&quot; and &quot;CleverAdventure.com&quot; respectively across global workspace document templates, active project databases, sample presets, and historical schema definitions.</li>
+</ul>
+<h3>Version 1.160.0</h3>
+<ul>
+<li><strong>Flexible End Routing Node Configuration</strong>: Enabled full visual support for setting the &quot;End&quot; routing type on any node when working on &quot;Individual&quot; experience projects. Group experience projects retain their traditional logic, where only the final node in the last step of the last act can be designated as an &quot;End&quot; type.</li>
+</ul>
+<h3>Version 1.159.0</h3>
+<ul>
+<li><strong>Precise Draggable Collision/Shifting System</strong>: Optimized node shift logic to only move vertical nodes when actively dragging a card on top of an existing node in the workspace. Prevents unnecessary movements when hovering over empty space or triggering right-click actions on vacant column dropzones.</li>
+</ul>
+<h3>Version 1.158.0</h3>
+<ul>
+<li><strong>Capitalized Project Settings Heading Labels</strong>: Styled the active project type labels (&quot;GROUP&quot; and &quot;INDIVIDUAL&quot;) inside the Project Settings panel header as uppercase to align perfectly with the panel heading's display-text treatment.</li>
+</ul>
+<h3>Version 1.157.0</h3>
+<ul>
+<li><strong>Resolved NPM CI Build Error &amp; Lockfile De-sync</strong>: Completely wiped isolated overrides and cleanly regenerated <code>package-lock.json</code> from scratch. The system now retrieves the upstream <code>node-domexception</code> artifact securely over standard remote origins, eliminating relative internal path resolution bugs blocking <code>npm ci</code> executions across CI deployments.</li>
+</ul>
+<h3>Version 1.156.0</h3>
+<ul>
+<li><strong>Attempted Lockfile Sync</strong>: Synchronized devDependencies.</li>
+</ul>
+<h3>Version 1.155.0</h3>
+<ul>
+<li><strong>Resolved Remote Build Lockfile Conflict</strong>: Downgraded the local override mock package <code>node-domexception</code> configuration (in <code>dummy-domexception</code>) from <code>1.0.1</code> to <code>1.0.0</code> ensuring absolute internal consistency with transitive requirements resolving within <code>package-lock.json</code>, to unblock remote build pipelines (<code>npm ci</code>).</li>
+</ul>
+<h3>Version 1.154.0</h3>
+<ul>
+<li><strong>Hardened Local Overrides for Off-Platform Clean Builds</strong>: Configured the relative overridden package <code>node-domexception</code> (<code>file:./dummy-domexception</code>) as a proper local <code>devDependency</code> in <code>package.json</code>. This registers it under root-level packages in <code>package-lock.json</code>, correcting the lockfile structure to resolve build server failures with <code>npm ci</code> on Cloudflare and outside environments.</li>
+</ul>
+<h3>Version 1.153.0</h3>
+<ul>
+<li><strong>Resolved Sync Build Failures (Missing node-domexception)</strong>: Synchronized local override dependencies and reinstalled the dependency tree to update <code>package-lock.json</code> with the local custom <code>node-domexception</code> configuration, restoring seamless automated and clean builds (<code>npm ci</code>) on deployment pipelines and remote containers.</li>
+</ul>
+<h3>Version 1.152.0</h3>
+<ul>
+<li><strong>Resolved Re-render Infinite Loop (Maximum Update Depth Exceeded)</strong>: Implemented a robust state completion tracking reference (<code>completionTriggeredRef</code>) inside the simulator container <code>MobilePreview</code>. This ensures auto-choice routing and transition side-effects (such as those for <code>Buttons</code>, <code>Photo</code>, <code>Barcode</code>, <code>Geofence</code>, and <code>iBeacon</code> routing types) fire exactly once when a node's duration countdown expires, preventing duplicate timeouts from queuing up during high-frequency (60Hz) frame ticks. Additionally, refactored inline props on the preview component into stable React <code>useCallback</code> handles in the parent <code>App</code> component.</li>
+</ul>
+<h3>Version 1.151.0</h3>
+<ul>
+<li><strong>Resolved Erroneous Button Pre-selection in Mobile Preview</strong>: Fixed a selective-binding comparison issue where button routing paths could erroneously show as pre-selected because both unassigned button endpoints (<code>btn.nextNodeId</code>) and unresolved execution paths initialized to <code>undefined</code> (evaluating <code>undefined === undefined</code>). Added explicit check for resolved paths definition to ensure no option is highlighted by default before user interaction.</li>
+</ul>
+<h3>Version 1.150.0</h3>
+<ul>
+<li><strong>Distinguished Path Geometries for Adjacent and S-Curved Steps</strong>: Refined visual pathways to apply straight paths (<code>M ... L ...</code>) exclusively when drawing consecutive forward tasks placed on the exact same row level. For adjacent columns on differing row heights, a smooth cubic S-curve is drawn instead to prevent sudden sharp diagonal cuts, while backwards moves and loop-backs correctly retain elevated vertical arching contours.</li>
+</ul>
+<h3>Version 1.149.0</h3>
+<ul>
+<li><strong>Precise Curve Target Separation for Multi-Level Steps</strong>: Restructured connection paths such that straight line components (<code>M ... L ...</code>) are drawn for direct forward steps (column to immediate adjacent column), while leaving dynamic, arching Bezier slopes restricted strictly to multi-step skips or backward loopback routes. This preserves crisp, linear forward pathways while maintaining readable, overlapping loops.</li>
+</ul>
+<h3>Version 1.148.0</h3>
+<ul>
+<li><strong>Dynamic Vertical Control Points for Nestable Curved Connections</strong>: Enhanced the cubic Bezier calculations of workspace edge paths to adjust vertical control point coordinates (<code>cp1y</code>, <code>cp2y</code>) dynamically based on column span, horizontal direction, and vertical rows. This pushes longer-span edges and loopbacks into wider, elevated arches that climb gracefully over intermediate nodes, ensuring overlapping paths are clearly separated and visible.</li>
+</ul>
+<h3>Version 1.147.0</h3>
+<ul>
+<li><strong>High-Tension Bezier Slopes for Directed Edges</strong>: Adjusted the cubic Bezier curves across all project views to double the horizontal control points' offset factor at start and end nodes. This creates wider tangent slopes before changing direction, providing a more elegant and readable visual flow for multi-direction network connections.</li>
+</ul>
+<h3>Version 1.146.0</h3>
+<ul>
+<li><strong>Support for Right-to-Left Directed Loopback Edges</strong>: Added full rendering support on Individual projects for backwards-directed connection lines (right to left) or same-column connections. Instead of overlapping the target details, backward lines are now rendered using a custom curved Spline with appropriate outer control points to shape loopback routing with elegant clarity.</li>
+</ul>
+<h3>Version 1.145.0</h3>
+<ul>
+<li><strong>Descriptive Routing Node Dropdowns with Truncated Titles</strong>: Enhanced all route target selection dropdown lists across the event workspace (including barcode routing, branch buttons, and variable assignments) to dynamically pair the node number with its human-readable title (e.g., <code>3 - Node name here...</code>). Long node names are now safely truncated to preserve UI alignment and responsive layout integrity.</li>
+</ul>
+<h3>Version 1.144.0</h3>
+<ul>
+<li><strong>Precise Sequential ID Generation for Duplicate and Copied Nodes</strong>: Fixed a bug where duplicating or copying a node incorrectly incremented the next node's ID state by 2 instead of 1. By isolating the ID generator and mutating reactions outer-scope of the React state queue, sequential ID intervals are maintained reliably with zero side effects.</li>
+</ul>
+<h3>Version 1.143.0</h3>
+<ul>
+<li><strong>Standard Identifier Consistency for Duplicate Nodes</strong>: Resolved a replication bug where duplicate and pasted event nodes received non-standard string codes prepended with an extraneous <code>&quot;S&quot;</code> token (e.g. <code>S12</code>, <code>S13</code>). Duplicated nodes now strictly maintain sequential, unique, numeric identifier codes matching the core sequencer runtime IDs, eliminating identical code collisions and preventing broken step sequence automation.</li>
+</ul>
+<h3>Version 1.142.0</h3>
+<ul>
+<li><strong>Scene-Isolated Node Shifting and Placement</strong>: Fixed a key workspace layout issue where adding or moving nodes in one scene could inadvertently shift node coordinate allocations in secondary parallel scenes. Node slot calculations and grid occupancy collisions are now strictly bound and isolated to the active scene ID scope.</li>
+</ul>
+<h3>Version 1.141.0</h3>
+<ul>
+<li><strong>Zero-Second Default Runtime for New Nodes</strong>: Corrected the default duration parameters for newly instantiated event nodes. Rather than initializing with a placeholder 15-second simulation length, new nodes with no assigned audio track correctly default to 0 seconds, updating the timeline meter and estimates with precise realism.</li>
+</ul>
+<h3>Version 1.140.0</h3>
+<ul>
+<li><strong>Individual Experience Class Launch</strong>: Introduced the much-anticipated <strong>Individual Experience</strong> project type, transforming the application into a versatile dual-mode authoring workspace. Users can now fully configure and launch individual-paced interactive stories, entirely unlocking the previously disabled onboarding launcher wizard option on the welcome home screen.</li>
+<li><strong>Flexible Cross-Scene Routing Engine</strong>: Broadened the canvas topological rules for Individual projects. Unlike structured Group experiences—which enforce rigid step-by-step linear progression—Individual project nodes can transition flexibly to any node in the active scene, or branch outward back to the very start of any other scene.</li>
+<li><strong>Non-Linear Estimation Metrics</strong>: Adapted duration calculations on the interactive timeline clock and metrics panel. Since self-guided readers can dynamically loop, backtrack, and repeat narrative pathways, fixed time boundaries are replaced with clean <strong>Estimated Length</strong> indicators for scenes, acts, and the overall project.</li>
+<li><strong>Dynamic Project Interface Tailoring</strong>: Re-engineered modal and properties sheets to be context-aware. Individual projects hide the non-applicable Event Schedule section (focusing exclusively on User Initiated experiences) and gain a specialized &quot;Wait for User Input&quot; switch directly beneath Button routing selectors to indefinitely pause automatic playback sequences at block boundaries.</li>
+</ul>
+<h3>Version 1.139.0</h3>
+<ul>
+<li><strong>Aesthetic Project Settings Modal Header</strong>: Enhanced the Project Settings modal heading with adaptive metadata rendering. The header title now includes the precise project type label—e.g., <code>(Individual)</code> or <code>(Group)</code>—wrapped in elegant case-preserving text. Additionally, prefixed the header with the corresponding premium workspace/individual profile vector icons (<code>User</code> or <code>Users</code>) using soft teal and cyan color palettes styled directly to match the welcome onboarding launcher screens.</li>
+</ul>
+<h3>Version 1.138.0</h3>
+<ul>
+<li><strong>Wait for User Input Flag</strong>: Refactored the Button routing subsystem to support pausing the active playback engine explicitly. Authors can now tick a new &quot;Wait for User Input&quot; switch on any buttons node block; when active, the mobile preview and the internal logic sequencer will indefinitely halt automatic node progression at the end of the current audio media until a human choice is physically confirmed.</li>
+</ul>
+<h3>Version 1.137.0</h3>
+<ul>
+<li><strong>Satisfying Camera Shutter Flash &amp; Premium Viewfinder Layout</strong>: Re-engineered the Photo node gameplay mockup inside the mobile preview with an immersive camera viewfinder overlay, featuring alignment gridlines, retro &quot;● REC&quot; indicators, active camera device specs, and custom HUD information. Implemented a solid, full-screen white shutter camera flash transition that triggers precisely 80ms before node completion and fades out gracefully over subsequent screen loads for a realistic snapshot effect.</li>
+</ul>
+<h3>Version 1.136.0</h3>
+<ul>
+<li><strong>Photo Capture &amp; Camera Routing Engine</strong>: Introduced a comprehensive new Photo routing capability that enables end-users to snap in-app images tied securely to narrative nodes. This feature incorporates an expansive Target Routing Setup suite—supporting granular capture prioritization (Speed/Balanced/Quality), flexible JPEG compression sliders, and dual camera configurations—while streamlining down-funnel integrations via dynamic &quot;Recently Captured&quot; display media mappings.</li>
+</ul>
+<h3>Version 1.135.0</h3>
+<ul>
+<li><strong>Harmonized Unknown Barcode Fallback Field Label Styling</strong>: Integrated custom visual typography parameters to render the Barcode route's &quot;Unknown (Fallback)&quot; field label matching the muted gray and ambient styling used by the iBeacon &quot;Unknown&quot; proximity selectors. This replaces the red-hued error decoration to stabilize consistent field prompt layout properties.</li>
+</ul>
+<h3>Version 1.134.0</h3>
+<ul>
+<li><strong>Elevated Asset and Sensor Validation Thresholds</strong>: Promoted automated issue flags for Geofences with empty JSON layouts, custom Barcode payloads, empty iBeacon names or channels, and malformed 128-bit iBeacon UUID formats to the <strong>Error</strong>-level severity category. This ensures robust project file integrity checks.</li>
+</ul>
+<h3>Version 1.133.0</h3>
+<ul>
+<li><strong>Target Routing Validation Suite</strong>: Introduced automated issue checks for camera target assets, barcode payload integrity, and local/region beacons. Added validation alerts to flag any added Geofence, iBeacon, or Barcode config missing essential fields like name or payloads. Included standard 128-bit UUID format verification to check the structural integrity of the project's iBeacon configuration.</li>
+</ul>
+<h3>Version 1.132.0</h3>
+<ul>
+<li><strong>Disabled Prelude Specific Validation Isolation</strong>: Enhanced the project validation engine to filter out layout, media, background loop, step 1 presence, and routing error/warning markers associated with the Prelude act if the Prelude is currently disabled (when <code>projectScheduleType</code> is configured as 'User initiated'). This ensures clutter-free Project Issues alerts for direct real-time adventure designs.</li>
+</ul>
+<h3>Version 1.131.0</h3>
+<ul>
+<li><strong>Interactive Experience Mode Selection Wizard</strong>: Introduced a beautiful choice modal when selecting &quot;New&quot; to start a new project from scratch, prompting designers to choose between a cohesive &quot;Group Experience&quot; (synchronizing collaborative participants over fixed timelines) and an &quot;Individual Experience&quot; (tailoring customized loops at self-guided paces). Added responsive vector iconography pairings, dedicated mode-specific descriptions, and styled the unreleased Individual Experience section as safely disabled (&quot;Coming Soon&quot;) to prevent interface drift.</li>
+</ul>
+<h3>Version 1.130.0</h3>
+<ul>
+<li><strong>Resolved Package Dependency Warnings</strong>: Resolved npm's deprecated warning for the transitive dependency <code>node-domexception</code> by creating a clean, local dummy package override using standard platform native DOMException capabilities. This guarantees warning-free package installation cycles and improves compilation environments.</li>
+</ul>
+<h3>Version 1.129.0</h3>
+<ul>
+<li><strong>Synchronized Schema Sample Data with Barcode routing</strong>: Fully rebuilt and compiled the static sample-data exports (<code>public/sample-data.json</code> and the schema snapshot <code>/public/schemas/26.05.24.18.01.sample-data.json</code>) to perfectly mirror the in-app <code>INITIAL_NODES</code> definitions. This ensures the help microsite's schema documentation showcases authentic, schema-compliant Barcode target routing configurations (featuring Node 14 &quot;The Forest Edge&quot; wired up to the &quot;Dragon Statue Plaque&quot; QR Code barcode).</li>
+</ul>
+<h3>Version 1.128.0</h3>
+<ul>
+<li><strong>Showcased Barcode Target Routing</strong>: Fully integrated and wired up the Barcode target routing feature within the default workspace, resolving sample narrative drift. Initialized a default &quot;Dragon Statue Plaque&quot; QR code inside the loaded sample project's target registry and configured Node 14 (&quot;The Forest Edge&quot;) to use Barcode routing as part of the initial active preset, highlighting the interactive camera routing in the live dashboard natively.</li>
+</ul>
+<h3>Version 1.127.0</h3>
+<ul>
+<li><strong>Interactive Tab Redirection &amp; State Protection</strong>: Implemented a protective state mechanism that automatically disables the &quot;Display Media&quot; tab for any narrative node configured with Barcode routing. Created automated tab redirection that immediately takes the user to alternative active tabs (&quot;Audio&quot; and &quot;Routing&quot;) if a node is switched to Barcode routing while currently viewing the display settings, preventing out-of-bounds UI focus bugs.</li>
+</ul>
+<h3>Version 1.126.0</h3>
+<ul>
+<li><strong>Target Routing UI Terminology &amp; Action Alignment</strong>: Standardized Target Routing Setup headers to refer objectively to &quot;Location Targets&quot; and &quot;Camera Targets&quot; for clarity. Renamed the &quot;REGISTER&quot; action to &quot;ADD&quot; so all asset collection controls (&quot;Add Geofence&quot;, &quot;Add iBeacon&quot;, &quot;Add Barcode&quot;) are mathematically and visually aligned. Harmonized layout controls to use uniform theme accent colors.</li>
+</ul>
+<h3>Version 1.125.0</h3>
+<ul>
+<li><strong>Keyboard Shortcuts Improvements</strong>: Documented and added the <strong>Esc</strong> keyboard shortcut to the floating keyboard shortcut overlay panel, letting users know they can press <strong>Esc</strong> to safely dismiss open modals and deselect current active items.</li>
+</ul>
+<h3>Version 1.124.0</h3>
+<ul>
+<li><strong>Localization Audio Length Validation</strong>: Introduced a strict validation rule to Project Issues that reports an error if any specialized language audio file on a node is configured with a different length than the default/first language audio file.</li>
+</ul>
+<h3>Version 1.123.0</h3>
+<ul>
+<li><strong>Consistent Schema Alignment &amp; Upgrade Path</strong>: Standardized the system schema utilities by registering the newest schema version <code>26.05.24.18.01</code> with complete detection support and sequential migration logic (upgrading <code>26.05.23.07.54</code> structures with global <code>projectBarcodes</code> integration and barcode nodes safety measures).</li>
+<li><strong>Synchronized Sample Project Previews</strong>: Updated the microsite schema page to use the full, detailed hero's journey dataset (<code>782-line</code> specification) for v26.05.24.18.01 sample-data references instead of partial template data.</li>
+</ul>
+<h3>Version 1.122.0</h3>
+<ul>
+<li><strong>Barcode Target Routing Configurator</strong>: Substituted the &quot;QR placeholder&quot; in the Target Routing modal with fully functional barcode configurations. Creators can now register standard Code 128, Data Matrix, and QR codes into the project state, assigning human-readable designations and intrinsic values to each. Added the 'Barcode' evaluation type to the visual node properties routing dropdown mapping, allowing nodes to fork pathways, dispatch variable overrides, or simulate mobile scans based on distinct barcode entries directly within the live node editor logic loop.</li>
+</ul>
+<h3>Version 1.121.0</h3>
+<ul>
+<li><strong>Refined Shortcuts Badge Aesthetic</strong>: Polished the floating shortcuts trigger by removing the default circular background, borders, and shadows, transitioning it to a floating ⌘ icon that responds dynamically with elegant transitions upon hover.</li>
+</ul>
+<h3>Version 1.120.0</h3>
+<ul>
+<li><strong>Ambient Hover Copy &amp; Cut Shortcuts</strong>: Enabled cursor-targeted keyboard shortcuts for copying (<kbd>Cmd/Ctrl</kbd> + <kbd>C</kbd>) and cutting (<kbd>Cmd/Ctrl</kbd> + <kbd>X</kbd>) narrative nodes simply by placing the mouse hover focus over them, bypassing the requirement of selecting or activating the target card first. This interaction activates strictly when there is no active/selected node.</li>
+</ul>
+<h3>Version 1.118.0</h3>
+<ul>
+<li><strong>Escape Key Modal Dismissal &amp; Shortcuts</strong>: Added support for dismissing all major editing panels and modals (Project Settings, Appearance, World Hierarchy, Properties, Variables, Target Routing Setup, and search overlays) via the standard <kbd>Esc</kbd> key. Standardized visual indicators by adding &quot;Close (Esc)&quot; tooltips to all close and exit buttons. Updated the microsite's documentation commands table with the new modal shortcut.</li>
+</ul>
+<h3>Version 1.117.0</h3>
+<ul>
+<li><strong>Settings Modal Typography Normalization</strong>: Standardized input fields inside the Project Settings dialog by restoring normal font weights to the multi-line description and project author textareas.</li>
+</ul>
+<h3>Version 1.116.0</h3>
+<ul>
+<li><strong>Comprehensive Keyboard Shortcuts Guide</strong>: Added a complete keyboard shortcuts reference list and lookup guide to the microsite's &quot;How To Use&quot; page, structuring it into beautiful tables detailing settings screen toggles and structural editing commands.</li>
+</ul>
+<h3>Version 1.115.0</h3>
+<ul>
+<li><strong>OS Theme Reactive Synchronization</strong>: Integrated advanced dark/light mode synchronization that dynamically tracks system-level preferences and transitions. While standard manual toggle overrides are fully supported, the system automatically transitions the app theme when the host OS switches themes, ensuring a natural visual adaptation while preserving temporary user choices.</li>
+</ul>
+<h3>Version 1.114.0</h3>
+<ul>
+<li><strong>Scene Step 1 Empty Validation Check</strong>: Added an issue checker to Project Issues that reports an error if there is no node in Step 1 (<code>columnIndex === 0</code>) of a scene. Clicking on this issue directs the user to the blank scene workspace and highlights the missing layout column/lane with an active Red Glow and pulse animation to draw focus.</li>
+</ul>
+<h3>Version 1.113.0</h3>
+<ul>
+<li><strong>Unified Issue Navigation &amp; Targeting</strong>: Synchronized clicking interactions on all items inside the Project Issues popover to correctly select the node, focus and scroll to it in the inspector sidebar, open the corresponding configuration tab (such as the &quot;Audio&quot; tab for failed audio loading issues), and trigger a localized highlight flash so users can immediately pinpoint and rectify any valid warning or load failure.</li>
+</ul>
+<h3>Version 1.112.0</h3>
+<ul>
+<li><strong>Audio Error Project Issue Tracking</strong>: Added automatic detection for audio preview files that cannot be successfully found or loaded (triggering a &quot;Failed to load: [filename]&quot; state in the visual waveform layout). Detected failures are now populated inside the dynamic Project Issues collector, making it easy to identify broken audio links, jump directly to the invalid node, and correct the preview source.</li>
+</ul>
+<h3>Version 1.111.0</h3>
+<ul>
+<li><strong>Dynamic Workspace Padding</strong>: Integrated dynamic workspace canvas expansion that computes the maximum node slot currently utilized in the current scene to dynamically add generous scrolling padding and extra dropzone slots under the bottom-most node. This ensures users can always comfortably scroll past the existing node stack and right-click to add, duplicate, or paste nodes.</li>
+</ul>
+<h3>Version 1.110.0</h3>
+<ul>
+<li><strong>Refined Selection Dynamics</strong>: Decoupled predictive dropzone behaviors from the static structure mapping—ensuring active nodes no longer forcibly shift to make way for ambient workspace cursors. This stabilizes direct-selection mapping and unblocks cursor occlusion for swift right-click precision.</li>
+<li><strong>Ambient Highlight Diminishment</strong>: Hardened the visual contrast of active vs. inactive drag operations by dimming hover dropzones by 50% during ambient movement, ensuring structural context without overwhelming foreground task interactions.</li>
+</ul>
+<h3>Version 1.109.0</h3>
+<ul>
+<li><strong>Keyboard Shortcuts</strong>: Implemented robust desktop-first command shortcuts mapping Copy (Cmd/Ctrl+C), Cut (Cmd/Ctrl+X), and Paste (Cmd/Ctrl+V) directly to nodes.</li>
+<li><strong>Predictive Dropzone Highlighting</strong>: Added contextual hover highlighting inside the workspace to preview where a node will land prior to dragging/pasting. Designed with intelligent opacity handling (faded dropzones during ambient hover; focused highlight when actively dragging or targeting context menus).</li>
+<li><strong>Shortcut Context Actions</strong>: Reflected standard semantic shortcut annotations within context menus for clear navigability.</li>
+</ul>
+<h3>Version 1.108.0</h3>
+<ul>
+<li><strong>Simplified Prelude Styling Labels</strong>: Removed trailing numeric identifiers from Prelude titles and hierarchy lists. Standardised the word to display cleanly as <strong>PRELUDE</strong> or <strong>Prelude</strong> instead of &quot;PRELUDE 0&quot;.</li>
+</ul>
+<h3>Version 1.107.0</h3>
+<ul>
+<li><strong>Prelude Scene and Settings Management</strong>: Enhanced the Prelude Act to support multiple Scenes just like standard Acts. Users can now add, drag-and-drop, rename, and delete scenes within the Prelude Act.</li>
+<li><strong>Accurate World Hierarchy Numbering</strong>: Integrated dedicated labels in the World Hierarchy and main panels to number the Prelude Act as <strong>Act 0</strong> and subsequent standard acts starting at <strong>Act 1</strong> to prevent labeling conflicts.</li>
+<li><strong>Visual Identity Separation</strong>: Display &quot;PRELUDE&quot; identifiers instead of &quot;ACT&quot; for the Prelude Act throughout target components, properties settings, and selection lists.</li>
+</ul>
+<h3>Version 1.106.0</h3>
+<ul>
+<li><strong>Prelude Logic Injection</strong>: Appended an immutable Prelude act at the beginning of newly generated Worlds.</li>
+<li><strong>Conditional Schedule Execution Flow</strong>: Configured the rendering pipeline so that the Prelude loop acts and assets are seamlessly obscured from the graphical user interface—and bypassed during the preview engine execution—if the Project Schedule Type is set to &quot;User initiated&quot;.</li>
+<li><strong>Infinite Holding Logic Option</strong>: Introduced the <code>Wait for Scheduled Run</code> declarative routing logic type. This explicitly defines a holding pattern for the user simulation client to trap execution inside the Prelude sandbox loop until the system dynamically bridges into the commencement parameters of Act 1 once schedule prerequisites compute as strictly valid.</li>
+</ul>
+<h3>Version 1.105.0</h3>
+<ul>
+<li><strong>Welcome Screen Spatial Audio Idents</strong>: Added high-quality audio identification to Welcome Screen loading states. Opening the application directly to the Welcome Screen with no current project in memory plays <code>public/weaving-steps-ident.mp3</code> with robust interactive fallback event binding for standard autoplay policies. Returning to the Welcome Screen from an active editor session plays the shorter <code>public/weaving-steps-ident-short.mp3</code> sound.</li>
+<li><strong>Hyperspatial Transit Transitions</strong>: Doubled motion duration values for opening and scaling animations of the Welcome Screen overlay background and primary card panel to provide an incredibly smooth, elegant, and cinematic loading experience.</li>
+</ul>
+<h3>Version 1.104.0</h3>
+<ul>
+<li><strong>Node Cut Operation</strong>: Added &quot;Cut&quot; to the node context menu. Clicking Cut copies the selected node(s) to the local clipboard and removes them from their current scene/location.</li>
+<li><strong>Keyboard Node Deletion</strong>: Enabled deleting selected nodes using the &quot;Delete&quot; key on the keyboard.</li>
+<li><strong>Global Tooltip Shortcuts</strong>: Added new global hotkeys <code>Ctrl+E</code> to trigger Export, and <code>Ctrl+R</code> to trigger playback Run/Stop. Keyboard shortcut helpers are appended in parentheses to both buttons' tooltips.</li>
+</ul>
+<h3>Version 1.103.0</h3>
+<ul>
+<li><strong>Interactive Header Timeline Clock</strong>: Integrated a clock icon in the gutter to the left of the &quot;Step 1&quot; column header. Mousing over the clock triggers a premium hover card summarizing the total duration of the active scene, the current act, and the entire project in hours, minutes, and seconds.</li>
+<li><strong>Dynamic Scheduled Runs Timeline Overlays</strong>: When a project is using Specified Times and a scheduled run is selected in the global header, the hover card automatically calculates and displays precise starting and ending wall-clock times of each tier (current scene, active act, and entire project) relative to the baseline run time.</li>
+</ul>
+<h3>Version 1.102.0</h3>
+<ul>
+<li><strong>Top Menu Bar Icon Hover Styling</strong>: Removed the <code>hover:bg-white/5</code> and <code>hover:bg-gray-100</code> background circle highlights from the main header action icons (Change History, Issues, Search, Scheduled Runs, Dark Mode, Help, and control pane modals). The buttons now transition their monochromatic colors on hover without showing a circular background plate.</li>
+</ul>
+<h3>Version 1.101.0</h3>
+<ul>
+<li><strong>Stroke-Cap Node Edge Alignment</strong>: Implemented dynamic half-stroke-width trimming (<code>widthVal / 2</code>) and explicit flat capping (<code>strokeLinecap=&quot;butt&quot;</code>) on the SVG connector lines. This mathematical offset guarantees that connection lines end exactly at the visual border of the parent cards with zero subpixel penetration, entirely eliminating visual line bleed when cards drop to 50% opacity.</li>
+</ul>
+<h3>Version 1.100.0</h3>
+<ul>
+<li><strong>Node Connection Alignment Fix</strong>: Restructured the visual coordinate calculation engine (<code>getCoords</code>) on the SVG editor canvas to precisely incorporate the 1px left border layout of subsequent columns. This fixes structural node edge clipping where connectors incorrectly began behind or inside the card rendering boundaries when opacities fell in playback.</li>
+</ul>
+<h3>Version 1.99.0</h3>
+<ul>
+<li><strong>Full-Width Tabbed Panels</strong>: Trimmed down default nested paddings, border lines, and margin scales on internal Audio, Display, and Routing tabs within the primary Node Editor side panel. This expands all section content containers back to the clean, native full-width styling of the sidebar to maximize functional interface spacing.</li>
+</ul>
+<h3>Version 1.98.0</h3>
+<ul>
+<li><strong>Node Audio Player Dimensions</strong>: Restored the original, optimal horizontal display width of the node audio waveform preview bars back to 240px to ensure a perfect fit within the sidebar node panels, avoiding any interface clipping or container layout overflow.</li>
+</ul>
+<h3>Version 1.97.0</h3>
+<ul>
+<li><strong>Engine Route Stabilization</strong>: Repaired a silent critical failure in the playback execution engine that caused nodes missing explicit audio block lengths to be instantly skipped in zero milliseconds (causing unintended aggressive jump-cuts in the Sample Project, particularly bypassing scene mid-points like Node 411). Over two dozen structural payload geometries were securely patched with runtime audio length fallbacks.</li>
+<li><strong>Geofence Issue Modals</strong>: Fortified project routing warnings to properly redirect click-handlers for Geofence anomalies to launch directly into the Target Routing panel, rather than mistakenly bouncing to standard Project Settings. Added exact glowing borders for target routes.</li>
+</ul>
+<h3>Version 1.96.0</h3>
+<ul>
+<li><strong>Robust Custom Wave Audio Interceptor Pattern</strong>: Applied defensive monkey-patch layers to intercept the processing lifecycle of the custom element wrapper (<code>wave-audio-path-player</code>).</li>
+<li><strong>Defensive Preflight Resource Verification</strong>: Implemented strict preflight metadata inspections to block corrupt content types or custom HTML error pages (such as standard 404 pages) from entering the system's decoder pipeline.</li>
+<li><strong>Graceful Error Trapping</strong>: Fully encapsulated underlying AudioContext decoding inside localized try-catch blocks, fully resolving uncaught decoding exceptions and type-reading issues on non-existent or empty channel data.</li>
+</ul>
+<h3>Version 1.95.0</h3>
+<ul>
+<li><strong>Universal Issue Modal Highlighting</strong>: Extended context-aware glowing focus highlights to structural configuration modals, including <strong>Project Settings</strong>, <strong>Act Settings</strong>, and <strong>Scene Settings</strong>.</li>
+<li><strong>Interactive Warning Redirection</strong>: Clicking a settings issue instantly opens the correct settings panel or modal and applies persistent glow containers around the exact problematic fields (such as missing access codes, empty authors, or missing media).</li>
+</ul>
+<h3>Version 1.94.0</h3>
+<ul>
+<li><strong>Context-Aware Issue Redirection</strong>: Clicking a node issue under the main Project Issues catalog now automatically routes the user directly to the relevant tab (<strong>Audio</strong>, <strong>Display</strong>, or <strong>Routing</strong>), ensuring immediate access to the problematic field.</li>
+<li><strong>Dynamic Field Component Highlights</strong>: Transition-animated yellow glowing highlights and rings temporarily focus the specific UI field on redirection, minimizing visual noise and speeding up issue resolution.</li>
+<li><strong>Auto-Expanding Descriptions</strong>: Selecting an issue regarding missing node descriptions automatically slides open the collapsable description editor panel for high-speed editing.</li>
+</ul>
+<h3>Version 1.93.0</h3>
+<ul>
+<li><strong>Empty Blank Node Descriptions</strong>: Newly added or step-inserted nodes are now initialized with clean empty descriptions instead of predefined placeholder text templates.</li>
+<li><strong>Visual Validation Indicators</strong>: The description quotation icon on the node metadata sheet dynamically turns a highly visible warnings-yellow when empty.</li>
+<li><strong>Integrated Node Warning Rules</strong>: Missing or empty node descriptions automatically raise actionable warnings within the central Project Issues catalog.</li>
+</ul>
+<h3>Version 1.92.0</h3>
+<ul>
+<li><strong>Localized Audio Previews</strong>: Integrated dedicated, real-time waveform audio previewers directly beneath the selected audio file field for each individual language.</li>
+<li><strong>Single and Multi-language Support</strong>: Standardized the inline inline preview layouts, displaying language-matched previews under custom selection cards without cluttering the bottom section.</li>
+</ul>
+<h3>Version 1.91.0</h3>
+<ul>
+<li><strong>Unified Header Icon Hover Style</strong>: Standardized hover indicators across all 10 buttons in the top menu bar to show a consistent circular background scale (<code>rounded-full p-2</code>).</li>
+<li><strong>Dynamic Adaptive Hover Colorway</strong>: Aligned icon hover colors to adapt strictly to active editor modes, shifting to high-contrast white in dark themes and pitch-black in light themes.</li>
+<li><strong>Appearance Rebranding</strong>: Fully renamed the Style Settings panel and icon tooltip/header name to &quot;Appearance&quot; to match standard editor branding.</li>
+<li><strong>Header Keyboard Navigation Shortcuts</strong>: Standardized productivity-focused keystroke intercept hooks mapping Ctrl+h (Change History), Ctrl+i (Project Issues), Ctrl+v (Variables), Ctrl+t (Target Routing Setup), Ctrl+a (Appearance Modal), and Ctrl+p (Project Settings) while intelligently filtering execution on active typing elements.</li>
+<li><strong>Shortcut Tooltip Indicators</strong>: Injected shortcut descriptions directly into mouseover title tooltips on the top menu bar for effortless onboarding.</li>
+</ul>
+<h3>Version 1.90.0</h3>
+<ul>
+<li><strong>Node ID Synchronization Fix</strong>: Resolved a critical bug causing duplicated node IDs (<code>#1000</code>) and unexpected jumps in enumeration after auto-restoring an active session or refreshing the editor.</li>
+<li><strong>Counter Lifecycle Stability</strong>: Re-architected the <code>nodeIdCounter</code> initialization sequence via early application context evaluation on mount. Prevents local component <code>useRef</code> defaulting from incorrectly overriding valid, auto-saved local storage states.</li>
+<li><strong>Corrected Fallback Limits</strong>: Normalized empty workspace node increment fallbacks to strictly execute against numerical bounds <code>Math.max(x, 1)</code>, eliminating arbitrary numbering jumps upon initialization.</li>
+</ul>
+<h3>Version 1.89.0</h3>
+<ul>
+<li><strong>Top Menu Bar Divider Spacing Alignment</strong>: Adjusted the horizontal spacing before and after the top header menu bar's vertical dividers to be symmetrical and consistent (16px / <code>mx-4</code>).</li>
+<li><strong>Added Spacer Layout Structure</strong>: Introduced proper horizontal margin separation for the divider after the search icon, eliminating the cramped flush layout and centering the flexible central Act/Scene selector perfectly within its bounds.</li>
+</ul>
+<h3>Version 1.88.0</h3>
+<ul>
+<li><strong>Top Menu Bar Re-Architecture</strong>: Replaced the previous generic flex headers with structured layout compartments to separate left indicators, mid navigation, and right settings panel widgets.</li>
+<li><strong>Relocated Scheduled Runs</strong>: Moved the Scheduled Runs toggle selector to the left of the Light/Dark mode switcher.</li>
+<li><strong>Centered Act/Scene Selector</strong>: Bounded the Act/Scene Selector cleanly in a dedicated, flexible middle container so it is perfectly centered between the search icon vertical divider and the Scheduled Runs section divider.</li>
+</ul>
+<h3>Version 1.87.0</h3>
+<ul>
+<li><strong>Split Runway Ergonomics</strong>: Reduced the primary playback 'Run' button width by 20px to optimize horizontal container distribution.</li>
+<li><strong>Language Dropdown Color Accent</strong>: Redesigned the adjacent split-dropdown button with a customized medium-dark cyan tint (<code>#00A3B0</code>) that naturally bridges and integrates visually with the vibrant primary 'Run' segment.</li>
+<li><strong>Dropdown Chevron Realignment</strong>: Adjusted the chevron icon placement exactly 4px leftward to avoid border collision on low resolution screens.</li>
+</ul>
+<h3>Version 1.86.0</h3>
+<ul>
+<li><strong>Active Node Animations</strong>: Added a pulse animation to nodes that are currently executing during playback to establish clear directionality and focus.</li>
+<li><strong>Dynamic Routing Edges</strong>: Active execution paths now animate with a moving dashed stroke (&quot;march&quot; effect), clearly visualizing the forward progression through the node map. Completed nodes and traversed edges correctly dim out (50% opacity) once the step is finished.</li>
+<li><strong>Forward-Only Error Validation</strong>: Extended node validation (error/warning styling) strictly to the node's outgoing/subsequent connecting edges, keeping historic/completed paths clearly styled by their respective origin points.</li>
+</ul>
+<h3>Version 1.85.0</h3>
+<ul>
+<li><strong>External Preview Simulation Controls</strong>: Repositioned Geofence (GPS) and iBeacon proximity simulated action triggers seamlessly beneath the main mobile device preview frame, accurately decoupling them from the simulated experience visualization layer.</li>
+<li><strong>Randomized Routing Path Execution</strong>: Adjusted logic across physical location-based endpoints. Instead of defaulting to rigid priority queues upon timeout delays, unmatched routing nodes effectively shuffle uniformly and fire randomized automated selections matching standard routing protocols.</li>
+</ul>
+<h3>Version 1.84.0</h3>
+<ul>
+<li><strong>Universal Modal Closing &amp; Motion Harmony</strong>: Extended smooth entrance and exit transition animations to Variables, Target Routing Setup, Style Settings, and Project Settings dialogs.</li>
+<li><strong>Backdrop Motion Integration</strong>: Refactored major setup modals to utilize Framer Motion overlays on backdrop layers for fluid eye-safe fade-out dismiss transitions.</li>
+</ul>
+<h3>Version 1.83.0</h3>
+<ul>
+<li><strong>Node Loading Entrances</strong>: Added smooth, eye-safe fade-in and scaling entrance animations to canvas nodes as they are loaded progressively left-to-right on scene/act changes.</li>
+<li><strong>Controlled Transition Duration</strong>: Adjusted workspace keyframing and column-by-column node loading intervals slow down by 25%, establishing a gorgeous, readable compile transition pace.</li>
+<li><strong>Search and History Modal In/Out</strong>: Configured consistent motion transitions for both global floating Search and change History dialogs. Added full outer backdrop close triggers on history lists so users can tap outside to dismiss with ease.</li>
+</ul>
+<h3>Version 1.82.0</h3>
+<ul>
+<li><strong>Fast Workspace Transitions</strong>: Implemented smooth visual transitions when changing scenes or acts. The main workspace elements smoothly fade and progressively compile left to right, loading subsequently connected lines dynamically as nodes emerge.</li>
+<li><strong>Act/Scene Flipping Animations</strong>: Integrated an interactive vertical flip transition for the breadcrumbs tracker in the top menu bar. Clicking or navigating between worlds pushes names up or down depending on the direction of traversal.</li>
+<li><strong>Consistent Modal Exit Grace</strong>: Configured exit hooks for all system dialogs and panels, ensuring both floating and inline configuration screens gracefully transition out when closed.</li>
+</ul>
+<h3>Version 1.81.0</h3>
+<ul>
+<li><strong>Restored Workspace Drag-to-Pan</strong>: Fixed workspace canvas navigation standard by defaulting standard left-click drag events to panning. Users can now move swiftly across extensive storyboard layouts with pure mouse-drag gestures.</li>
+<li><strong>Dedicated Marquee Selection Modifier</strong>: Assigned the multi-node drag-selection (selection box) feature to a dedicated <code>Shift + Click + Drag</code> shortcut, matching standard canvas and graph editor interaction expectations.</li>
+<li><strong>Intelligent Background Deselection</strong>: Configured standard canvas background clicks without drag movements to dismiss active selection states seamlessly, ensuring a highly reactive, intuitive storyboard authoring environment.</li>
+</ul>
+<h3>Version 1.80.0</h3>
+<ul>
+<li><strong>Interactive Proximity Simulator</strong>: Empowered the mobile preview panel to render gorgeous custom interaction states for both <strong>Geofence</strong> and <strong>iBeacon</strong> node types. Users can now easily tick and simulate proximity enter/exit coordinates or signal strength tiers directly within the play loop.</li>
+<li><strong>Visual Edge Mapping</strong>: Integrated graph curve builders to automatically trace and render connectivity links from Geofence and iBeacon nodes to their respective target destinations within the storyboard grid workspace.</li>
+<li><strong>Routing Status Validation</strong>: Synchronized the node validation controller to accurately evaluate Geofence and iBeacon setups. This correctly clears error markers on physical boundary and proximity beacons once valid pathways are connected.</li>
+</ul>
+<h3>Version 1.79.0</h3>
+<ul>
+<li><strong>Target Routing Showcase</strong>: Restructured the built-in &quot;Sample Project&quot; in the editor and <code>/public/sample-data.json</code> to natively populate and configure Geofence and iBeacon collections.</li>
+<li><strong>Narrative Telemetry Examples</strong>: Introduced new interactive nodes (<code>Boundary Sensor</code>, <code>Within the Village Gates</code>, <code>Outside Village Wall</code>, <code>The Market Square Beacon</code>, <code>At the Market Pedestal</code>, etc.) into <em>The Ordinary World</em> scene, illustrating real-world proximity-based storytelling flow examples.</li>
+<li><strong>Immutable Schema Synchronization</strong>: Provisioned a complete <code>/public/schemas/26.05.22.04.10.sample-data.json</code> example to perfectly synchronize the final telemetry schema with interactive sample-project outputs.</li>
+</ul>
+<h3>Version 1.78.0</h3>
+<ul>
+<li><strong>State Isolation &amp; Persistence Hardening</strong>: Resolved issues with Geofence and iBeacon data leaking across project lifecycles. Restructured workspace cleaners, sample loaders, and external project loaders to isolate and clear geographic and beacon telemetry states upon new session creation.</li>
+</ul>
+<h3>Version 1.77.0</h3>
+<ul>
+<li><strong>Top Bar Branding Improvements</strong>: Formatted the Act display in the top menu bar to explicitly display the Act number before the Act title (e.g., &quot;ACT 1: THE DEPARTURE&quot;) for a more structured, readable presentation.</li>
+</ul>
+<h3>Version 1.76.0</h3>
+<ul>
+<li><strong>Target Routing Framework</strong>: Implemented a comprehensive routing management system for physical and location-oriented targeting, accessible via the new Target icon in the system rail.</li>
+<li><strong>Geofence Definitions</strong>: Added support for defining JSON-structured geofence boundaries with dedicated coordinate inputs and deep-links to geojson.io, allowing node routing rules to logically branch off Inside/Outside states.</li>
+<li><strong>iBeacon Telemetry integration</strong>: Integrated custom Proximity UUID configurations for iBeacons. Evaluates Immediate, Near, Far, or Unknown signal strengths natively via discrete Node Routing outputs.</li>
+</ul>
+<h3>Version 1.75.0</h3>
+<ul>
+<li><strong>Modular Node Interface</strong>: Redesigned the node property editor with a tabbed layout, separating Audio, Display, and Routing configurations for better focus and reduced scrolling.</li>
+<li><strong>Floating Description Layer</strong>: Moved node descriptions to a contextual floating editor, decluttering the primary interface while keeping detailed notes accessible via the new Quote icon.</li>
+</ul>
+<h3>Version 1.74.0</h3>
+<ul>
+<li><strong>Zero-Latency Selection History</strong>: Optimized the selection history recorder to strictly filter out invalid intermediate states during cross-scene navigation, ensuring consistent focus alignment without unrequested auto-selections.</li>
+</ul>
+<h3>Version 1.73.0</h3>
+<ul>
+<li><strong>Node Selection Continuity</strong>: Implemented an automated selection engine ensuring focused alignment on scene entry.</li>
+<li><strong>Hardened History Recorder</strong>: Fixed a critical race condition in the selection history buffer by synchronizing history index dependencies.</li>
+</ul>
+<h3>Version 1.72.0</h3>
+<ul>
+<li><strong>Cross-Scene Navigation</strong>: Selection history now persists and orchestrates transitions across scenes and acts, allowing [Ctrl+,] and [Ctrl+.] to reliably restore focus even when moving between different parts of the project structure.</li>
+</ul>
+<h3>Version 1.71.0</h3>
+<ul>
+<li><strong>Selection Navigation History</strong>: Implemented a &quot;Breadcrumb&quot; selection history buffer. Users can now toggle between the last 10 singularly selected nodes using <code>Ctrl+,</code> (Back) and <code>Ctrl+.</code> (Forward) shortcuts.</li>
+<li><strong>Context Menu Context-Awareness</strong>: The &quot;Duplicate&quot; function is now intelligently disabled (with visual prohibited state) in the context menu for all nodes residing in Step 1, preventing inadvertent violation of origin-step cardinality rules.</li>
+<li><strong>UI Polishing</strong>: Enhanced Node UI card metadata and selection states to be strictly non-selectable to cursor highlights.</li>
+</ul>
+<h3>Version 1.70.0</h3>
+<ul>
+<li><strong>Selection Stability</strong>: Fixed issues where the drag-to-select marquee would occasionally stick to the cursor after releasing the mouse button. Event listeners for panning and selections are now managed natively outside of reactive effect dependency graphs for robust unmounting.</li>
+<li><strong>Precise Group Deselection</strong>: Dragging a selection box over nodes and then shifting it away consistently and cleanly clears the selection hover sets (previously, the last node exiting the box would occasionally remain anomalously sticky).</li>
+<li><strong>Hardened Text Isolation</strong>: Applied strict <code>user-select: none</code> boundaries across Node UI cards to definitively prevent unwanted text highlighting phenomena when quickly dragging cursors over the workspace canvas.</li>
+<li><strong>Topological Edge Remapping</strong>: When duplicating or pasting groups of natively-linked nodes, any localized internal interconnects dynamically remap to target the new clones rather than the original source nodes, preventing cross-wired node clones and excessive edge saturation.</li>
+<li><strong>Step 1 Cardinality Enforcements</strong>: Duplicating or copying and pasting nodes targeting <code>Step 1</code> explicitly raises an environment protection alert blocking the transaction, successfully enforcing the rule of one node allowed per origin step index context.</li>
+</ul>
+<h3>Version 1.69.0</h3>
+<ul>
+<li><strong>Node Selection Fixes</strong>: Fixed an issue where single-clicking a node inside a selected group failed to clear the surrounding group selection.</li>
+<li><strong>Drag UI Polish</strong>: The selection &quot;marquee&quot; drag box has been aligned strictly to the cursor pointer and highlights designated nodes progressively in real time.</li>
+<li><strong>Multi-Node Visual Affordance</strong>: Dragging a group of nodes now visually stacks all participating nodes gracefully under the cursor, with proper canvas transparency to clearly communicate intent.</li>
+<li><strong>Boundary Collisions</strong>: Addressed anomalous drag behavior causing negatively offset nodes to float persistently outside of standard canvas bounds.</li>
+</ul>
+<h3>Version 1.68.0</h3>
+<ul>
+<li><strong>Multi-Node Selection &amp; Manipulation</strong>: Introduced sophisticated drag-box and <code>Shift + Click</code> selection paradigms on the workspace to select multiple nodes simultaneously.</li>
+<li><strong>Group Group Dragging &amp; Editing</strong>: Selected nodes can now be duplicated, deleted, copied/pasted, and dragged as a unified group, enabling robust bulk-modification capabilities.</li>
+<li><strong>Intelligent Edge Preservation</strong>: When moving a group of nodes, edges interconnecting the selected nodes strictly preserve their routing topologies, dynamically decoupling only from nodes external to the selection cohort.</li>
+</ul>
+<h3>Version 1.67.0</h3>
+<ul>
+<li><strong>Enhanced Search Navigation</strong>: Clicking an Act or Scene search result now automatically opens the respective settings modal, streamlining the editing workflow for project structure entities.</li>
+</ul>
+<h3>Version 1.66.0</h3>
+<ul>
+<li><strong>Global Search Overlay Overture</strong>: Added a global search feature to quickly discover and navigate across the entire project structure. Users can invoke the search UI via the new <code>&lt;Search /&gt;</code> icon in the navigation bar alongside project issues, or via the <code>Ctrl+s</code> keybinding.</li>
+<li><strong>Deep Content Indexing</strong>: The search actively indexes nodes, code references, scenes, and acts. It also scans custom configured node properties, including button labels, variable assignments, inline text descriptions, and linked audio or vtt filenames.</li>
+</ul>
+<h3>Version 1.65.0</h3>
+<ul>
+<li><strong>Node Management Fixes</strong>: Resolved a critical issue where ID collisions between duplicated nodes and sample project data caused nodes to disappear or move incorrectly during drag-and-drop.</li>
+<li><strong>Improved Scoping</strong>: Dragging, duplicating, and deleting nodes now prioritize the current scene context, preventing unintended side effects across multiple scenes.</li>
+<li><strong>Robust ID Generation</strong>: Implemented a smarter ID counter that automatically adjusts to existing data and avoids the reserved ID range of the sample project.</li>
+</ul>
+<h3>Version 1.64.0</h3>
+<ul>
+<li><strong>Granular Font Category Filtering</strong>: Removed the global font category filter and introduced individual category filter dropdowns positioned inline with each typography configuration label (Default, Headings, Subtitles, Buttons), allowing for independent category exploration without UI clutter.</li>
+<li><strong>Improved Font Loader Compatibility</strong>: Identified and resolved a font loading bug where requesting non-existent numeric weights caused HTTP 400 Bad Request errors (preventing fonts like Aclonica or ADLaM Display from loading). The global GoogleFontLoader now intelligently leverages CSS2 family requests without rigid weight constraints, allowing proper browser fallback and font-weight synthesis.</li>
+</ul>
+<h3>Version 1.62.0</h3>
+<ul>
+<li><strong>Typography Formatting Fix</strong>: Fixed an issue where CSS <code>fontFamily</code> strings were not properly wrapped in quotes, preventing fonts with spaces (e.g., &quot;Space Grotesk&quot;) from rendering correctly on buttons in the Style Settings preview, Node Settings, and Mobile Preview.</li>
+<li><strong>Project Isolation</strong>: Font selections (and default button settings) are now properly cleared out when starting a new project or switching workspaces.</li>
+<li><strong>JSON Export Support</strong>: The chosen Typography configuration is now fully persisted within the <code>ProjectBackup</code> string and appropriately exported to standard project JSON files.</li>
+</ul>
+<h3>Version 1.61.0</h3>
+<ul>
+<li><strong>Universal Font Loading</strong>: Implemented a dynamic <code>GoogleFontLoader</code> that automatically injects required font families into the application. This ensures that selected Google Fonts are correctly rendered in all interface areas, including the Style Settings previews and the mobile preview app, immediately upon selection.</li>
+</ul>
+<h3>Version 1.60.0</h3>
+<ul>
+<li><strong>Expanded Typography Control</strong>: Added a new &quot;Headings &amp; Titles&quot; font selector to Style Settings, allowing for distinct character styles for major interface headings.</li>
+<li><strong>Improved Style Previews</strong>: The Button Preview in Style Settings and the mobile preview app now accurately reflect the selected &quot;Buttons Font&quot; (family and weight).</li>
+<li><strong>Global Preview Typography</strong>: The mobile preview app now utilizes the project's &quot;Default Text Font&quot; as the primary base font for all interface text, ensuring a consistent and accurate representation of the final project look.</li>
+</ul>
+<h3>Version 1.59.0</h3>
+<ul>
+<li><strong>Advanced Typography Suite</strong>: Integrated the <code>react-fontpicker-ts</code> library into Style Settings, enabling intuitive real-time previews for Google Fonts.</li>
+<li><strong>Smart Script Filtering</strong>: Automatically filters the font list based on the project's enabled languages (e.g., Chinese, Japanese, Arabic) to ensure selected fonts fully support the required character sets.</li>
+<li><strong>Precision Font Categorization</strong>: Introduced a category filter allowing users to browse fonts by style, including Serif, Sans-serif, Handwriting, and Monospace.</li>
+</ul>
+<h3>Version 1.58.0</h3>
+<ul>
+<li><strong>Refined Directory Configuration</strong>: Replaced the automated file-upload fallback for the Local Project Directory with a secure, instruction-based workflow. This prevents the browser from attempting to read or &quot;upload&quot; local files, instead guiding the user to provide manual path entries when modern File System APIs are restricted by environment security policies.</li>
+</ul>
+<h3>Version 1.57.0</h3>
+<ul>
+<li><strong>Deep-Linking Issues to Modals</strong>: Clicking an issue in the Project Issues panel now automatically opens the relevant settings modal (Project, Act, or Scene Settings) if the issue is context-specific, streamlining the correction workflow.</li>
+<li><strong>Categorized Issue Labels</strong>: Improved issue list readability by categorizing entries under Project, Act, Scene, or Node contexts.</li>
+</ul>
+<h3>Version 1.55.0 (Latest)</h3>
+<ul>
+<li><strong>Enhanced Project Validation</strong>: Expanded the Project Issues feature with comprehensive checks for Act, Scene, and Project-wide settings.
+<ul>
+<li><strong>Localized Asset Verification</strong>: Added warnings for Acts and Scenes that have default Display Media but are missing assets for enabled additional languages.</li>
+<li><strong>Background Loop Integrity</strong>: Implemented a critical error check for missing default Background Loops, along with warnings for missing localized loop variations.</li>
+<li><strong>Governance Checks</strong>: Added validation for Project Settings, ensuring an Access Code is defined (Error) and Authors are credited (Warning).</li>
+</ul>
+</li>
+<li><strong>Persistent Access Configuration</strong>: Resolved an issue where the Project Access Code was not correctly persisting across browser sessions.</li>
+</ul>
+<h3>Version 1.54.0</h3>
+<ul>
+<li><strong>Immutable Sample Data Archive</strong>: Refactored the help microsite's preview system to pull sample data from version-specific immutable files (e.g., <code>[version].sample-data.json</code>) instead of a single global file. This ensures that the &quot;JSON Data Example&quot; viewed in the schema history always remains perfectly synchronized with the corresponding schema definition.</li>
+<li><strong>Improved Preview Logic</strong>: Optimized the client-side data fetching engine in <code>layout.njk</code> to handle version-based snapshots for both formal schemas and narrative data examples.</li>
+</ul>
+<h3>Version 1.53.0</h3>
+<ul>
+<li><strong>Style Settings Modal</strong>: Introduced a dedicated modal for project aesthetics, accessible via a new paintbrush icon in the top menu. This separates interface styling from general project configuration for a cleaner workflow.</li>
+<li><strong>Relocated Styling Controls</strong>: Moved Project Icon, Interface Colors, and Default Button Styling to the new Style Settings modal.</li>
+<li><strong>Typography Engine</strong>: Added a comprehensive typography interface within the Style Settings modal. Designers can now select Google Fonts (family and weight) for default text, subtitles, and buttons.</li>
+<li><strong>Local Project Directory</strong>: Introduced a new field in the Project Settings modal to define the local directory for project files. Integrated an OS file dialog for easier directory selection.</li>
+<li><strong>Improved Settings Organization</strong>: Optimized the Project Settings modal by moving supported languages and project metadata to a more logical 2-column layout.</li>
+<li><strong>Schema Evolution (v26.05.20.03.34)</strong>: Extended the project schema to support the new typography and local directory settings, including automated migration for existing projects.</li>
+</ul>
+<h3>Version 1.52.0</h3>
+<ul>
+<li><strong>Atmospheric Modal Backgrounds</strong>: Replaced the solid black welcome screen backdrop with dynamic, theme-aware linear gradients. The new backgrounds feature deep teals and purples that complement the firefly animations and create a more immersive first impression.</li>
+<li><strong>&quot;Super Scaled&quot; Modal Transitions</strong>: Implemented a sophisticated entrance and exit animation for the Welcome Screen using <code>AnimatePresence</code>. Modals now scale down smoothly from 1.2x on entry and scale up to 1.5x on exit, providing a high-quality, professional feel to the project selection flow.</li>
+<li><strong>Z-Index Layering</strong>: Optimized the layering of interface elements to ensure the modal content always sits precisely above the animated background effects.</li>
+</ul>
+<h3>Version 1.51.0</h3>
+<ul>
+<li><strong>Performance Optimized Background</strong>: Replaced the blurred transparent backdrop on the welcome screen with a solid opaque background (#0a0a0a). This significantly improves graphical rendering performance on lower-end devices while providing a cleaner look for the animated fireflies.</li>
+</ul>
+<h3>Version 1.50.0</h3>
+<ul>
+<li><strong>Animated Welcome Screen</strong>: Introduced a magical fireflies animation to the welcome screen backdrop. This adds a subtle, atmospheric feel to the initial entry point of the editor, featuring drifting, glowing particles that respond to the light/dark theme context.</li>
+<li><strong>Enhanced Backdrop</strong>: Darkened the start modal overlay to make the fireflies and project options stand out more clearly.</li>
+</ul>
+<h3>Version 1.49.0</h3>
+<ul>
+<li><strong>User-Friendly Step Numbering</strong>: Renamed &quot;Step 0&quot; to &quot;Step 1&quot; throughout the editor interface. This change ensures that the numbering of workflow columns aligns with natural human counting, making the project structure more intuitive for new users.</li>
+<li><strong>UI &amp; Logging Consistency</strong>: Updated all tooltips, labels, and change history logs to reflect the new 1-based numbering system while maintaining the underlying architectural logic.</li>
+</ul>
+<h3>Version 1.48.0</h3>
+<ul>
+<li><strong>Scene-Specific Entry Points</strong>: Fixed a critical bug where Step 1 (the Entry Point) was being blocked across the entire project if a node already existed in Step 1 of another scene. Users can now correctly add a mandatory entry node to Step 1 for every unique scene in their project.</li>
+<li><strong>Improved Validation Logic</strong>: Refined the node placement enforcement to be context-aware, ensuring that the &quot;one node per Step 1&quot; rule is strictly applied within each individual scene without interfering with other scenes.</li>
+</ul>
+<h3>Version 1.47.0</h3>
+<ul>
+<li><strong>Header Layout Optimization</strong>: Restructured the top menu bar to provide better visual balance. The Project Info and Issues are grouped on the left, while the World Hierarchy (Act/Scene) selector is now perfectly centered. All other utility actions and run controls are aligned to the right.</li>
+<li><strong>Improved Spacing</strong>: Refined the distribution of vertical dividers to clearly delineate the three functional zones of the editor interface.</li>
+</ul>
+<h3>Version 1.46.0</h3>
+<ul>
+<li><strong>Customized Scrollbars</strong>: Refined the visual appearance of scrollbars across the editor. The horizontal bottom scrollbar now matches the vertical right scrollbar in thickness (6px).</li>
+<li><strong>Themed Scrollbar Colors</strong>: Integrated theme-aware colors for scrollbar thumbs. In Light Mode, scrollbars use a neutral #dddddd / #aaaaaa pairing. In Dark Mode, they feature a deep forest green #2d522e matching validated node borders, with a sharp #447781 hover state.</li>
+</ul>
+<h3>Version 1.45.0</h3>
+<ul>
+<li><strong>End Routing</strong>: Added a new routing option called &quot;End&quot;. This option allows designers to purposefully conclude the interactive experience at a specific node, stopping any further workflow execution in the mobile preview.</li>
+<li><strong>Sample Project Update</strong>: Updated the Hero's Journey sample project to utilize the new &quot;End&quot; routing option at the conclusion of Act 3, providing a proper and clean finish to the preview.</li>
+<li><strong>Validation Continuity</strong>: Verified that the validation engine correctly accepts the new &quot;End&quot; routing type without flagging it as an error for missing outgoing paths.</li>
+<li><strong>Schema Evolution (v26.05.19.05.15)</strong>: Extended the JSON Schema to recognize <code>End</code> as a valid routing type, documenting this change in the help microsite schema history.</li>
+</ul>
+<h3>Version 1.44.0</h3>
+<ul>
+<li><strong>Node Shadow Refinement</strong>: Adjusted the physical depth of node cards in light mode by lowering unselected shadows. Selected cards now feature a softer 20% opacity shadow for a more natural lifted appearance.</li>
+</ul>
+<h3>Version 1.43.0</h3>
+<ul>
+<li><strong>Node Interaction Enhancements</strong>: Improved the visual feedback for node selection on the canvas. Selected nodes now feature a more pronounced scale, a deeper shadow with a &quot;lifted&quot; vertical offset, and a distinct neon cyan glow when in Dark Mode for maximum visibility.</li>
+<li><strong>Improved Canvas Depth</strong>: Reduced the shadow intensity on unselected nodes to create a cleaner layout and greater contrast with active elements.</li>
+</ul>
+<h3>Version 1.42.0</h3>
+<ul>
+<li><strong>Hierarchy Visibility Fix</strong>: Fixed an issue where the hover state for scene selection in the light theme was nearly invisible. Labels and separators in the hierarchy view have also been optimized for better contrast in both themes.</li>
+</ul>
+<h3>Version 1.40.0</h3>
+<ul>
+<li><strong>Top Bar Refinement</strong>: Optimized the top menu bar layout by reducing white space between the project name, History, and Issues icons.</li>
+<li><strong>Improved Hierarchy</strong>: Added vertical dividers after the Help icon and Act/Scene selector to clearly define interface sections.</li>
+<li><strong>Icon Organization</strong>: Swapped the positions of the Theme and Help icons for better logical grouping.</li>
+</ul>
+<h3>Version 1.39.0</h3>
+<ul>
+<li><strong>Project Issues Panel</strong>: Added a real-time warning/error alert system. Clicking the new Warning icon in the menu bar displays an animated list of cards highlighting issues such as missing localized media and routing errors. Click any issue to jump directly to the offending node for quick corrections.</li>
+</ul>
+<h3>Version 1.38.0</h3>
+<ul>
+<li><strong>Sample Project Polish</strong>: Enhanced the Hero's Journey with fully localized strings for both English and Spanish (es-419), including audio files, background media, and interface labels.</li>
+<li><strong>Dynamic Branching</strong>: Guaranteed that all decision points (buttons) route to unique nodes, ensuring a varied user experience.</li>
+<li><strong>Expanded Endings</strong>: Added 4 distinct localized endings to the final scene, showcasing narrative variety.</li>
+</ul>
+<h3>Version 1.37.0</h3>
+<ul>
+<li><strong>Settings Update</strong>: Updated the built-in Sample Project to include <code>en-US</code> as the default language and <code>es-419</code> (Spanish) as an additional project language, reflecting the engine's localization capabilities.</li>
+<li><strong>Schema Evolution (v26.05.19.03.45)</strong>: Extended the project schema to support variable assignments within &quot;Assign Node&quot; events (via <code>variableName</code> and <code>variableValue</code>), allowing for more concise global state management.</li>
+<li><strong>Microsite Enhancement</strong>: Added full schema documentation and interactive history for the new v26.05.19.03.45 definition, including a logic-heavy sample project example.</li>
+</ul>
+<h3>Version 1.36.0</h3>
+<ul>
+<li><strong>Comprehensive Sample Project</strong>: Significantly expanded the Hero's Journey sample project to ensure every scene contains at least three nodes with branching logic.</li>
+<li><strong>Advanced Logic Routing</strong>: Implemented full-cycle variable usage where every variable set in Act 1 or 2 is referenced for conditional routing in Acts 2 and 3.</li>
+<li><strong>Narrative Depth</strong>: Added 4-way branching on the final scene to showcase complex endpoint possibilities and increased display media usage across the entire project.</li>
+</ul>
+<h3>Version 1.35.0</h3>
+<ul>
+<li><strong>Documentation Update</strong>: Fully populated the JSON Schema preview systems for the latest official schema (v26.05.18.05.42). Designers can now view the formal schema definition and concrete data examples directly in the help microsite, ensuring accurate project integration.</li>
+</ul>
+<h3>Version 1.32.0</h3>
+<ul>
+<li><strong>Audio Engine Stability</strong>: Implemented defensive checks for audio loading and playback. The engine now validates that audio files exist and are not actually HTML error pages (404s) before attempting to decode them, preventing common &quot;Unable to decode audio data&quot; and &quot;getChannelData&quot; errors.</li>
+<li><strong>Waveform UI Improvement</strong>: The waveform player now validates sources before rendering and provides clear visual feedback if an audio file fails to load.</li>
+</ul>
+<h3>Version 1.31.0</h3>
+<ul>
+<li><strong>Routing Strictness</strong>: Enforced stricter routing rules in Buttons and Variable routing. Removed the generic &quot;Next Node&quot; option; users must now select a specific node from the immediate next step. &quot;Next Scene&quot; is only available as a routing option if the current step is the last one in the scene.</li>
+</ul>
+<h3>Version 1.30.0</h3>
+<ul>
+<li><strong>Variables Viewer Update</strong>: Redesigned the Variables modal to include a new &quot;Values&quot; column. The table now breaks down each variable by all possible values it can be assigned or referenced. The tooltips for Node numbers have been updated to only trigger when hovering directly over the node number, preventing unwanted popups when hovering the row.</li>
+</ul>
+<h3>Version 1.29.0</h3>
+<ul>
+<li><strong>Variables Viewer</strong>: Added a new Variables overview modal accessible via the icon next to Project Settings. The modal allows you to browse variables in the app, see all possible values they are assigned (and by which nodes), and trace where each variable is referenced for routing logic. Includes node navigation and text search.</li>
+</ul>
+<h3>Version 1.28.0</h3>
+<ul>
+<li><strong>Dev Server Optimization</strong>: Configured Vite to ignore the <code>/public/help</code> directory in its watcher. This prevents unnecessary full-page reloads when documentation is recompiled by Eleventy in the background, significantly improving the development experience for documentation-heavy workflows.</li>
+</ul>
+<h3>Version 1.27.0</h3>
+<ul>
+<li><strong>Restore Logic Fix</strong>: Fixed a regression where the &quot;Restore&quot; button on the Welcome Screen stopped working after a workspace cleanup. The autosave system now correctly ignores the empty state created when returning to the Welcome Screen, preserving the user's last valid backup.</li>
+</ul>
+<h3>Version 1.26.0</h3>
+<ul>
+<li><strong>Welcome Screen Fixes</strong>: Resolved an issue where the &quot;Unsaved Changes&quot; dialog would appear twice—once when clicking the logo and again when clicking &quot;Open&quot; on the Welcome screen.</li>
+<li><strong>Workspace State Management</strong>: The project state is now correctly cleared when a user chooses to proceed to the Welcome Screen, ensuring a clean slate for the next session.</li>
+<li><strong>Schema Refactoring</strong>: Finalized the schema version to <code>26.05.18.05.42</code> using strictly CalVer format as requested, and removed experimental routing types (End Sequence, Link to External).</li>
+</ul>
+<h3>Version 1.25.0</h3>
+<ul>
+<li><strong>Validation Logic</strong>: Refactored node validation for multi-language projects to handle potential property missing states.</li>
+<li><strong>Import State Fix</strong>: Resolved an issue where project versions were incorrectly highlighted red (unsaved) immediately after importing or upgrading a project file.</li>
+</ul>
+<h3>Version 1.23.0</h3>
+<ul>
+<li><strong>CalVer Schema Integration</strong>: Standardized the project schema versioning to use Calendar Versioning (e.g., <code>2026.05.19</code>), aligning the application's internal detection logic with the reference files in the documentation.</li>
+<li><strong>Improved Upgrade Workflow</strong>: Fixed a critical bug in the Project Upgrade modal that incorrectly identified the latest schema version and falsely triggered upgrade prompts for recently exported files.</li>
+<li><strong>Centralized Schema Management</strong>: Refactored the versioning logic into a centralized constant, ensuring consistency across the export, import, and documentation layers of the application.</li>
+</ul>
+<h3>Version 1.21.0</h3>
+<ul>
+<li><strong>Inline Schema Definition</strong>: Refactored the core JSON Schema (<code>/public/schemas/</code>) to provide an inline, fully nested definition (Acts &gt; Scenes &gt; Nodes) instead of using <code>$defs</code> and <code>$ref</code>. This more closely aligns the schema syntax with its conceptual hierarchy, removing abstraction for easier parsing and validation workflows.</li>
+<li><strong>Reference Integrity</strong>: Ensured the latest schema preview explicitly renders this nested architecture directly within the Acts property, confirming the intended structure to outside integrators while keeping compatibility with internal file parsers.</li>
+</ul>
+<h3>Version 1.20.0</h3>
+<ul>
+<li><strong>Production-Ready Documentation</strong>: Synchronized the JSON Schema summary with the latest v1.3.0 export format, documenting all properties including localization records, timing configs, and nested hierarchy components.</li>
+<li><strong>Enhanced Example Data</strong>: Updated the reference example to mirror real-world production data, providing a high-fidelity blueprint for external integrations.</li>
+</ul>
+<h3>Version 1.19.0</h3>
+<ul>
+<li><strong>Advanced JSON Schema Specification</strong>: Implemented a comprehensive JSON Schema (Draft 2020-12) for project exports, defining complex relationships, localization records, and nested navigation structures.</li>
+<li><strong>Improved Data Integrity</strong>: Enhanced the schema definition with reusable definitions ($defs) to accurately model Acts, Scenes, and Nodes, ensuring exported projects match production standards.</li>
+</ul>
+<h3>Version 1.18.0</h3>
+<ul>
+<li><strong>Formal JSON Schema Integration</strong>: Replaced generic JSON examples with standard JSON Schema definitions (<code>$schema</code>, <code>$id</code>, types, etc.) in the documentation.</li>
+<li><strong>Tabbed Reference Modal</strong>: Introduced a new interactive previewer that allows developers to toggle between the formal schema definition and concrete JSON data examples for all project versions.</li>
+</ul>
+<h3>Version 1.17.0</h3>
+<ul>
+<li><strong>Nested Schema Architecture (v1.3.0)</strong>: Transitioned the project export format to a fully nested hierarchy (Acts &gt; Scenes &gt; Nodes) for improved data integrity and logical clarity in the JSON structure.</li>
+<li><strong>Enhanced Documentation</strong>: Updated the help microsite with comprehensive, interactive schema previews and stabilized version labeling (YY.MM.DD build version vs v1.X.X schema version).</li>
+<li><strong>Import/Export Reliability</strong>: Hardened the project loading logic to seamlessly support both legacy flat schemas and the new nested architecture.</li>
+</ul>
+<h3>Version 1.16.0</h3>
+<ul>
+<li><strong>Help Site Documentation Audit</strong>: Corrected stale version timestamps in the JSON Schema documentation to reflect the current development year (2026).</li>
+<li><strong>Interactive Schema Previews</strong>: Populated the schema version history with functional JSON previews, allowing developers to inspect real data structures for both the latest and legacy project formats.</li>
+</ul>
+<h3>Version 1.15.0</h3>
+<ul>
+<li><strong>Robust Confirmation Workflow</strong>: Replaced standard browser confirm dialogs with a custom, in-app modal system to guarantee that unsaved change warnings are always visible, even in restricted iframe environments.</li>
+<li><strong>Unified Navigation Guard</strong>: Applied the new confirmation logic both to the main header logo and the Welcome Screen load action, ensuring consistent work protection across all entry points.</li>
+</ul>
+<h3>Version 1.13.0</h3>
+<ul>
+<li><strong>Header Elevation</strong>: Increased the stacking priority of the main navigation header to ensure dropdown menus and popovers correctly overlay the sticky column headers in the editor workspace.</li>
+</ul>
+<h3>Version 1.12.0</h3>
+<ul>
+<li><strong>Data Integrity Safeguard</strong>: Added a confirmation dialog when returning to the Welcome Screen from the header logo if the current project has unsaved changes, preventing accidental work loss.</li>
+</ul>
+<h3>Version 1.11.0</h3>
+<ul>
+<li><strong>Visual Consistency Reversion</strong>: Restored the original aesthetic design of the Welcome Screen buttons to maintain a unified interface, while preserving the functional improvement for local project loading.</li>
+</ul>
+<h3>Version 1.10.0</h3>
+<ul>
+<li><strong>Enhanced Welcome Workflow</strong>: The &quot;Open&quot; action on the Welcome Screen now provides a direct, premium-styled entry point for loading local projects with improved visual feedback and more intelligent unsaved change handling.</li>
+<li><strong>Micro-nav Reliability</strong>: Further hardened the help site's overlay modal and interactive elements against layout shifts.</li>
+</ul>
+<h3>Version 1.9.0</h3>
+<ul>
+<li><strong>Legacy Schema Placeholders</strong>: Replaced mock schema previews with &quot;Schema preview not available&quot; for historical versions to reflect the absence of structural records for those early builds.</li>
+<li><strong>Micro-nav Reliability</strong>: Further hardened the help site's overlay modal and interactive elements against layout shifts.</li>
+</ul>
+<h3>Version 1.8.0</h3>
+<ul>
+<li><strong>Enhanced Modal Interaction</strong>: Fixed issue where schema previews in the version history were unresponsive; improved event handling and cross-browser compatibility for documentation overlays.</li>
+<li><strong>Header Migration</strong>: Repurposed the logo area to trigger the project management welcome screen, streamlining the workflow for switching or restoring projects.</li>
+<li><strong>Smart Localization Warnings</strong>: Implemented precise display media validation that flags nodes missing translated visual content when multi-language support is active.</li>
+</ul>
+<h3>Version 1.7.0</h3>
+<ul>
+<li><strong>Workflow Navigation</strong>: The header logo area now redirects to the Welcome Screen modal instead of the local file picker, providing a more intuitive project management entry point.</li>
+<li><strong>Improved Node Validation</strong>: Nodes now show a warning (yellow) state when multi-language is enabled and media is set for the default language but missing for others.</li>
+<li><strong>Enhanced Documentation Archive</strong>: The Schemas page now exclusively focuses on JSON structure and includes interactive eye icons for full schema previews in an overlay modal.</li>
+</ul>
+<h3>Version 1.6.0</h3>
+<ul>
+<li><strong>Localized Media Validation</strong>: Nodes now display a warning (yellow) state if multi-language is enabled and media is set for the default language but missing for others.</li>
+<li><strong>Interactive JSON Schema Archive</strong>: The schemas page now features full JSON structure previews in an overlay modal, accessible via interactive eye icons in the version history.</li>
+<li><strong>Focused Schema Documentation</strong>: Removed purely technical TypeScript interfaces from the help site to focus exclusively on the JSON format used for Export/Import.</li>
+</ul>
+<h3>Version 1.5.0</h3>
+<ul>
+<li><strong>Hybrid Validation States</strong>: Introduced a new &quot;Warning&quot; (yellow) state for Nodes. This identifies multi-lingual nodes where content is defined for the default language but missing for secondary languages, helping designers catch incomplete translations before export.</li>
+<li><strong>Interactive Schema Archives</strong>: The Schemas page now features interactive eye icons and version links that reveal full JSON structural previews in a persistent modal interface.</li>
+<li><strong>Multi-modal Localization</strong>: Enhanced Node display media and button labels with robust multi-language support and smart fallback logic to ensure global compatibility.</li>
+</ul>
+<h3>Version 1.4.0</h3>
+<ul>
+<li><strong>Advanced Schema Comparison</strong>: Upgrade project prompt now includes a side-by-side JSON comparison, allowing users to preview structural changes before committing to an upgrade.</li>
+<li><strong>Enhanced Microsite Theming</strong>: Overhauled the help microsite's dark theme to align with the editor's &quot;Space Black&quot; aesthetic, fixing contrast issues and improving readability.</li>
+<li><strong>Deep Session Persistence</strong>: Implemented session-level state protection that preserves the workspace environment across automatic theme transitions and unexpected refreshes.</li>
+</ul>
+<h3>Version 1.3.0</h3>
+<ul>
+<li><strong>Theme Stability</strong>: App no longer restarts when system color theme changes.</li>
+<li><strong>Theme Persistence</strong>: Visual theme preferences are now preserved across sessions and automatically synchronized with system settings.</li>
+</ul>
+<h3>Version 1.2.0</h3>
+<ul>
+<li><strong>Schema Intelligence</strong>: Implemented a robust JSON validation system that detects project versions and identifies corrupt files.</li>
+<li><strong>Automated Upgrades</strong>: Projects from older schemas can now be automatically transformed to the latest version via a new side-by-side upgrade prompt.</li>
+<li><strong>Error Transparency</strong>: Invalid files now display a raw source preview of the first 20 lines to help troubleshoot export issues.</li>
+<li><strong>Workflow Integrity</strong>: Projects are now validated before loading to ensure state consistency.</li>
+</ul>
+<h3>Version 1.1.0</h3>
+<ul>
+<li><strong>Local Persistence</strong>: Introduced an auto-save system that backs up the project to <code>localStorage</code>.</li>
+<li><strong>Project Recovery</strong>: Added a &quot;Restore&quot; button to the welcome screen, allowing users to recover unsaved work after an accidental refresh or server restart.</li>
+<li><strong>Workflow Stability</strong>: Improved state management to ensure that project settings and narrative logic are preserved across sessions.</li>
+</ul>
+<h3>Version 1.0.0</h3>
+<ul>
+<li><strong>Documentation Hub</strong>: Launched the integrated help microsite (Eleventy-powered) providing theme-aware documentation for users.</li>
+<li><strong>Improved UI Navigation</strong>: Fixed help site routing to prevent interference with the main application layer.</li>
+<li><strong>Synchronized Previews</strong>: Enhanced the node editor preview to accurately reflect custom button styling and interface colors.</li>
+</ul>
+<h3>Version 0.9.0</h3>
+<ul>
+<li><strong>Refined Styling Engine</strong>: Standardized the default appearance of UI components across the workspace.</li>
+<li><strong>Icon Management</strong>: Overhauled the project icon selection workflow with a dedicated preview UI and Smart File Picker.</li>
+</ul>
+<h3>Version 0.8.0</h3>
+<ul>
+<li><strong>Advanced Logic Routing</strong>: Introduced &quot;Variable&quot; routing, allowing story paths to branch dynamically based on global state values.</li>
+<li><strong>Global Variables</strong>: Implemented the state tracking system for user-driven data persistence during narrative runs.</li>
+</ul>
+<h3>Version 0.7.0</h3>
+<ul>
+<li><strong>Project Personalization</strong>: Added comprehensive styling controls for buttons, including hex colors, borders, and typography settings.</li>
+<li><strong>Localization Refinement</strong>: Improved the swapping of audio assets when switching between project languages.</li>
+</ul>
+<h3>Version 0.6.0</h3>
+<ul>
+<li><strong>Scaleable Architecture</strong>: Introduced the Acts and Scenes organization system to manage complex, multi-part interactive projects.</li>
+<li><strong>Multi-Node Slotting</strong>: Improved the UI for arranging nodes within the timeline columns.</li>
+</ul>
+<h3>Version 0.5.0</h3>
+<ul>
+<li><strong>Decision Engine</strong>: Bootstrapped the &quot;Buttons&quot; routing type, supporting multiple branching paths and custom button labels.</li>
+<li><strong>Timeline Polish</strong>: Enhanced the visual representation of node status and connectivity.</li>
+</ul>
+<h3>Version 0.4.0</h3>
+<ul>
+<li><strong>Initial Preview</strong>: Launched the Mobile Client Preview mode for testing projects in a simulated mobile environment.</li>
+<li><strong>Asset Library</strong>: Added integrated pickers for vocals, sound effects, music, and background images.</li>
+</ul>
+<h3>Version 0.3.0</h3>
+<ul>
+<li><strong>Core Timeline Workspace</strong>: Developed the column-based node editor with drag-and-drop support for story mapping.</li>
+<li><strong>Status Tracking</strong>: Implemented visual indicators for node completion and configuration status.</li>
+</ul>
+<h3>Version 0.2.0</h3>
+<ul>
+<li><strong>Routing Basics</strong>: Added &quot;Assign Node&quot; logic to allow linear and simple branching progression.</li>
+<li><strong>Audio Engine</strong>: Integrated Tone.js for high-fidelity audio playback and transition management.</li>
+</ul>
+<h3>Version 0.1.0</h3>
+<ul>
+<li><strong>Project Foundation</strong>: Initial build of the Weave Editor framework, supporting project metadata and basic node persistence.</li>
+</ul>
+
+
+        <div id="previewModal" class="preview-modal" onclick="if(event.target === this) closePreview()">
+            <div class="preview-content">
+                <button class="close-preview" id="preview-close-btn" onclick="closePreview()">Close</button>
+                <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem;">
+                    <h2 id="previewTitle" style="margin: 0; font-size: 1.25rem;">Schema Preview</h2>
+                    <div style="display: flex; background: var(--bg-hover); padding: 4px; border-radius: 6px; border: 1px solid var(--border);">
+                        <button id="tab-schema" class="tab-btn active" onclick="switchTab('schema')">Schema Definition</button>
+                        <button id="tab-example" class="tab-btn" onclick="switchTab('example')">JSON Data Example</button>
+                    </div>
+                </div>
+                <pre><code id="previewCode" style="font-size: 12px; line-height: 1.4;"></code></pre>
+            </div>
+        </div>
+    </main>
+
+    <footer class="section-nav">
+        <p id="copyright-text">&copy; 2026 Clever Adventure. All rights reserved.</p>
+    </footer>
+
+    <style>
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: var(--bg-card);
+            color: var(--primary);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+    </style>
+
+    <script>
+        const layoutTranslations = {
+            en: {
+                about: "About",
+                releaseNotes: "Release Notes",
+                howToUse: "How to Use",
+                schemas: "Schemas",
+                close: "Close",
+                schemaDefinition: "Schema Definition",
+                jsonDataExample: "JSON Data Example",
+                copyright: "© 2026 Clever Adventure. All rights reserved."
+            },
+            es: {
+                about: "Acerca de",
+                releaseNotes: "Notas de la versión",
+                howToUse: "Cómo usar",
+                schemas: "Esquemas",
+                close: "Cerrar",
+                schemaDefinition: "Definición de esquema",
+                jsonDataExample: "Ejemplo de datos JSON",
+                copyright: "© 2026 Clever Adventure. Todos los derechos reservados."
+            },
+            tr: {
+                about: "Hakkında",
+                releaseNotes: "Sürüm Notları",
+                howToUse: "Nasıl Kullanılır",
+                schemas: "Şemalar",
+                close: "Kapat",
+                schemaDefinition: "Şema Tanımı",
+                jsonDataExample: "JSON Veri Örneği",
+                copyright: "© 2026 Clever Adventure. Tüm hakları saklıdır."
+            },
+            hi: {
+                about: "बारे में",
+                releaseNotes: "रिलीज़ नोट्स",
+                howToUse: "उपयोग कैसे करें",
+                schemas: "स्कीमा",
+                close: "बंद करें",
+                schemaDefinition: "स्कीमा परिभाषा",
+                jsonDataExample: "JSON डेटा उदाहरण",
+                copyright: "© 2026 Clever Adventure. सर्वाधिकार सुरक्षित।"
+            },
+            fr: {
+                about: "À propos",
+                releaseNotes: "Notes de version",
+                howToUse: "Mode d’emploi",
+                schemas: "Schémas",
+                close: "Fermer",
+                schemaDefinition: "Définition du schéma",
+                jsonDataExample: "Exemple de données JSON",
+                copyright: "© 2026 Clever Adventure. Tous droits réservés."
+            },
+            bn: {
+                about: "সম্পর্কে",
+                releaseNotes: "রিলিজ নোট",
+                howToUse: "কিভাবে ব্যবহার করবেন",
+                schemas: "স্কিমাস",
+                close: "বন্ধ করুন",
+                schemaDefinition: "স্কিমা ডেফিনিশন",
+                jsonDataExample: "JSON ডেটা উদাহরণ",
+                copyright: "© 2026 Clever Adventure. সর্বস্বত্ব সংরক্ষিত।"
+            },
+            pt: {
+                about: "Sobre",
+                releaseNotes: "Notas de lançamento",
+                howToUse: "Como usar",
+                schemas: "Esquemas",
+                close: "Fechar",
+                schemaDefinition: "Definição de esquema",
+                jsonDataExample: "Exemplo de dados JSON",
+                copyright: "© 2026 Clever Adventure. Todos os direitos reservados."
+            },
+            de: {
+                about: "Über",
+                releaseNotes: "Versionshinweise",
+                howToUse: "Bedienungsanleitung",
+                schemas: "Schemas",
+                close: "Schließen",
+                schemaDefinition: "Schema-Definition",
+                jsonDataExample: "JSON-Datenbeispiel",
+                copyright: "© 2026 Clever Adventure. Alle Rechte vorbehalten."
+            },
+            ja: {
+                about: "概要",
+                releaseNotes: "リリースノート",
+                howToUse: "使用方法",
+                schemas: "スキーマ",
+                close: "閉じる",
+                schemaDefinition: "スキーマ定義",
+                jsonDataExample: "JSONデータ例",
+                copyright: "© 2026 Clever Adventure. All rights reserved."
+            },
+            ar: {
+                about: "حول",
+                releaseNotes: "ملاحظات الإصدار",
+                howToUse: "كيف تستعمل",
+                schemas: "المخططات",
+                close: "إغلاق",
+                schemaDefinition: "تعريف المخطط",
+                jsonDataExample: "مثال بيانات JSON",
+                copyright: "© 2026 Clever Adventure. جميع الحقوق محفوظة."
+            }
+        };
+
+        let currentVersion = null;
+        let currentTab = 'schema';
+        const dataCache = { schema: {}, example: {} };
+
+            
+        window.showPreview = async function(version) {
+            currentVersion = version;
+            currentTab = 'schema';
+            
+            const modal = document.getElementById('previewModal');
+            const title = document.getElementById('previewTitle');
+            
+            if (!modal || !title) return;
+
+            title.innerText = "v" + version + " Reference";
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            
+            await updatePreviewContent();
+        };
+
+        window.switchTab = async function(tab) {
+            currentTab = tab;
+            await updatePreviewContent();
+        };
+
+        async function updatePreviewContent() {
+            const code = document.getElementById('previewCode');
+            const tabSchema = document.getElementById('tab-schema');
+            const tabExample = document.getElementById('tab-example');
+
+            tabSchema.classList.toggle('active', currentTab === 'schema');
+            tabExample.classList.toggle('active', currentTab === 'example');
+
+            code.innerText = 'Loading...';
+
+            try {
+                if (!dataCache[currentTab][currentVersion]) {
+                    const path = currentTab === 'schema' 
+                        ? `/schemas/${currentVersion}.json`
+                        : `/schemas/${currentVersion}.sample-data.json`;
+                    
+                    const response = await fetch(path);
+                    if (!response.ok) throw new Error('File not found');
+                    const text = await response.text();
+                    dataCache[currentTab][currentVersion] = text;
+                }
+                code.innerText = dataCache[currentTab][currentVersion];
+            } catch (err) {
+                code.innerText = currentTab === 'schema' 
+                    ? `Schema definition for ${currentVersion} not available in /schemas/ directory.`
+                    : `Sample data for ${currentVersion} not available in /schemas/ directory.`;
+            }
+        }
+
+        window.closePreview = function() {
+            const modal = document.getElementById('previewModal');
+            if (modal) {
+                modal.classList.remove('open');
+            }
+            document.body.style.overflow = 'auto';
+        };
+    
+
+        function updateTheme() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const theme = urlParams.get('theme') || 'dark';
+            const lang = urlParams.get('lang') || 'en';
+            
+            document.body.className = 'theme-' + theme;
+            
+            if (lang === 'ar') {
+                document.documentElement.dir = 'rtl';
+            } else {
+                document.documentElement.dir = 'ltr';
+            }
+            
+            const logo = document.getElementById('logo');
+            if (theme === 'light') {
+                logo.src = '/weave-full-logo-light-theme.png';
+            } else {
+                logo.src = '/weave-full-logo-dark-theme.png';
+            }
+
+            // Apply translations to layout UI
+            const t = layoutTranslations[lang] || layoutTranslations['en'];
+            const ab = document.getElementById('nav-about');
+            if (ab) ab.innerText = t.about;
+            
+            const rn = document.getElementById('nav-release-notes');
+            if (rn) rn.innerText = t.releaseNotes;
+            
+            const hu = document.getElementById('nav-how-to-use');
+            if (hu) hu.innerText = t.howToUse;
+            
+            const sc = document.getElementById('nav-schemas');
+            if (sc) sc.innerText = t.schemas;
+            
+            const cl = document.getElementById('preview-close-btn');
+            if (cl) cl.innerText = t.close;
+            
+            const sd = document.getElementById('tab-schema');
+            if (sd) sd.innerText = t.schemaDefinition;
+            
+            const ex = document.getElementById('tab-example');
+            if (ex) ex.innerText = t.jsonDataExample;
+            
+            const cp = document.getElementById('copyright-text');
+            if (cp) cp.innerHTML = t.copyright;
+
+            // Append theme and lang to all links
+            document.querySelectorAll('a').forEach(link => {
+                const href = link.getAttribute('href');
+                if (!href) return;
+                
+                // Only modify relative/internal help links
+                if (href.startsWith('/help/') || href.startsWith('../') || href.startsWith('./') || link.hostname === window.location.origin) {
+                    try {
+                        const url = new URL(link.href, window.location.origin);
+                        let path = url.pathname;
+                        
+                        const validLangs = ['es', 'tr', 'hi', 'fr', 'bn', 'pt', 'de', 'ja', 'ar'];
+                        for (const l of validLangs) {
+                            if (path.startsWith(`/help/${l}/`)) {
+                                path = '/help/' + path.substring(`/help/${l}/`.length);
+                                break;
+                            }
+                        }
+                        
+                        if (lang !== 'en') {
+                            if (path.startsWith('/help/')) {
+                                path = '/help/' + lang + '/' + path.substring('/help/'.length);
+                            }
+                        }
+                        
+                        url.pathname = path;
+                        url.searchParams.set('theme', theme);
+                        url.searchParams.set('lang', lang);
+                        link.href = url.pathname + url.search;
+                    } catch (e) {
+                        // ignore
+                    }
+                }
+            });
+        }
+        
+        // Update on load
+        updateTheme();
+        
+        // Listen for message from parent app if embedded (optional)
+        window.addEventListener('message', (event) => {
+            if (event.data.theme) {
+                document.body.className = 'theme-' + event.data.theme;
+                const logo = document.getElementById('logo');
+                if (event.data.theme === 'light') {
+                    logo.src = '/weave-full-logo-light-theme.png';
+                } else {
+                    logo.src = '/weave-full-logo-dark-theme.png';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

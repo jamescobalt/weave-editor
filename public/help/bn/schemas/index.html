@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON স্কিমাস | Weave Help</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Source+Sans+3:wght@400;500;600;700&family=Outfit:wght@500;600&display=swap');
+
+        :root {
+            --primary: #8039FA;
+            --primary-gradient: linear-gradient(90deg, #8039FA 0%, #18A6D4 62%, #69C9C3 100%);
+            --font-display: 'Comfortaa', 'Nunito Sans', system-ui, sans-serif;
+            --font-body: 'Source Sans 3', 'Source Sans Pro', system-ui, sans-serif;
+            --font-label: 'Outfit', 'Antic', system-ui, sans-serif;
+        }
+
+        .theme-dark {
+            --bg-base: #0B1020;
+            --bg-card: #101827;
+            --bg-hover: #151E30;
+            --text-primary: #F9FAFB;
+            --text-secondary: rgba(249, 250, 251, 0.72);
+            --border: rgba(249, 250, 251, 0.14);
+            --code-bg: #070B14;
+            color-scheme: dark;
+        }
+
+        .theme-light {
+            --bg-base: #F9FAFB;
+            --bg-card: #E6E7EB;
+            --bg-hover: #e5e7eb;
+            --text-primary: #070B14;
+            --text-secondary: #0B1020;
+            --border: #C2A6FF;
+            --code-bg: #E6E7EB;
+            color-scheme: light;
+        }
+
+        body {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            line-height: 1.6;
+            font-family: var(--font-body);
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        .logo {
+            height: 32px;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            font-weight: 500;
+            font-family: var(--font-label);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            letter-spacing: -0.02em;
+        }
+
+        h1 { margin-bottom: 2rem; }
+
+        a {
+            color: var(--primary);
+            text-decoration-thickness: 1px;
+            text-underline-offset: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            font-size: 0.95rem;
+        }
+
+        th {
+            text-align: left;
+            background-color: var(--bg-card);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        pre {
+            background: var(--code-bg);
+            padding: 1.25rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            margin: 1.5rem 0;
+        }
+
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.9em;
+            background: var(--code-bg);
+            padding: 0.2em 0.4em;
+            border-radius: 4px;
+        }
+
+        pre code {
+            padding: 0;
+            background: transparent;
+        }
+
+        blockquote {
+            margin: 2rem 0;
+            padding-left: 1.5rem;
+            border-left: 3px solid var(--primary);
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .section-nav {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        details {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        summary {
+            padding: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        summary:hover {
+            background: var(--bg-hover);
+        }
+
+        details[open] summary {
+            border-bottom: 1px solid var(--border);
+        }
+
+        details > div, details > p {
+            padding: 1rem;
+        }
+
+        .preview-trigger {
+            padding: 4px;
+            border-radius: 4px;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            color: var(--text-secondary);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .preview-trigger:hover {
+            background: var(--bg-hover);
+            color: var(--primary);
+        }
+
+        .preview-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            padding: 2rem;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .preview-modal.open {
+            display: flex;
+        }
+
+        .preview-content {
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            padding: 1.5rem;
+        }
+
+        .close-preview {
+            position: sticky;
+            top: 0;
+            right: 0;
+            float: right;
+            background: var(--bg-hover);
+            border: none;
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body class="theme-dark">
+    <script>
+        (function() {
+            // Early URL localization router
+            const urlParams = new URLSearchParams(window.location.search);
+            const lang = urlParams.get('lang');
+            if (!lang) return;
+
+            const validLangs = ['es', 'tr', 'hi', 'fr', 'bn', 'pt', 'de', 'ja', 'ar'];
+            let path = window.location.pathname;
+            
+            let currentPathLang = 'en';
+            for (const l of validLangs) {
+                if (path.includes('/' + l + '/')) {
+                    currentPathLang = l;
+                    break;
+                }
+            }
+
+            if (currentPathLang !== lang) {
+                // Strip existing language subdirectory from pathname if any
+                if (currentPathLang !== 'en') {
+                    path = path.replace('/' + currentPathLang + '/', '/');
+                }
+                // Prepend target language subdirectory if not English
+                if (lang !== 'en') {
+                    path = path.replace('/help/', '/help/' + lang + '/');
+                }
+                window.location.href = path + window.location.search;
+            }
+        })();
+    </script>
+    <header>
+        <img id="logo" src="/weave-full-logo-dark-theme.png" alt="Weave Logo" class="logo">
+        <nav>
+            <ul>
+                <li><a href="/help/index.html" class="help-link" id="nav-about">About</a></li>
+                <li><a href="/help/release-notes/index.html" class="help-link" id="nav-release-notes">Release Notes</a></li>
+                <li><a href="/help/how-to-use/index.html" class="help-link" id="nav-how-to-use">How to Use</a></li>
+                <li><a href="/help/schemas/index.html" class="help-link" id="nav-schemas">Schemas</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>JSON স্কিমাস</h1>
+        <p>এই বিভাগটি Weave প্রোজেক্ট ফাইলের কাঠামো বর্ণনা করে।</p>
+<h3>প্রোজেক্ট মেটাডেটা</h3>
+<p>এক্সপোর্ট করা JSON ফাইলের মূল অবজেক্ট।</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Property</th>
+<th style="text-align:left">Type</th>
+<th style="text-align:left">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>projectName</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">প্রোজেক্টের নাম।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>description</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">অভিজ্ঞতার একটি সংক্ষিপ্ত সারসংক্ষেপ।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>accessCode</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">প্রোজেক্ট অ্যাক্সেসের জন্য ঐচ্ছিক পাসওয়ার্ড/কোড।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>authors</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">সৃষ্টিকর্তার ক্রেডিট বা স্টুডিওর নাম।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>acts</code></td>
+<td style="text-align:left"><code>Act[]</code></td>
+<td style="text-align:left">প্রাথমিক সংগঠন (Acts &gt; Scenes &gt; Nodes)।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>selectedActId</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">ডিফল্টরূপে লোড করার জন্য অ্যাক্টের আইডি।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>projectScheduleType</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">'ব্যবহারকারী দ্বারা শুরু করা', 'নির্দিষ্ট সময়', অথবা 'পুনরাবৃত্তিমূলক'।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>projectTimezone</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">নির্দিষ্ট বা পুনরাবৃত্তিমূলক ইভেন্টের জন্য ডিফল্ট IANA টাইমজোন শনাক্তকারী (যেমন, 'America/New_York')।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>projectLanguages</code></td>
+<td style="text-align:left"><code>string[]</code></td>
+<td style="text-align:left">সমর্থিত লোকাল কোডগুলির তালিকা (যেমন, 'en-US', 'es-419')।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>projectCCEnabled</code></td>
+<td style="text-align:left"><code>boolean</code></td>
+<td style="text-align:left">ক্লোজড-ক্যাপশনিং পার্সিং বিশ্বব্যাপী সক্রিয় আছে কিনা তা নির্দেশ করে।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>projectCharactersEnabled</code></td>
+<td style="text-align:left"><code>boolean</code></td>
+<td style="text-align:left">VTT ক্যারেক্টার সিমুলেশন মেটাডেটা বিশ্বব্যাপী সক্রিয় আছে কিনা তা নির্দেশ করে।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>projectCharacters</code></td>
+<td style="text-align:left"><code>Character[]</code></td>
+<td style="text-align:left">ক্যারেক্টার শনাক্তকারী, ডিরেক্টরি এবং নামগুলির জন্য কনফিগারেশন সংজ্ঞা।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>interfaceColors</code></td>
+<td style="text-align:left"><code>object</code></td>
+<td style="text-align:left">প্লেয়ার UI-এর জন্য গ্লোবাল থিম কনফিগারেশন।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>localProjectDirectory</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">OS পাথ যেখানে প্রোজেক্ট ফাইলগুলি স্থানীয়ভাবে সংরক্ষিত থাকে।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>projectTypography</code></td>
+<td style="text-align:left"><code>object</code></td>
+<td style="text-align:left">প্রোজেক্টের জন্য ডিফল্ট ফন্ট ফ্যামিলি এবং ওজন।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>schemaVersion</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">টেকনিক্যাল স্কিমা সংস্করণ (যেমন, '2026.05.19')।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>version</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">বিল্ড সংস্করণ শনাক্তকারী (YY.MM.DD.HH.mm)।</td>
+</tr>
+</tbody>
+</table>
+<h3>অ্যাক্ট স্কিমা</h3>
+<p>অ্যাক্টগুলি হল শীর্ষ-স্তরের বর্ণনামূলক অংশ।</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Property</th>
+<th style="text-align:left">Type</th>
+<th style="text-align:left">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>id</code></td>
+<td style="text-align:left"><code>uuid</code></td>
+<td style="text-align:left">অ্যাক্টের জন্য অনন্য শনাক্তকারী।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>name</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">অ্যাক্টের প্রদর্শনের নাম।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>displayImage</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">অ্যাক্ট ট্রানজিশনের জন্য ব্যাকগ্রাউন্ড ইমেজ।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>scenes</code></td>
+<td style="text-align:left"><code>Scene[]</code></td>
+<td style="text-align:left">এই অ্যাক্টের মধ্যে থাকা ইন্টারেক্টিভ সিনগুলি।</td>
+</tr>
+</tbody>
+</table>
+<h3>সিন স্কিমা</h3>
+<p>সিনগুলি বর্ণনামূলক নোডগুলির গ্রুপগুলিকে সংগঠিত করে এবং পরিবেশগত প্রেক্ষাপট সংজ্ঞায়িত করে।</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Property</th>
+<th style="text-align:left">Type</th>
+<th style="text-align:left">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>id</code></td>
+<td style="text-align:left"><code>uuid</code></td>
+<td style="text-align:left">সিনের জন্য অনন্য শনাক্তকারী।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>name</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">সিনের প্রদর্শনের নাম।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>displayImage</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">ডিফল্ট ব্যাকগ্রাউন্ড মিডিয়া (ছবি/ভিডিও)।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>backgroundLoop</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">সিনের জন্য অ্যাম্বিয়েন্ট অডিও ট্র্যাক।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>fadeInEnabled</code></td>
+<td style="text-align:left"><code>boolean</code></td>
+<td style="text-align:left">সিনে প্রবেশ করার সময় ফেড ইন হবে কিনা।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>fadeOutEnabled</code></td>
+<td style="text-align:left"><code>boolean</code></td>
+<td style="text-align:left">সিন থেকে বের হওয়ার সময় ফেড আউট হবে কিনা।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>nodes</code></td>
+<td style="text-align:left"><code>Node[]</code></td>
+<td style="text-align:left">এই সিনের মধ্যে থাকা বর্ণনামূলক ধাপগুলি।</td>
+</tr>
+</tbody>
+</table>
+<h3>নোড স্কিমা</h3>
+<p>মৌলিক বর্ণনামূলক ইউনিট যা অডিও প্লে করে এবং রাউটিং পরিচালনা করে।</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Property</th>
+<th style="text-align:left">Type</th>
+<th style="text-align:left">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>id</code></td>
+<td style="text-align:left"><code>uuid</code></td>
+<td style="text-align:left">নোডের জন্য অনন্য শনাক্তকারী।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>title</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">নোডের জন্য প্রদর্শনের নাম।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>code</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">সংক্ষিপ্ত রেফারেন্স কোড (যেমন, A1-01)।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>description</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">ডিরেক্টরের নোট বা সিনের বর্ণনা।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>duration</code></td>
+<td style="text-align:left"><code>number</code></td>
+<td style="text-align:left">সেকেন্ডে নোডের মোট সময়কাল।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>audioFile</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">ডিফল্ট অডিও ফাইলের পাথ।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>audioFileLength</code></td>
+<td style="text-align:left"><code>number</code></td>
+<td style="text-align:left">সেকেন্ডে অডিও ফাইলের দৈর্ঘ্য।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>audioHold</code></td>
+<td style="text-align:left"><code>number</code></td>
+<td style="text-align:left">অডিও শেষ হওয়ার পর রাউটিংয়ের আগে ms-এ বিলম্ব।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>backgroundVolume</code></td>
+<td style="text-align:left"><code>number</code></td>
+<td style="text-align:left">ব্যাকগ্রাউন্ড অডিওর জন্য 0-100 স্কেলিং।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>routingType</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">'নোড অ্যাসাইন করুন', 'বাটন', অথবা 'ভেরিয়েবল'।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>routingConfig</code></td>
+<td style="text-align:left"><code>object</code></td>
+<td style="text-align:left">টাইপ-নির্দিষ্ট কনফিগারেশন (যেমন, বাটন তালিকা)।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>audioFiles</code></td>
+<td style="text-align:left"><code>object</code></td>
+<td style="text-align:left">স্থানীয়কৃত অডিও ফাইল ওভাররাইড (locale-key: path)।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>displayImages</code></td>
+<td style="text-align:left"><code>object</code></td>
+<td style="text-align:left">স্থানীয়কৃত ইমেজ ওভাররাইড।</td>
+</tr>
+</tbody>
+</table>
+<h3>ইন্টারফেসের রঙ</h3>
+<p>মোবাইল প্রিভিউতে ভিজ্যুয়াল থিম নিয়ন্ত্রণ করে।</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Property</th>
+<th style="text-align:left">Default</th>
+<th style="text-align:left">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>background</code></td>
+<td style="text-align:left"><code>#09090b</code></td>
+<td style="text-align:left">মূল স্ক্রিনের ব্যাকগ্রাউন্ড রঙ।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>highlights</code></td>
+<td style="text-align:left"><code>#00E5FF</code></td>
+<td style="text-align:left">প্রোগ্রেস বার এবং সক্রিয় অবস্থা।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>headings</code></td>
+<td style="text-align:left"><code>#FFFFFF</code></td>
+<td style="text-align:left">শিরোনাম এবং গুরুত্বপূর্ণ লেখার রঙ।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>text</code></td>
+<td style="text-align:left"><code>#A1A1AA</code></td>
+<td style="text-align:left">সেকেন্ডারি লেখা এবং স্ট্যাটাস তথ্য।</td>
+</tr>
+</tbody>
+</table>
+<h3>গ্লোবাল বাটন স্টাইলিং</h3>
+<p>অভিজ্ঞতার সমস্ত পছন্দের বাটনের জন্য শেয়ার করা স্টাইল।</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Property</th>
+<th style="text-align:left">Type</th>
+<th style="text-align:left">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>bgHex</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">ব্যাকগ্রাউন্ড রঙ।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>labelHex</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">লেখার রঙ।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>borderHex</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">বর্ডারের রঙ।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>borderWidth</code></td>
+<td style="text-align:left"><code>number</code></td>
+<td style="text-align:left">পিক্সেলে প্রস্থ।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>borderRadius</code></td>
+<td style="text-align:left"><code>number</code></td>
+<td style="text-align:left">পিক্সেলে কোণার ব্যাসার্ধ।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>padding</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">CSS প্যাডিং মান (যেমন, &quot;16px 24px&quot;)।</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>fontSize</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">ফন্টের আকার (যেমন, &quot;14px&quot;)।</td>
+</tr>
+</tbody>
+</table>
+<h3>সংস্করণ ইতিহাস</h3>
+<details open>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.28.04.15')">Schema v26.05.28.04.15 (সর্বশেষ)</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.05.28.04.15')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+পুনরাবৃত্তিমূলক বা নির্দিষ্ট সময়সূচী ব্যবহার করে এমন অভিজ্ঞতার জন্য কাস্টম IANA টাইমজোন (যেমন America/New_York) সংরক্ষণ করতে `projectTimezone` রুট প্রপার্টি চালু করা হয়েছে।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.26.11.17')">Schema v26.05.26.11.17</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.05.26.11.17')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+`waitForUserInput` রাউটিং কনফিগারেশন প্যারামিটার চালু করা হয়েছে, যা লেখকদের নোড এক্সিকিউশন অনির্দিষ্টকালের জন্য বিরতি দিতে সক্ষম করে যতক্ষণ না সুস্পষ্ট ব্যবহারকারীর ইন্টারঅ্যাকশন ক্রমটি সমাধান করে, এমনকি যদি প্রাথমিক মিডিয়া অ্যাসেট স্ট্রিমিং শেষ করে।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.26.05.05')">Schema v26.05.26.05.05</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.05.26.05.05')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+ইমেজ ক্যাপচার অগ্রাধিকার, JPEG কম্প্রেশন অ্যালগরিদম এবং আউটপুট পিক্সেল জ্যামিতি আকারের জন্য প্যারামিটারগুলি পরিচালনা করতে রুট কনফিগারেশনে `projectPhotoConfig` চালু করা হয়েছে। একটি নতুন `routingType: 'Photo'` প্রচার করা হয়েছে যা ক্যামেরা স্টেটগুলি নির্দেশ করতে এবং ক্যাপচারের পরে ব্যবহারকারীদের এগিয়ে নিয়ে যেতে সক্ষম। পূর্ববর্তী ক্যাপচার করা ছবিগুলিকে টার্গেট সিনে আঁকার জন্য ডাউনস্ট্রিম নোডগুলিতে `displayRecentNodePhotoId` রেফারেন্স ব্যবহার করে ডাইনামিক ডিসপ্লে সারফেসের বিকল্প যোগ করা হয়েছে।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.24.18.01')">Schema v26.05.24.18.01</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.05.24.18.01')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+বিশ্বব্যাপী `projectBarcodes` চালু করা হয়েছে, Node `routingType` অ্যারেতে `Barcode` যুক্ত করা হয়েছে এবং বারকোড রাউটিং সীমাবদ্ধতা যোগ করা হয়েছে।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.23.07.54')">Schema v26.05.23.07.54</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.05.23.07.54')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+`prelude` স্ট্যান্ডার্ড অ্যাক্ট কনফিগারেশন চালু করা হয়েছে এবং Node `routingType` অ্যারেতে `Wait for Scheduled Run` যুক্ত করা হয়েছে।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.22.04.10')">Schema v26.05.22.04.10</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.05.22.04.10')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+শারীরিক ইনস্টলেশনের জন্য টেলিমেট্রি ম্যাপিং (`projectGeofences`, `projectIBeacons`, `projectIBeaconUUID`) চালু করা হয়েছে এবং Geofence ও iBeacon মূল্যায়ন স্টেটগুলিকে আনুষ্ঠানিকভাবে সমর্থন করার জন্য নোড সংজ্ঞা প্রসারিত করা হয়েছে।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.20.05.26')">Schema v26.05.20.05.26</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.05.20.05.26')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+প্রোজেক্ট-স্তরের ক্লোজড ক্যাপশনিং সমর্থন (`projectCCEnabled`) এবং নোড-স্তরের অডিও VTT ফাইল রেফারেন্স (`audioVttFile`, `audioVttFiles`) চালু করা হয়েছে।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.20.05.15')">Schema v26.05.20.05.15</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.05.20.05.15')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+ইন্টারফেস `headings`-এর জন্য ডেডিকেটেড স্টাইল ম্যাপিং চালু করতে `projectTypography` স্কিমা প্রসারিত করা হয়েছে, সম্পূর্ণ ব্যাকওয়ার্ড কম্প্যাটিবিলিটি বজায় রেখে।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.20.03.34')">Schema v26.05.20.03.34</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.05.20.03.34')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+`localProjectDirectory` এবং `projectTypography` সেটিংস চালু করা হয়েছে। এই আপডেট এডিটরকে প্রোজেক্ট অ্যাসেটগুলির ফিজিক্যাল স্টোরেজ পাথ ট্র্যাক করতে সক্ষম করে এবং অভিজ্ঞতার জুড়ে ব্যবহৃত ফন্ট ফ্যামিলি ও ওজনগুলির উপর সুনির্দিষ্ট নিয়ন্ত্রণ প্রদান করে।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.19.05.15')">Schema v26.05.19.05.15</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.05.19.05.15')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+`End` রাউটিং টাইপ চালু করা হয়েছে। `End` বিকল্পটি অভিজ্ঞতার প্রবাহ বন্ধ করে দেয়, পরবর্তী কোনো নোডকে এক্সিকিউট হতে বাধা দেয়।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.19.03.45')">Schema v26.05.19.03.45</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.05.19.03.45')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+প্রসারিত স্টেট ম্যানেজমেন্ট। "Assign Node" ইভেন্টগুলির জন্য `routingConfig`-এর মধ্যে `variableName` এবং `variableValue` ফিল্ড চালু করা হয়েছে, যা নোডগুলিকে টার্গেট সিনে স্থানান্তরিত হওয়ার সময় গ্লোবাল ভেরিয়েবল সেট করতে সক্ষম করে।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.18.05.42')">Schema v26.05.18.05.42</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.05.18.05.42')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+সরলীকৃত রাউটিং মডেল। আরও ফোকাসড এবং নির্ভরযোগ্য ওয়ার্কফ্লো বজায় রাখার জন্য পরীক্ষামূলক 'Link to External' এবং 'End Sequence' টাইপগুলি সরানো হয়েছে। প্রতিটি নোডকে এখন স্পষ্টভাবে অন্য নোডে নিয়ে যেতে হবে অথবা বাটনগুলির মাধ্যমে ব্যবহারকারীর ইন্টারঅ্যাকশনের জন্য অপেক্ষা করতে হবে।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('2026.05.19')">Schema v2026.05.19</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('2026.05.19')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+ইনলাইন স্কিমা সংজ্ঞা। `$defs` এবং `$ref` ব্যবহার না করে একটি ইনলাইন, সম্পূর্ণ নেস্টেড সংজ্ঞা (Acts > Scenes > Nodes) প্রদান করার জন্য মূল JSON স্কিমা (`/public/schemas/`) রিফ্যাক্টর করা হয়েছে। এটি স্কিমা সিনট্যাক্সকে এর ধারণাগত শ্রেণিবিন্যাসের সাথে আরও ঘনিষ্ঠভাবে সারিবদ্ধ করে, সহজ পার্সিং এবং বৈধতা ওয়ার্কফ্লোর জন্য অ্যাবস্ট্রাকশন সরিয়ে দেয়।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('2026.05.18')">Schema v2026.05.18</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('2026.05.18')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+সম্পূর্ণ নেস্টেড শ্রেণিবিন্যাসে প্রধান স্থাপত্যগত পরিবর্তন। বর্ণনামূলক নোডগুলি এখন সরাসরি সিনগুলির মধ্যে থাকে, যা অ্যাক্টগুলির মধ্যে থাকে। এটি রিলেশনাল ইন্টিগ্রিটি সংরক্ষণ করে এবং জটিল প্রোজেক্টগুলির জন্য পার্সিং সহজ করে।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('1.2.0')">Schema v1.2.0</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('1.2.0')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+নোড ডিসপ্লে মিডিয়া এবং NodeButton লেবেলগুলির জন্য বহু-ভাষা সমর্থন (স্থানীয়করণ) প্রসারিত করা হয়েছে। স্থানীয়কৃত অ্যাসেটগুলি অনুপস্থিত থাকলে ডিফল্ট ভাষায় ফলব্যাক লজিক অন্তর্ভুক্ত।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('1.1.0')">v1.1.0</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('1.1.0')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+প্রোজেক্ট ব্যাকআপ মেটাডেটা (`interfaceColors`, `projectButtonStyling`, `projectIcon`) এবং ডাইনামিক বর্ণনামূলক রাউটিং টাইপগুলির জন্য সমর্থন যোগ করা হয়েছে। পুরোনো সংস্করণগুলি থেকে স্বয়ংক্রিয় আপগ্রেড পাথ অন্তর্ভুক্ত।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('1.0.0')">v1.0.0</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('1.0.0')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+ইন্টিগ্রেটেড হেল্প সাইট সমর্থন, কাস্টম বাটন স্টাইলিং কনফিগারেশন এবং ডাইনামিক ভেরিয়েবল-ভিত্তিক রাউটিং ম্যাপিং সহ প্রাথমিক উৎপাদন-প্রস্তুত স্কিমা।
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('0.8.0')">v0.8.0</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('0.8.0')" title="JSON স্কিমা প্রিভিউ করুন">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+শর্তসাপেক্ষ বর্ণনামূলক প্রবাহের জন্য `routingType: 'Variable'` এবং `variableMappings` কনফিগারেশন চালু করা হয়েছে।
+</details>
+
+        <div id="previewModal" class="preview-modal" onclick="if(event.target === this) closePreview()">
+            <div class="preview-content">
+                <button class="close-preview" id="preview-close-btn" onclick="closePreview()">Close</button>
+                <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem;">
+                    <h2 id="previewTitle" style="margin: 0; font-size: 1.25rem;">Schema Preview</h2>
+                    <div style="display: flex; background: var(--bg-hover); padding: 4px; border-radius: 6px; border: 1px solid var(--border);">
+                        <button id="tab-schema" class="tab-btn active" onclick="switchTab('schema')">Schema Definition</button>
+                        <button id="tab-example" class="tab-btn" onclick="switchTab('example')">JSON Data Example</button>
+                    </div>
+                </div>
+                <pre><code id="previewCode" style="font-size: 12px; line-height: 1.4;"></code></pre>
+            </div>
+        </div>
+    </main>
+
+    <footer class="section-nav">
+        <p id="copyright-text">&copy; 2026 Clever Adventure. All rights reserved.</p>
+    </footer>
+
+    <style>
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: var(--bg-card);
+            color: var(--primary);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+    </style>
+
+    <script>
+        const layoutTranslations = {
+            en: {
+                about: "About",
+                releaseNotes: "Release Notes",
+                howToUse: "How to Use",
+                schemas: "Schemas",
+                close: "Close",
+                schemaDefinition: "Schema Definition",
+                jsonDataExample: "JSON Data Example",
+                copyright: "© 2026 Clever Adventure. All rights reserved."
+            },
+            es: {
+                about: "Acerca de",
+                releaseNotes: "Notas de la versión",
+                howToUse: "Cómo usar",
+                schemas: "Esquemas",
+                close: "Cerrar",
+                schemaDefinition: "Definición de esquema",
+                jsonDataExample: "Ejemplo de datos JSON",
+                copyright: "© 2026 Clever Adventure. Todos los derechos reservados."
+            },
+            tr: {
+                about: "Hakkında",
+                releaseNotes: "Sürüm Notları",
+                howToUse: "Nasıl Kullanılır",
+                schemas: "Şemalar",
+                close: "Kapat",
+                schemaDefinition: "Şema Tanımı",
+                jsonDataExample: "JSON Veri Örneği",
+                copyright: "© 2026 Clever Adventure. Tüm hakları saklıdır."
+            },
+            hi: {
+                about: "बारे में",
+                releaseNotes: "रिलीज़ नोट्स",
+                howToUse: "उपयोग कैसे करें",
+                schemas: "स्कीमा",
+                close: "बंद करें",
+                schemaDefinition: "स्कीमा परिभाषा",
+                jsonDataExample: "JSON डेटा उदाहरण",
+                copyright: "© 2026 Clever Adventure. सर्वाधिकार सुरक्षित।"
+            },
+            fr: {
+                about: "À propos",
+                releaseNotes: "Notes de version",
+                howToUse: "Mode d’emploi",
+                schemas: "Schémas",
+                close: "Fermer",
+                schemaDefinition: "Définition du schéma",
+                jsonDataExample: "Exemple de données JSON",
+                copyright: "© 2026 Clever Adventure. Tous droits réservés."
+            },
+            bn: {
+                about: "সম্পর্কে",
+                releaseNotes: "রিলিজ নোট",
+                howToUse: "কিভাবে ব্যবহার করবেন",
+                schemas: "স্কিমাস",
+                close: "বন্ধ করুন",
+                schemaDefinition: "স্কিমা ডেফিনিশন",
+                jsonDataExample: "JSON ডেটা উদাহরণ",
+                copyright: "© 2026 Clever Adventure. সর্বস্বত্ব সংরক্ষিত।"
+            },
+            pt: {
+                about: "Sobre",
+                releaseNotes: "Notas de lançamento",
+                howToUse: "Como usar",
+                schemas: "Esquemas",
+                close: "Fechar",
+                schemaDefinition: "Definição de esquema",
+                jsonDataExample: "Exemplo de dados JSON",
+                copyright: "© 2026 Clever Adventure. Todos os direitos reservados."
+            },
+            de: {
+                about: "Über",
+                releaseNotes: "Versionshinweise",
+                howToUse: "Bedienungsanleitung",
+                schemas: "Schemas",
+                close: "Schließen",
+                schemaDefinition: "Schema-Definition",
+                jsonDataExample: "JSON-Datenbeispiel",
+                copyright: "© 2026 Clever Adventure. Alle Rechte vorbehalten."
+            },
+            ja: {
+                about: "概要",
+                releaseNotes: "リリースノート",
+                howToUse: "使用方法",
+                schemas: "スキーマ",
+                close: "閉じる",
+                schemaDefinition: "スキーマ定義",
+                jsonDataExample: "JSONデータ例",
+                copyright: "© 2026 Clever Adventure. All rights reserved."
+            },
+            ar: {
+                about: "حول",
+                releaseNotes: "ملاحظات الإصدار",
+                howToUse: "كيف تستعمل",
+                schemas: "المخططات",
+                close: "إغلاق",
+                schemaDefinition: "تعريف المخطط",
+                jsonDataExample: "مثال بيانات JSON",
+                copyright: "© 2026 Clever Adventure. جميع الحقوق محفوظة."
+            }
+        };
+
+        let currentVersion = null;
+        let currentTab = 'schema';
+        const dataCache = { schema: {}, example: {} };
+
+            
+        window.showPreview = async function(version) {
+            currentVersion = version;
+            currentTab = 'schema';
+            
+            const modal = document.getElementById('previewModal');
+            const title = document.getElementById('previewTitle');
+            
+            if (!modal || !title) return;
+
+            title.innerText = "v" + version + " Reference";
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            
+            await updatePreviewContent();
+        };
+
+        window.switchTab = async function(tab) {
+            currentTab = tab;
+            await updatePreviewContent();
+        };
+
+        async function updatePreviewContent() {
+            const code = document.getElementById('previewCode');
+            const tabSchema = document.getElementById('tab-schema');
+            const tabExample = document.getElementById('tab-example');
+
+            tabSchema.classList.toggle('active', currentTab === 'schema');
+            tabExample.classList.toggle('active', currentTab === 'example');
+
+            code.innerText = 'Loading...';
+
+            try {
+                if (!dataCache[currentTab][currentVersion]) {
+                    const path = currentTab === 'schema' 
+                        ? `/schemas/${currentVersion}.json`
+                        : `/schemas/${currentVersion}.sample-data.json`;
+                    
+                    const response = await fetch(path);
+                    if (!response.ok) throw new Error('File not found');
+                    const text = await response.text();
+                    dataCache[currentTab][currentVersion] = text;
+                }
+                code.innerText = dataCache[currentTab][currentVersion];
+            } catch (err) {
+                code.innerText = currentTab === 'schema' 
+                    ? `Schema definition for ${currentVersion} not available in /schemas/ directory.`
+                    : `Sample data for ${currentVersion} not available in /schemas/ directory.`;
+            }
+        }
+
+        window.closePreview = function() {
+            const modal = document.getElementById('previewModal');
+            if (modal) {
+                modal.classList.remove('open');
+            }
+            document.body.style.overflow = 'auto';
+        };
+    
+
+        function updateTheme() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const theme = urlParams.get('theme') || 'dark';
+            const lang = urlParams.get('lang') || 'en';
+            
+            document.body.className = 'theme-' + theme;
+            
+            if (lang === 'ar') {
+                document.documentElement.dir = 'rtl';
+            } else {
+                document.documentElement.dir = 'ltr';
+            }
+            
+            const logo = document.getElementById('logo');
+            if (theme === 'light') {
+                logo.src = '/weave-full-logo-light-theme.png';
+            } else {
+                logo.src = '/weave-full-logo-dark-theme.png';
+            }
+
+            // Apply translations to layout UI
+            const t = layoutTranslations[lang] || layoutTranslations['en'];
+            const ab = document.getElementById('nav-about');
+            if (ab) ab.innerText = t.about;
+            
+            const rn = document.getElementById('nav-release-notes');
+            if (rn) rn.innerText = t.releaseNotes;
+            
+            const hu = document.getElementById('nav-how-to-use');
+            if (hu) hu.innerText = t.howToUse;
+            
+            const sc = document.getElementById('nav-schemas');
+            if (sc) sc.innerText = t.schemas;
+            
+            const cl = document.getElementById('preview-close-btn');
+            if (cl) cl.innerText = t.close;
+            
+            const sd = document.getElementById('tab-schema');
+            if (sd) sd.innerText = t.schemaDefinition;
+            
+            const ex = document.getElementById('tab-example');
+            if (ex) ex.innerText = t.jsonDataExample;
+            
+            const cp = document.getElementById('copyright-text');
+            if (cp) cp.innerHTML = t.copyright;
+
+            // Append theme and lang to all links
+            document.querySelectorAll('a').forEach(link => {
+                const href = link.getAttribute('href');
+                if (!href) return;
+                
+                // Only modify relative/internal help links
+                if (href.startsWith('/help/') || href.startsWith('../') || href.startsWith('./') || link.hostname === window.location.origin) {
+                    try {
+                        const url = new URL(link.href, window.location.origin);
+                        let path = url.pathname;
+                        
+                        const validLangs = ['es', 'tr', 'hi', 'fr', 'bn', 'pt', 'de', 'ja', 'ar'];
+                        for (const l of validLangs) {
+                            if (path.startsWith(`/help/${l}/`)) {
+                                path = '/help/' + path.substring(`/help/${l}/`.length);
+                                break;
+                            }
+                        }
+                        
+                        if (lang !== 'en') {
+                            if (path.startsWith('/help/')) {
+                                path = '/help/' + lang + '/' + path.substring('/help/'.length);
+                            }
+                        }
+                        
+                        url.pathname = path;
+                        url.searchParams.set('theme', theme);
+                        url.searchParams.set('lang', lang);
+                        link.href = url.pathname + url.search;
+                    } catch (e) {
+                        // ignore
+                    }
+                }
+            });
+        }
+        
+        // Update on load
+        updateTheme();
+        
+        // Listen for message from parent app if embedded (optional)
+        window.addEventListener('message', (event) => {
+            if (event.data.theme) {
+                document.body.className = 'theme-' + event.data.theme;
+                const logo = document.getElementById('logo');
+                if (event.data.theme === 'light') {
+                    logo.src = '/weave-full-logo-light-theme.png';
+                } else {
+                    logo.src = '/weave-full-logo-dark-theme.png';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -3,7 +3,13 @@ layout: layout.njk
 title: Release Notes
 ---
 
-### Version 1.229.0 (Latest)
+### Version 1.231.0 (Latest)
+- **Multilingual Help Documentation Restoration**: Re-generated and synchronized the complete localized document suites (including index, user tutorials, specifications, and release notes) for French, Hindi, Japanese, Portuguese, and Turkish, completing 100% native documentation coverage across all 9 supported languages.
+
+### Version 1.230.0
+- **Reconstruction and Restoration of the Help Microsite**: Fully reconstructed and restored all localized pages for the Weave Help Microsite across all nine global languages (Arabic, Bengali, German, Spanish, French, Hindi, Japanese, Portuguese, and Turkish).
+
+### Version 1.229.0
 - **Help Microsite Language Synchronization**: Added native multi-language support to Weave's Help Microsite. The microsite now dynamically reads and adopts the editor's UI language.
 - **Multilingual Help Documentation**: Translated the entire documentation suite (index, "How to Use" guides, JSON Schema specifications, and latest version logs) into all nine supported global languages (Arabic, Bengali, German, Spanish, French, Hindi, Japanese, Portuguese, and Turkish).
 - **Early Client-Side Routing normalization**: Implemented early URL normalization inside the layout to route users to the appropriate language subfolders instantly based on URL query settings.

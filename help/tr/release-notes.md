@@ -1,0 +1,841 @@
+---
+layout: layout.njk
+title: Sürüm Notları
+---
+
+### Sürüm 1.230.0 (En Son)
+- **Yardım Mikro Sitesinin Yeniden İnşası ve Restorasyonu**: Weave Yardım Mikro Sitesi için dokuz küresel dildeki (Arapça, Bengalce, Almanca, İspanyolca, Fransızca, Hintçe, Japonca, Portekizce ve Türkçe) tüm yerelleştirilmiş sayfalar tamamen yeniden inşa edildi ve restore edildi.
+
+### Sürüm 1.229.0
+- **Yardım Mikro Sitesi Dil Senkronizasyonu**: Weave'in Yardım Mikro Sitesine yerel çoklu dil desteği eklendi. Mikro site artık düzenleyicinin kullanıcı arayüzü dilini dinamik olarak okumakta ve benimsemektedir.
+- **Çok Dilli Yardım Dokümantasyonu**: Tüm dokümantasyon paketi (dizin, "Nasıl Kullanılır" kılavuzları, JSON Şeması özellikleri ve en son sürüm günlükleri) desteklenen dokuz küresel dile (Arapça, Bengalce, Almanca, İspanyolca, Fransızca, Hintçe, Japonca, Portekizce ve Türkçe) çevrildi.
+- **Erken İstemci Tarafı Yönlendirme Normalizasyonu**: Kullanıcıları URL sorgu ayarlarına göre anında uygun dil alt klasörlerine yönlendirmek için düzen içinde erken URL normalizasyonu uygulandı.
+
+### Sürüm 1.228.0
+- **RTL (Sağdan Sola) Dil Simgesi Yansıtma**: Sağdan sola (RTL) modunda (Arapça) çalışırken, Eylem/Sahne seçici içindeki hiyerarşi ilerleme Chevron simgesi için otomatik yansıtma uygulandı. Bu, özel düzenler için doğru yapısal okumayı sağlar.
+
+### Sürüm 1.227.0
+- **Kapsamlı Küresel Çeviri Kapsamı**: 9 hedef dilin (Arapça, Bengalce, Almanca, İspanyolca, Fransızca, Hintçe, Japonca, Portekizce ve Türkçe) tamamı için çeviriler tamamlandı. Weave Düzenleyici'deki her kullanıcı arayüzü dizisi ve öğesi, düğüm kenar çubuğu özellikleri paneli ve stil yapılandırmaları dahil olmak üzere %100 yerelleştirildi.
+- **Otomatik Çeviri Hattı**: Sandbox ücretsiz katman hız sınırlarına takılmadan eksik/aynı anahtar boşluklarını gidermek için iyileştirilmiş bir tek istekli çeviri hattı başarıyla çalıştırıldı.
+
+### Sürüm 1.226.0
+- **Evrensel Karşılama Ekranı Yerelleştirmesi**: **Geri Yükle** tetikleyici anahtarlarının ve uygulama alt başlıklarının desteklenen on küresel dilin tamamında %100 çevrilmesini sağlayarak Karşılama ekranındaki yerel doğrulama boşlukları giderildi.
+- **Otomatik Yerelleştirme Doğrulama Şeması**: `src/locales/schema.json` adresinde birleşik bir referans şeması oluşturuldu ve çevirilerin katı bir şekilde senkronize edilmesini garanti etmek için ön yapı/test paketine gömülü `scripts/test-locales.js` adresinde otomatik bir kontrol hattı tanıtıldı.
+
+### Sürüm 1.225.0
+- **Dil Genişletilebilirlik Çerçevesi**: Eksik dil profilleri (Fransızca, Almanca, Japonca, Portekizce, Bengalce) yeniden dolduruldu ve yerel kullanıcı arayüzü çevirilerinin öncelikli olmasını sağlayan sağlam bir yedekleme sistemi uygulandı.
+- **Arapça Çeviri Genişletmesi**: RTL mekanizmaları aktifken sürükleyici bir deneyim sağlamak için Arapça yerelleştirme sözlüğü yüzün üzerinde etkileşimli kullanıcı arayüzü bileşenini, komutu, uygulama arayüzünü ve bağlamsal iş akışı ipuçlarını kapsayacak şekilde genişletildi.
+
+### Sürüm 1.224.0
+- **Yer Tutucu Çeviri Anormallikleri Giderildi**: Birden fazla çerçeve ile oluşturulmuş yerelleştirme profilinin (Fransızca, Almanca, Portekizce, Japonca, Bengalce) çevrilmemiş İngilizce yer tutucu sözlükleri içerdiği ve bu durumun kullanıcı arayüzünün seçildiğinde yanlış bir şekilde yanıt vermiyormuş gibi görünmesine neden olduğu bir sorun tespit edildi. Saf operasyonel tutarlılığı sağlamak için bu eksik dil profilleri seçiciden temizlendi.
+- **Genişletilmiş Arapça (ar) Profili**: Arapça dize sözlüğü önemli ölçüde genişletildi; temel Uygulama Arayüzü menüleri ve Düzenleyici arayüzleri için ham şema yer tutucuları yerel çevirilerle değiştirildi.
+
+### Sürüm 1.223.0
+- **Koşullu RTL Desteği ve Arapça Entegrasyonu**: Sabit kodlanmış belge düzeyi `dir="rtl"` özelliği kaldırıldı. Yalnızca RTL dilleri (örneğin Arapça) seçildiğinde kullanıcı arayüzü katmanını uygun şekilde çeviren dinamik belge yönü değerlendirme mantığı uygulandı.
+- **Dil Genişletilebilirliği**: Arapça ('ar'), platformun ayarlar açılır menüsünden resmi olarak seçilebilir bir arayüz dili olarak entegre edildi.
+- **Düğüm Geometrisi ve Bağlantı Matrisi Çevirme**: RTL modları için tuval motoruna programatik matris ölçeklendirme (`scaleX(-1)`) uygulanarak kenar işleme denklemleri ve mutlak bağlantı çapası kaplamaları geliştirildi; böylece yapısal Düğüm bağlantı çizgilerinin ve başlat/durdur simgesi yerleşimlerinin satır içi akışla mükemmel bir şekilde eşleşmesi sağlandı.
+
+### Sürüm 1.222.0
+- **Kapsamlı RTL Dil Desteği**: Temel düzen motoru, Sağdan Sola (RTL) yapısal yansıtmayı yerel olarak destekleyecek şekilde yeniden düzenlendi. Tüm sabit kodlanmış yönsel stiller (kenar boşlukları, dolgu, sol/sağ konumlandırma, nesne ölçeklendirme, yuvarlatılmış köşeler ve mutlak yerleşim), modern CSS mantıksal özelliklerine (`margin-inline-start`, `inset-inline-start`, `text-start`, `text-end` vb.) dönüştürüldü. İstenmeyen yansıtmayı önlemek için dalga formu medya oynatıcıları gibi yönsel varlıklar için LTR kilidi yapılandırmaları uygulandı. Küresel çeviri sınırlarını değerlendirmek için belge kabuğunda `dir="rtl"` zorunlu kılındı.
+
+### Sürüm 1.221.0
+- **Kapsamlı Küresel Çeviriler Yeniden Çevrildi**: İlk çerçeve iskeletindeki varsayılan İngilizce yer tutucuların yerini alacak ve yerel doğruluk sağlayacak şekilde 6 yeni dil dosyasının (Fransızca, Almanca, Portekizce, Japonca, Hintçe ve Bengalce) tamamı sıfırdan yeniden çevrildi.
+
+### Sürüm 1.220.0
+- **i18n Yeniden Düzenlemesi**: Yerelleştirme sistemi, hepsini tek bir devasa `i18n.ts` dosyasında toplamak yerine, `src/locales/` dizini içindeki ayrı `.json` dosyalarından dil sözlüklerini bağımsız olarak yükleyecek şekilde yeniden düzenlendi; bu da yükleme performansını ve modülerliği önemli ölçüde artırdı.
+
+### Sürüm 1.219.0
+- **Kapsamlı Küresel Çeviri Desteği**: Yerelleştirilmiş arayüz desteği, 6 yepyeni dil eklenerek genişletildi: Hintçe (हिन्दी), Fransızca (Français), Bengalce (বাংলা), Portekizce (Português), Almanca (Deutsch) ve Japonca (日本語). 400'den fazla kullanıcı arayüzü anahtar sözlüğü, yüksek kaliteli toplu yerelleştirme teknikleri kullanılarak tamamen çevrildi, çeviri şemaları güncellendi ve ayarlar açılır menüsüne seçenek öğeleri eklendi.
+
+### Sürüm 1.218.0
+- **Açık/Koyu Mod Araç İpucu Çevirileri**: Kayan açık/koyu mod değiştiricisinin araç ipuçları için dinamik çeviriler eklendi ("Switch to Light Mode" -> "Cambiar a modo claro"/"Açık Moda Geç" ve "Switch to Dark Mode" -> "Cambiar a modo oscuro"/"Karanlık Moda Geç"), İngilizce, İspanyolca ve Türkçe dil paketleri ve çeviri betikleri genelinde güncellendi.
+
+### Sürüm 1.217.0
+- **Duyarlı Oynat Düğmesi Genişlik Ayarı**: Aktif Çalıştır/Durdur düğmesindeki sabit `w-[76px]` stili, dinamik yatay dolgu `px-4` ve güvenli minimum genişlik `min-w-[76px]` ile değiştirildi. Bu, oynat/durdur etiketlerinin herhangi bir görüntü taşması veya tasarım bozulması olmadan temiz bir şekilde genişlemesine ve yerelleştirilmiş dil çevirisi varyasyonlarına (daha uzun Türkçe veya İspanyolca karşılıklar gibi) uyum sağlamasına olanak tanıdı.
+
+### Sürüm 1.216.0
+- **Solan Ses Seçenekleri Çevirisi**: Türkçe dil paketi ve ilgili manuel çeviri betikleri içinde ses başlatma/bitirme geçiş seçenekleri ("Fading-In" için "Yavaşça Belirme" ve "Fading-Out" için "Yavaşça Silinme") düzeltildi ve tamamen çevrildi; böylece döngü solma seçenekleri için standart çoklu dil desteği tamamlandı.
+
+### Sürüm 1.215.0
+- **Hiyerarşi Açılır Menüsü Çeviri Entegrasyonu**: Hem aktif görünüm durumu ekranında hem de iç açılır menü seçenek listelerinde kalıcı Perde (Act) ve Prelüd (Prelude) etiketleri için dinamik çeviriler eklendi. Perde etiketleri ve Prelüd başlıkları artık İspanyolca (Acto/Preludio) ve Türkçe (Perde/Prelüd) dillerine dinamik olarak sorunsuz bir şekilde çevrilerek tamamen senkronize edilmiş yerelleştirilmiş bir deneyim sunuyor ve sabit kodlanmış kalıntıları ortadan kaldırıyor.
+
+### Sürüm 1.214.0
+- **Sahne Ayarları Modal Yerelleştirmeleri**: Perde ve Sahne Özellikleri yapılandırma modalı içindeki kalan son etiketler ("Label" -> "Etiqueta"/"Etiket", "Start" -> "Inicio"/"Başlangıç" ve "End" -> "Fin"/"Bitiş") İngilizce, İspanyolca ve Türkçe dil paketleri genelinde tamamen çevrildi. Modal başlıkları, bağlama ve seçilen dile bağlı olarak doğru yerelleştirilmiş sürümleri ("Act Settings", "Scene Settings") görüntüleyecek şekilde standartlaştırıldı ve çevrildi.
+
+### Sürüm 1.213.0
+- **Yüksek Görünürlüklü Zaman Seçici Simgeleri (Koyu Mod)**: Takvimler ve Saatler için düşük kontrastlı koyu mor simgeler, parlayan camgöbeği/vurgu (`text-secondary`) Lucide simgeleriyle değiştirildi. Başlangıç/bitiş aralığı zaman alanları, satır içi saat göstergeleri gömülerek, yerel tarayıcı takvim açılır pencereleri için dinamik modern `colorScheme: dark` mantığı uygulanarak ve yerel WebKit göstergeleri özel bir yüksek kontrastlı filtre ile şekillendirilerek standartlaştırıldı.
+
+### Sürüm 1.212.0
+- **Üst Menü Çubuğu Arka Plan Rengi Eşleşmesi**: Üst başlık menü çubuğunun arka plan rengi, koyu moddaki sütun adım başlıklarının arka plan rengiyle mükemmel bir şekilde eşleşecek şekilde ayarlandı ve daha birleşik ve kesintisiz bir koyu mod çalışma alanı görünümü oluşturuldu.
+
+### Sürüm 1.211.0
+- **Kapsamlı Küresel Kullanıcı Arayüzü Çevirisi ve Yerelleştirme**: Tüm aktif düzenleyici görünüm durumları ve panellerinde uluslararasılaştırma kapsamı tamamlandı. Düğüm düzenleyici sekmelerindeki, standart/özel yerel dosya seçimi girişlerindeki ve "Çalıştır/Durdur" oynatma durumu iş akışı düğmelerindeki sabit kodlanmış metin öğeleri yerelleştirildi. Arka plan döngü uzunluğu uyuşmazlıkları için çevrilmiş doğrulama uyarı mesajları eklendi ve "Ses" (Audio), "Düğüm ID" (Node ID), "Yok" (None) ve "Temizle" (Clear) için Türkçe yerel çeviri anahtarları düzeltilerek eksiksiz, yerel bir deneyim sağlandı.
+
+### Sürüm 1.210.0
+- **Zamanlama için Yerelleştirilmiş Hafta İçi Kısaltmaları**: Yinelenen zamanlama kural setlerinde yerelleştirilmiş hafta içi günleri için güçlü destek eklendi; hafta içi etiketleri ve kısaltmaları için İngilizce, İspanyolca ve Türkçe dillerinde tam çeviri sözlüğü eşlemeleri uygulandı. Bu, sabit kodlanmış İngilizce gün adları listesi oluşturma işleminin yerini, seçilen sistem diliyle eşleşen dinamik olarak çevrilmiş terimlerle değiştirdi.
+
+### Sürüm 1.209.0
+- **Kapsamlı Proje Sorunu Yerelleştirmeleri**: Proje sorunu raporlama kontrollerindeki (eksik döngü göstergeleri, ses formatı hataları, barkod yönlendirme, iBeacon uuid geçerliliği ve boş açıklama uyarılarını kapsayan) tüm sabit kodlanmış metin dizeleri, parametre enterpolasyonu ile `i18n`'den çekilen tamamen yerelleştirilmiş dinamik çeviri anahtarlarıyla değiştirildi.
+- **Yerelleştirilmiş Yakınlık Etiketleri ve Önekleri**: Sabit kodlanmış düğüm önek etiketleri (örneğin, arama sonuçlarında `'Node '`) ve yakınlık göstergeleri (iBeacon yönlendirme panellerinde `'Immediate'`, `'Near'`, `'Far'`, `'Unknown'`), İngilizce, İspanyolca ve Türkçe sözlükleri genelinde dinamik yerelleştirme anahtarlarıyla değiştirilerek uluslararasılaştırma kapsamı tamamlandı.
+
+### Sürüm 1.208.0
+- **Kapsamlı İspanyolca ve Türkçe Yerelleştirme Sözlüğü**: Hem İspanyolca (`es`) hem de Türkçe (`tr`) sözlüklerindeki tüm çıkarılmış `ui.*` çeviri anahtarları (340'tan fazla giriş) tamamen dolduruldu. Bu, Karşılama ekranından veya Uygulama Ayarlarından dilleri değiştirirken, Weave Düzenleyici'nin kullanıcı arayüzünün tamamının İngilizceye geri dönmek yerine seçilen dilde sorunsuz bir şekilde oluşturulmasını garanti eder.
+
+### Sürüm 1.207.0
+- **Güçlü i18n Çeviri Temizliği**: Çeviri kancası çağrıları, React'in işleme yaşam döngüsü kurallarına kesinlikle uyacak şekilde yeniden yapılandırıldı. Çalışma zamanı React kanca ihlali hatasını tamamen çözmek için alt rutinler, döngüler, eşlemeler ve liste geri aramaları içindeki iç içe veya koşullu kanca kayıtlarını temiz bir şekilde değiştirmek üzere `src/i18n.ts` içinde modül düzeyinde dışa aktarılan küresel/tekil bir `t` çeviri yardımcısı çıkarıldı.
+
+### Sürüm 1.206.0
+- **Evrensel Yerelleştirmeler**: Weave düzenleyici arayüzündeki 450'den fazla statik metin dizesi (karmaşık alt bileşenler ve modallar dahil), i18n yerelleştirme motoru aracılığıyla sistematik olarak çıkarıldı, anahtarlara bağlandı ve ilişkilendirildi; böylece çeviri yetenekleri sadece Karşılama ekranının ötesine, küresel olarak genişletildi.
+
+### Sürüm 1.205.0
+- **Ayarlar Kullanıcı Arayüzü Düzeni**: Dengeli ve simetrik bir arayüz sağlamak için Proje Ayarları sütunlarının genişliği eşitlendi.
+
+### Sürüm 1.204.0
+- **Karakter Yapılandırması Kullanıcı Arayüzü İyileştirmesi**: Düzenleyici düzenini optimize etmek için Karakter kurulum bloğu, Görünen Ad ve Karakter Kimliği girişlerini ilk satırda yan yana yerleştirecek şekilde yeniden tasarlandı.
+- **Görsel Karakter Motoru Eklemeleri**: Karakter kimliklerini, görünen adları ve kaynak dizinleri tanımlamak için kullanıcı arayüzü yapılandırma öğeleri dahil olmak üzere karakter görsel sistemleri için güçlü destek tanıtıldı.
+- **VTT Karakter Simülasyon Kaplaması**: Temel kapalı altyazı ayrıştırma algoritması, `.vtt` ipuçlarından gömülü JSON meta verilerini doğru bir şekilde çıkarmak için yeniden düzenlendi; Mobil Önizleme oluşturucusunun üzerinde uygun şekilde konumlandırılmış, yansıtılmış ve ölçeklendirilmiş `CharacterCue` bileşenleri oluşturularak dinamik metinsel altyazı, görüntüleme yolunun dışına, üst yarım küreye temiz bir şekilde kaydırıldı.
+
+### Sürüm 1.202.0
+- **Koyu Mod Kenarlık ve Renk Standardizasyonu**: Koyu moddaki çeşitli yüksek kontrastlı kenarlıklar ve ayırıcılar, çalışma alanının diğer kısımlarıyla eşleşen şık bir kömür grisi kenarlık kullanacak şekilde yeniden düzenlendi; üst başlık menüsünün, değişiklik geçmişinin, proje sorunları ekranının, açılır pencerelerin ve tabloların önceki beyaz çizgilerinin yerini aldı.
+- **Değişkenler Tablosu Estetik İyileştirmesi**: Değişkenler modalı içindeki yüksek kontrastlı beyaz satır çizgileri, uyumlu, yarı saydam kömür rengi kenarlıklarla değiştirildi. Değişken değer girişleri için hücre metni stili, standart mordandan canlı, parlak bir camgöbeğine (`text-cyan-400`) değiştirildi; bu, açık mod camgöbeği stiliyle eşleşti ve mor sütun çizgisi efekti kaldırıldı.
+- **Gelişmiş Tipografi Seçim Kontrolleri**: Etkileşimli yazı tipi seçme bileşenleri için özel tema sarmalayıcıları yapılandırıldı; koyu modda Google yazı tipi seçenekleri, uyumlu bir arduvaz-siyah zemin ve kömür rengi kenarlıklarla oluşturuldu.
+
+### Sürüm 1.201.0
+- **Modal Stil Standardizasyonu**: Temel iletişim kutuları (`AppearanceModal`, `HierarchyModal`, `PropertiesModal` ve `VariablesModal`), son derece birleşik, ayırt edici bir tasarım şartnamesine uyacak şekilde yeniden düzenlendi. Konteyner arka planları, yüksek kontrastlı kenarlıklar, arama girişleri, arka plan kaplamaları, eylem satırı altbilgileri, kapatma kontrolleri ve duyarlı görsel dolgu standartlaştırıldı.
+- **Hedef Yönlendirme Boşluk İyileştirmesi**: Şık bir görsel profil oluşturmak için `TargetRoutingModal` başlık segmentinin dolgusu ve yüksekliği `p-6`'dan `p-4`'e düşürüldü.
+
+### Version 1.200.0
+- **Arrowhead Removal**: Removed the SVG arrowhead definitions and path-end references from connection edges to clarify visual noise, relying entirely on the modern dash offset animations to show layout direction flow.
+
+### Version 1.199.0
+- **Active Execution Button Transitions**: Prevented the preview language selection button from being hidden during workflow execution. It is now kept in a disabled, styled state that matches the Stop button's solid red hue, with its interactive dropdown behavior deactivated, while possessing synchronous, unified high-brightness hover states.
+
+### Version 1.198.0
+- **RUN Button Icon Color Fix**: Set the "RUN" button icon color to white to ensure contrast consistency with the button text over gradient backgrounds.
+
+### Version 1.197.0
+- **Wave Audio Player Re-rendering Fix**: Memoized the `WaveAudioPlayer` component with a custom comparison function as well as stabilized tooltip event listener dependencies. This avoids unneeded re-renders and re-instantiations of the custom audio element's shadow DOM when moving the cursor in the workspace, fully resolving the disappearing waveform issue.
+
+### Version 1.194.0
+- **State Selection History Race-Condition Fix**: Decoupled the selection history tracker's conditional trigger array from rapidly updating `selectionHistory` and `historyIndex` states by wrapping them in stable `useRef` reference containers. This eliminates render phase state mismatches and comprehensively resolves the `Maximum update depth exceeded` infinite callback cycle.
+
+### Version 1.193.0
+- **Selection History Render-Loop Fix**: Modified the selection-history tracking logic in the primary editor to extract conditional state changes and navigation indexes out of rendering updaters. This resolves a critical `Maximum update depth exceeded` infinite render-loop bug during node interactions.
+
+### Version 1.192.0
+- **Active Node Connection Visibility**: Increased the default opacity of edges originating from nodes awaiting button triggers or variable inputs to a high-contrast `0.7` level. This guarantees outstanding visibility against both light and dark canvas backgrounds before pathways are resolved.
+
+### Version 1.191.0
+- **Seamless Flow Animation**: Refined the CSS keyframes for the slowly animated dashed overlay on execution edges, aligning the `stroke-dashoffset` translation exactly to the length of the dash pattern to perfectly loop without visual reset artifacts.
+
+### Version 1.190.0
+- **Active Node Execution Border Styling**: Replaced the previous blue execution border styling on the active node during flow playback with the standardized purple primary brand theme (`border-primary`). This provides visual consistency matching the active connection paths.
+
+### Version 1.189.0
+- **Edge Dynamics Refinement**: Standardized workflow playback connection widths to a consistent, crisp 1.5px to prevent size changes on active pathways.
+- **Background Integrity**: Ensured the lower layer (original) edge stays clean and solid instead of turning dashed during playback execution, preventing redundant stacked dashed lines.
+- **Top Flow Overlay Contrast**: Significantly boosted the brightness and color saturation filters on the animated flowing dashed overlay to yield high-contrast, beautiful readability in both light and dark themes.
+
+### Version 1.188.0
+- **Animated Flow Overlays**: Added an identical, beautifully animated dashed overlay on top of every connection pathway. Implemented a very slow, forward-moving marquee dash animation to gracefully suggest live signal flow in the direction of the edge.
+- **Enhanced Overlay Contrast**: Styled the animated flow layers with enhanced brightness filters and custom color saturations to preserve rich contrast against both dark and light workspace themes.
+
+### Version 1.187.0
+- **Visual Edge Directionality**: Implemented high-contrast, subtle directional arrowheads (chevrons) pointing into the left edge of each target card. Standardized styling context inheritance so chevrons naturally map to connection colours and transition states (matching highlights, execution tracks, and opacity levels).
+
+### Version 1.186.0
+- **Settings Modal & Localization**: Implemented a global application settings modal, accessed directly via a new "Settings" button on the primary Welcome Screen.
+- **Application Localization**: Added a scalable language localization engine `i18n.ts` utilizing `localStorage` to persist user choices across sessions. The Welcome screen and Settings modal are fully localized, launching with support for English (Default), Spanish, and Turkish language mapping.
+
+### Version 1.182.0
+- **Design System Integration (Core Editor)**: Migrated the core editor application UI to seamlessly align with the latest Weave Design System properties out of `DESIGN.md`.
+- **Typography Swap**: Introduced the Comfortaa, Source Sans 3, and Outfit typography scale across the editor suite. Kept JetBrains Mono strictly for technical code/data representations inside the flow builder and JSON visualizations.
+- **Palette Unification**: Implemented the dark-oriented Weave color system. Updated background/panel base colors to deep navy and off-whites. Exchanged the deprecated generic cyan accents with targeted brand highlights of Violet (`#8039FA`), Weave Cyan (`#69C9C3`), and Ocean Blue (`#18A6D4`). Buttons were elevated to utilize the official Weave linear CTA gradient class (`button-primary`).
+
+### Version 1.181.0
+- **Help Microsite Redesign**: Overhauled the Help Microsite (`/help/*`) to align with the new Weave Design System. Introduced a refined typography scale (Comfortaa, Source Sans 3, Outfit) and a unified, immersive dark-first color palette.
+- **Consultative Messaging Update**: Rewrote the "About Us" and "How to Use" pages to reflect Weave's core design thesis: "People + place + story + sound = shared adventure." Replaced generic SaaS terminology with professional experience design language, emphasizing real-world immersion over screen-time. 
+- **Expanded How to Use Guide**: Restructured the experience workflow instructions sequentially for new creators. Added comprehensive contextual notes detailing the 'why', possibilities, and functional limitations for each primary UI element in the platform.
+
+### Version 1.180.0
+- **Resolved Duplicate Timezone Element Keys**: Fixed a React rendering bug where duplicate keys (e.g., `America/Los_Angeles`, `America/New_York`, etc.) inside the timezone selection dropdown caused duplicate key react warnings and potential rendering inconsistencies by generating unique element keys combining their identifier value and index.
+
+### Version 1.179.0
+- **Unified Header Spacing & Layout Consistency**: Resolved nested flex containers and empty element layout double gaps. Flattened the right header section elements into a single-level layout, ensuring perfectly consistent, symmetric 16px (`mx-4` equivalent) visual spacing on both sides of each primary divider relative to adjacent control icons under all configurations.
+
+### Version 1.178.0
+- **Restored Header Divider**: Restored the high-contrast vertical divider to the left of the Variables icon to separate the right control section cleanly from the selector, using exactly symmetric `mx-4` spacing that mirrors the search icon's divider to maintain balanced grid layouts.
+
+### Version 1.177.0
+- **Repositioned Visual Action Badges**: Repositioned the Help icon to group with the command shortcuts overlay trigger in the bottom-left of the workspace overview, and moved the light/dark mode switch icon to the bottom-right viewport overlay. This effectively removes the redundant vertical divider from the workspace top-header bar.
+- **Visual Button Standardization**: Standardized the Help, command (⌘), and dark-mode action overlays to share matching circular border, background transit-colors, hover micro-interactions, active scaling, and shadow states.
+
+### Version 1.176.0
+- **"Next Scene" Routing Availability Filter**: Hides or disables the "Next Scene" option in the "Assign Node" configuration if there is no subsequent scene in the acts and scenes structure of both Individual and Group projects.
+- **Improved Variable and Buttons Routing for Individual Projects**: Fixed a bug where targeting nodes of other scenes was restricted due to local workspace node filtering. Now, Individual Projects correctly support routing from Variables and Buttons select dropdowns to any starting node of other scenes across the entire project, matching standard Assign Node behavior.
+
+### Version 1.175.0
+- **Unified Node Selection Scaling**: Improved workflow decorators (Run buttons, End icons, outside-scene jump triggers) to transition and scale dynamically in perfect unison with selected node cards, eliminating disjointed layouts during selection transitions.
+
+### Version 1.174.0
+- **Node ID Uniqueness on Import**: Fixed an issue where creating new nodes after importing a project would result in duplicate IDs. The system now correctly evaluates all nested node IDs from the imported acts and scenes schema to properly resume the ID counter.
+
+### Version 1.173.0
+- **Resolved Key Collisions**: Fixed React console warnings about non-unique keys in list items, particularly within the hierarchy and scene reordering components, by ensuring keys are uniquely namespaced where needed.
+
+### Version 1.172.0
+- **Project Structure Integrity & Context Isolation**: Fixed an issue where the Project Type (Individual vs. Group setting mode) was leaking and persisting globally across different projects in the workspace. Explicitly integrated `projectType` into the exported JSON project specifications, the standard LocalStorage backups, the data migration pipeline, and sample project loader routines. This guarantees that starting or loading individual as well as group projects isolation remains perfectly encapsulated within each specific project definition.
+
+### Version 1.169.0
+- **Comprehensive Database Timezones in Dropdown**: Configured the dropdown to read from a newly modeled complete JSON database containing 108 timezone definitions with precise, up-to-date UTC hour/minute offset labels. This completely overrides the simplified timezone list and ensures full coverage of global zones.
+
+### Version 1.168.0
+- **Project Timezone Selection and Schema Integration**: Introduced project-scoped timezone configuration directly within the Project Settings panel. This timezone dropdown conditionally appears following the Event Schedule selection when 'Recurring' or 'Specified times' is selected, defaulting to 'New York, NY (EST/EDT)'. It is saved as part of the project-specific configuration without leaking between different projects.
+- **Automated Schema Transition & Backup Snapshotting**: Promoted the project definition schema to version `26.05.28.04.15` and implemented a robust data migration pathway starting from preceding schemas. Constructed a matching sample project backup and a detailed documentation record of the updated timezone attributes on the help site.
+
+### Version 1.167.0
+- **Choice Button Loopback & Re-entry Freshness**: Fixed an issue where returning to a previously visited decision node via loopback routing would display choice buttons as pre-selected/pre-highlighted or auto-advance on the stale path assignment. The engine now dynamically purges cached decisions and paths for the target node upon execute entry, ensuring clean interaction presentation on repeats.
+
+### Version 1.166.0
+- **Tooltip Positioning Fix**: Updated the "Jump Outside Scene" routing tooltip to be right-aligned (`right-0`) and added a maximum width (`maxWidth: '200px'`) instead of a minimum width, preventing the tooltip from becoming obstructed or clipping across workspace boundaries.
+
+### Version 1.165.0
+- **Dynamic Workflow Start and Refined Indicator Layout Positioning**: Upgraded the Start Workflow indicator logic to dynamically resolve the absolute first node when the Prelude act is disabled/bypassed (evaluating elements of Act 1 instead). Adjusted the Start indicator positioning off-axis to `left-[-32px]` to completely avoid overlapping or obstructing node metadata, titles, or description text.
+
+### Version 1.163.0
+- **Start of Workflow Left-Hand Indicators**: Added a green Start indicator on the left side of the first node of the project (the node with columnIndex 0 in the first scene of the first act). The indicator features an ambient pulsing Play icon centered inside a green-accented background to clearly denote the entry point of the project workflow.
+
+### Version 1.162.0
+- **Visual Cross-Scene Routing Teleportation & Workflow End Indicators**: Added persistent 32x32 visual circles centered over the right edge connection anchor of all Node Cards. Inter-scene jump targets render a responsive Cyan arrow-teleport icon equipped with custom metadata hover-cards details (Act, Scene, Node) and click-to-teleport capabilities. Workflow Terminals (End types) show an ambient red Stop icon (filled Octagon) to mark workflow completion bounds clearly.
+
+### Version 1.161.0
+- **Comprehensive Clever Adventure Branding Translation**: Completely re-branded any lingering occurrences of "Weave Interactive" or "weave-interactive.com" to "Clever Adventure" and "CleverAdventure.com" respectively across global workspace document templates, active project databases, sample presets, and historical schema definitions.
+
+### Version 1.160.0
+- **Flexible End Routing Node Configuration**: Enabled full visual support for setting the "End" routing type on any node when working on "Individual" experience projects. Group experience projects retain their traditional logic, where only the final node in the last step of the last act can be designated as an "End" type.
+
+### Version 1.159.0
+- **Precise Draggable Collision/Shifting System**: Optimized node shift logic to only move vertical nodes when actively dragging a card on top of an existing node in the workspace. Prevents unnecessary movements when hovering over empty space or triggering right-click actions on vacant column dropzones.
+
+### Version 1.158.0
+- **Capitalized Project Settings Heading Labels**: Styled the active project type labels ("GROUP" and "INDIVIDUAL") inside the Project Settings panel header as uppercase to align perfectly with the panel heading's display-text treatment.
+
+### Version 1.157.0
+- **Resolved NPM CI Build Error & Lockfile De-sync**: Completely wiped isolated overrides and cleanly regenerated `package-lock.json` from scratch. The system now retrieves the upstream `node-domexception` artifact securely over standard remote origins, eliminating relative internal path resolution bugs blocking `npm ci` executions across CI deployments.
+
+### Version 1.156.0
+- **Attempted Lockfile Sync**: Synchronized devDependencies.
+
+### Version 1.155.0
+- **Resolved Remote Build Lockfile Conflict**: Downgraded the local override mock package `node-domexception` configuration (in `dummy-domexception`) from `1.0.1` to `1.0.0` ensuring absolute internal consistency with transitive requirements resolving within `package-lock.json`, to unblock remote build pipelines (`npm ci`).
+
+### Version 1.154.0
+- **Hardened Local Overrides for Off-Platform Clean Builds**: Configured the relative overridden package `node-domexception` (`file:./dummy-domexception`) as a proper local `devDependency` in `package.json`. This registers it under root-level packages in `package-lock.json`, correcting the lockfile structure to resolve build server failures with `npm ci` on Cloudflare and outside environments.
+
+### Version 1.153.0
+- **Resolved Sync Build Failures (Missing node-domexception)**: Synchronized local override dependencies and reinstalled the dependency tree to update `package-lock.json` with the local custom `node-domexception` configuration, restoring seamless automated and clean builds (`npm ci`) on deployment pipelines and remote containers.
+
+### Version 1.152.0
+- **Resolved Re-render Infinite Loop (Maximum Update Depth Exceeded)**: Implemented a robust state completion tracking reference (`completionTriggeredRef`) inside the simulator container `MobilePreview`. This ensures auto-choice routing and transition side-effects (such as those for `Buttons`, `Photo`, `Barcode`, `Geofence`, and `iBeacon` routing types) fire exactly once when a node's duration countdown expires, preventing duplicate timeouts from queuing up during high-frequency (60Hz) frame ticks. Additionally, refactored inline props on the preview component into stable React `useCallback` handles in the parent `App` component.
+
+### Version 1.151.0
+- **Resolved Erroneous Button Pre-selection in Mobile Preview**: Fixed a selective-binding comparison issue where button routing paths could erroneously show as pre-selected because both unassigned button endpoints (`btn.nextNodeId`) and unresolved execution paths initialized to `undefined` (evaluating `undefined === undefined`). Added explicit check for resolved paths definition to ensure no option is highlighted by default before user interaction.
+
+### Version 1.150.0
+- **Distinguished Path Geometries for Adjacent and S-Curved Steps**: Refined visual pathways to apply straight paths (`M ... L ...`) exclusively when drawing consecutive forward tasks placed on the exact same row level. For adjacent columns on differing row heights, a smooth cubic S-curve is drawn instead to prevent sudden sharp diagonal cuts, while backwards moves and loop-backs correctly retain elevated vertical arching contours.
+
+### Version 1.149.0
+- **Precise Curve Target Separation for Multi-Level Steps**: Restructured connection paths such that straight line components (`M ... L ...`) are drawn for direct forward steps (column to immediate adjacent column), while leaving dynamic, arching Bezier slopes restricted strictly to multi-step skips or backward loopback routes. This preserves crisp, linear forward pathways while maintaining readable, overlapping loops.
+
+### Version 1.148.0
+- **Dynamic Vertical Control Points for Nestable Curved Connections**: Enhanced the cubic Bezier calculations of workspace edge paths to adjust vertical control point coordinates (`cp1y`, `cp2y`) dynamically based on column span, horizontal direction, and vertical rows. This pushes longer-span edges and loopbacks into wider, elevated arches that climb gracefully over intermediate nodes, ensuring overlapping paths are clearly separated and visible.
+
+### Version 1.147.0
+- **High-Tension Bezier Slopes for Directed Edges**: Adjusted the cubic Bezier curves across all project views to double the horizontal control points' offset factor at start and end nodes. This creates wider tangent slopes before changing direction, providing a more elegant and readable visual flow for multi-direction network connections.
+
+### Version 1.146.0
+- **Support for Right-to-Left Directed Loopback Edges**: Added full rendering support on Individual projects for backwards-directed connection lines (right to left) or same-column connections. Instead of overlapping the target details, backward lines are now rendered using a custom curved Spline with appropriate outer control points to shape loopback routing with elegant clarity.
+
+### Version 1.145.0
+- **Descriptive Routing Node Dropdowns with Truncated Titles**: Enhanced all route target selection dropdown lists across the event workspace (including barcode routing, branch buttons, and variable assignments) to dynamically pair the node number with its human-readable title (e.g., `3 - Node name here...`). Long node names are now safely truncated to preserve UI alignment and responsive layout integrity.
+
+### Version 1.144.0
+- **Precise Sequential ID Generation for Duplicate and Copied Nodes**: Fixed a bug where duplicating or copying a node incorrectly incremented the next node's ID state by 2 instead of 1. By isolating the ID generator and mutating reactions outer-scope of the React state queue, sequential ID intervals are maintained reliably with zero side effects.
+
+### Version 1.143.0
+- **Standard Identifier Consistency for Duplicate Nodes**: Resolved a replication bug where duplicate and pasted event nodes received non-standard string codes prepended with an extraneous `"S"` token (e.g. `S12`, `S13`). Duplicated nodes now strictly maintain sequential, unique, numeric identifier codes matching the core sequencer runtime IDs, eliminating identical code collisions and preventing broken step sequence automation.
+
+### Version 1.142.0
+- **Scene-Isolated Node Shifting and Placement**: Fixed a key workspace layout issue where adding or moving nodes in one scene could inadvertently shift node coordinate allocations in secondary parallel scenes. Node slot calculations and grid occupancy collisions are now strictly bound and isolated to the active scene ID scope.
+
+### Version 1.141.0
+- **Zero-Second Default Runtime for New Nodes**: Corrected the default duration parameters for newly instantiated event nodes. Rather than initializing with a placeholder 15-second simulation length, new nodes with no assigned audio track correctly default to 0 seconds, updating the timeline meter and estimates with precise realism.
+
+### Version 1.140.0
+- **Individual Experience Class Launch**: Introduced the much-anticipated **Individual Experience** project type, transforming the application into a versatile dual-mode authoring workspace. Users can now fully configure and launch individual-paced interactive stories, entirely unlocking the previously disabled onboarding launcher wizard option on the welcome home screen.
+- **Flexible Cross-Scene Routing Engine**: Broadened the canvas topological rules for Individual projects. Unlike structured Group experiences—which enforce rigid step-by-step linear progression—Individual project nodes can transition flexibly to any node in the active scene, or branch outward back to the very start of any other scene.
+- **Non-Linear Estimation Metrics**: Adapted duration calculations on the interactive timeline clock and metrics panel. Since self-guided readers can dynamically loop, backtrack, and repeat narrative pathways, fixed time boundaries are replaced with clean **Estimated Length** indicators for scenes, acts, and the overall project.
+- **Dynamic Project Interface Tailoring**: Re-engineered modal and properties sheets to be context-aware. Individual projects hide the non-applicable Event Schedule section (focusing exclusively on User Initiated experiences) and gain a specialized "Wait for User Input" switch directly beneath Button routing selectors to indefinitely pause automatic playback sequences at block boundaries.
+
+### Version 1.139.0
+- **Aesthetic Project Settings Modal Header**: Enhanced the Project Settings modal heading with adaptive metadata rendering. The header title now includes the precise project type label—e.g., `(Individual)` or `(Group)`—wrapped in elegant case-preserving text. Additionally, prefixed the header with the corresponding premium workspace/individual profile vector icons (`User` or `Users`) using soft teal and cyan color palettes styled directly to match the welcome onboarding launcher screens.
+
+### Version 1.138.0
+- **Wait for User Input Flag**: Refactored the Button routing subsystem to support pausing the active playback engine explicitly. Authors can now tick a new "Wait for User Input" switch on any buttons node block; when active, the mobile preview and the internal logic sequencer will indefinitely halt automatic node progression at the end of the current audio media until a human choice is physically confirmed.
+
+### Version 1.137.0
+- **Satisfying Camera Shutter Flash & Premium Viewfinder Layout**: Re-engineered the Photo node gameplay mockup inside the mobile preview with an immersive camera viewfinder overlay, featuring alignment gridlines, retro "● REC" indicators, active camera device specs, and custom HUD information. Implemented a solid, full-screen white shutter camera flash transition that triggers precisely 80ms before node completion and fades out gracefully over subsequent screen loads for a realistic snapshot effect.
+
+### Version 1.136.0
+- **Photo Capture & Camera Routing Engine**: Introduced a comprehensive new Photo routing capability that enables end-users to snap in-app images tied securely to narrative nodes. This feature incorporates an expansive Target Routing Setup suite—supporting granular capture prioritization (Speed/Balanced/Quality), flexible JPEG compression sliders, and dual camera configurations—while streamlining down-funnel integrations via dynamic "Recently Captured" display media mappings.
+
+### Version 1.135.0
+- **Harmonized Unknown Barcode Fallback Field Label Styling**: Integrated custom visual typography parameters to render the Barcode route's "Unknown (Fallback)" field label matching the muted gray and ambient styling used by the iBeacon "Unknown" proximity selectors. This replaces the red-hued error decoration to stabilize consistent field prompt layout properties.
+
+### Version 1.134.0
+- **Elevated Asset and Sensor Validation Thresholds**: Promoted automated issue flags for Geofences with empty JSON layouts, custom Barcode payloads, empty iBeacon names or channels, and malformed 128-bit iBeacon UUID formats to the **Error**-level severity category. This ensures robust project file integrity checks.
+
+### Version 1.133.0
+- **Target Routing Validation Suite**: Introduced automated issue checks for camera target assets, barcode payload integrity, and local/region beacons. Added validation alerts to flag any added Geofence, iBeacon, or Barcode config missing essential fields like name or payloads. Included standard 128-bit UUID format verification to check the structural integrity of the project's iBeacon configuration.
+
+### Version 1.132.0
+- **Disabled Prelude Specific Validation Isolation**: Enhanced the project validation engine to filter out layout, media, background loop, step 1 presence, and routing error/warning markers associated with the Prelude act if the Prelude is currently disabled (when `projectScheduleType` is configured as 'User initiated'). This ensures clutter-free Project Issues alerts for direct real-time adventure designs.
+
+### Version 1.131.0
+- **Interactive Experience Mode Selection Wizard**: Introduced a beautiful choice modal when selecting "New" to start a new project from scratch, prompting designers to choose between a cohesive "Group Experience" (synchronizing collaborative participants over fixed timelines) and an "Individual Experience" (tailoring customized loops at self-guided paces). Added responsive vector iconography pairings, dedicated mode-specific descriptions, and styled the unreleased Individual Experience section as safely disabled ("Coming Soon") to prevent interface drift.
+
+### Version 1.130.0
+- **Resolved Package Dependency Warnings**: Resolved npm's deprecated warning for the transitive dependency `node-domexception` by creating a clean, local dummy package override using standard platform native DOMException capabilities. This guarantees warning-free package installation cycles and improves compilation environments.
+
+### Version 1.129.0
+- **Synchronized Schema Sample Data with Barcode routing**: Fully rebuilt and compiled the static sample-data exports (`public/sample-data.json` and the schema snapshot `/public/schemas/26.05.24.18.01.sample-data.json`) to perfectly mirror the in-app `INITIAL_NODES` definitions. This ensures the help microsite's schema documentation showcases authentic, schema-compliant Barcode target routing configurations (featuring Node 14 "The Forest Edge" wired up to the "Dragon Statue Plaque" QR Code barcode).
+
+### Version 1.128.0
+- **Showcased Barcode Target Routing**: Fully integrated and wired up the Barcode target routing feature within the default workspace, resolving sample narrative drift. Initialized a default "Dragon Statue Plaque" QR code inside the loaded sample project's target registry and configured Node 14 ("The Forest Edge") to use Barcode routing as part of the initial active preset, highlighting the interactive camera routing in the live dashboard natively.
+
+### Version 1.127.0
+- **Interactive Tab Redirection & State Protection**: Implemented a protective state mechanism that automatically disables the "Display Media" tab for any narrative node configured with Barcode routing. Created automated tab redirection that immediately takes the user to alternative active tabs ("Audio" and "Routing") if a node is switched to Barcode routing while currently viewing the display settings, preventing out-of-bounds UI focus bugs.
+
+### Version 1.126.0
+- **Target Routing UI Terminology & Action Alignment**: Standardized Target Routing Setup headers to refer objectively to "Location Targets" and "Camera Targets" for clarity. Renamed the "REGISTER" action to "ADD" so all asset collection controls ("Add Geofence", "Add iBeacon", "Add Barcode") are mathematically and visually aligned. Harmonized layout controls to use uniform theme accent colors.
+
+### Version 1.125.0
+- **Keyboard Shortcuts Improvements**: Documented and added the **Esc** keyboard shortcut to the floating keyboard shortcut overlay panel, letting users know they can press **Esc** to safely dismiss open modals and deselect current active items.
+
+### Version 1.124.0
+- **Localization Audio Length Validation**: Introduced a strict validation rule to Project Issues that reports an error if any specialized language audio file on a node is configured with a different length than the default/first language audio file.
+
+### Version 1.123.0
+- **Consistent Schema Alignment & Upgrade Path**: Standardized the system schema utilities by registering the newest schema version `26.05.24.18.01` with complete detection support and sequential migration logic (upgrading `26.05.23.07.54` structures with global `projectBarcodes` integration and barcode nodes safety measures).
+- **Synchronized Sample Project Previews**: Updated the microsite schema page to use the full, detailed hero's journey dataset (`782-line` specification) for v26.05.24.18.01 sample-data references instead of partial template data.
+
+### Version 1.122.0
+- **Barcode Target Routing Configurator**: Substituted the "QR placeholder" in the Target Routing modal with fully functional barcode configurations. Creators can now register standard Code 128, Data Matrix, and QR codes into the project state, assigning human-readable designations and intrinsic values to each. Added the 'Barcode' evaluation type to the visual node properties routing dropdown mapping, allowing nodes to fork pathways, dispatch variable overrides, or simulate mobile scans based on distinct barcode entries directly within the live node editor logic loop.
+
+### Version 1.121.0
+- **Refined Shortcuts Badge Aesthetic**: Polished the floating shortcuts trigger by removing the default circular background, borders, and shadows, transitioning it to a floating ⌘ icon that responds dynamically with elegant transitions upon hover.
+
+### Version 1.120.0
+- **Ambient Hover Copy & Cut Shortcuts**: Enabled cursor-targeted keyboard shortcuts for copying (<kbd>Cmd/Ctrl</kbd> + <kbd>C</kbd>) and cutting (<kbd>Cmd/Ctrl</kbd> + <kbd>X</kbd>) narrative nodes simply by placing the mouse hover focus over them, bypassing the requirement of selecting or activating the target card first. This interaction activates strictly when there is no active/selected node.
+
+### Version 1.118.0
+- **Escape Key Modal Dismissal & Shortcuts**: Added support for dismissing all major editing panels and modals (Project Settings, Appearance, World Hierarchy, Properties, Variables, Target Routing Setup, and search overlays) via the standard <kbd>Esc</kbd> key. Standardized visual indicators by adding "Close (Esc)" tooltips to all close and exit buttons. Updated the microsite's documentation commands table with the new modal shortcut.
+
+### Version 1.117.0
+- **Settings Modal Typography Normalization**: Standardized input fields inside the Project Settings dialog by restoring normal font weights to the multi-line description and project author textareas.
+
+### Version 1.116.0
+- **Comprehensive Keyboard Shortcuts Guide**: Added a complete keyboard shortcuts reference list and lookup guide to the microsite's "How To Use" page, structuring it into beautiful tables detailing settings screen toggles and structural editing commands.
+
+### Version 1.115.0
+- **OS Theme Reactive Synchronization**: Integrated advanced dark/light mode synchronization that dynamically tracks system-level preferences and transitions. While standard manual toggle overrides are fully supported, the system automatically transitions the app theme when the host OS switches themes, ensuring a natural visual adaptation while preserving temporary user choices.
+
+### Version 1.114.0
+- **Scene Step 1 Empty Validation Check**: Added an issue checker to Project Issues that reports an error if there is no node in Step 1 (`columnIndex === 0`) of a scene. Clicking on this issue directs the user to the blank scene workspace and highlights the missing layout column/lane with an active Red Glow and pulse animation to draw focus.
+
+### Version 1.113.0
+- **Unified Issue Navigation & Targeting**: Synchronized clicking interactions on all items inside the Project Issues popover to correctly select the node, focus and scroll to it in the inspector sidebar, open the corresponding configuration tab (such as the "Audio" tab for failed audio loading issues), and trigger a localized highlight flash so users can immediately pinpoint and rectify any valid warning or load failure.
+
+### Version 1.112.0
+- **Audio Error Project Issue Tracking**: Added automatic detection for audio preview files that cannot be successfully found or loaded (triggering a "Failed to load: [filename]" state in the visual waveform layout). Detected failures are now populated inside the dynamic Project Issues collector, making it easy to identify broken audio links, jump directly to the invalid node, and correct the preview source.
+
+### Version 1.111.0
+- **Dynamic Workspace Padding**: Integrated dynamic workspace canvas expansion that computes the maximum node slot currently utilized in the current scene to dynamically add generous scrolling padding and extra dropzone slots under the bottom-most node. This ensures users can always comfortably scroll past the existing node stack and right-click to add, duplicate, or paste nodes.
+
+### Version 1.110.0
+- **Refined Selection Dynamics**: Decoupled predictive dropzone behaviors from the static structure mapping—ensuring active nodes no longer forcibly shift to make way for ambient workspace cursors. This stabilizes direct-selection mapping and unblocks cursor occlusion for swift right-click precision.
+- **Ambient Highlight Diminishment**: Hardened the visual contrast of active vs. inactive drag operations by dimming hover dropzones by 50% during ambient movement, ensuring structural context without overwhelming foreground task interactions.
+
+### Version 1.109.0
+- **Keyboard Shortcuts**: Implemented robust desktop-first command shortcuts mapping Copy (Cmd/Ctrl+C), Cut (Cmd/Ctrl+X), and Paste (Cmd/Ctrl+V) directly to nodes. 
+- **Predictive Dropzone Highlighting**: Added contextual hover highlighting inside the workspace to preview where a node will land prior to dragging/pasting. Designed with intelligent opacity handling (faded dropzones during ambient hover; focused highlight when actively dragging or targeting context menus).
+- **Shortcut Context Actions**: Reflected standard semantic shortcut annotations within context menus for clear navigability.
+
+### Version 1.108.0
+- **Simplified Prelude Styling Labels**: Removed trailing numeric identifiers from Prelude titles and hierarchy lists. Standardised the word to display cleanly as **PRELUDE** or **Prelude** instead of "PRELUDE 0".
+
+### Version 1.107.0
+- **Prelude Scene and Settings Management**: Enhanced the Prelude Act to support multiple Scenes just like standard Acts. Users can now add, drag-and-drop, rename, and delete scenes within the Prelude Act.
+- **Accurate World Hierarchy Numbering**: Integrated dedicated labels in the World Hierarchy and main panels to number the Prelude Act as **Act 0** and subsequent standard acts starting at **Act 1** to prevent labeling conflicts.
+- **Visual Identity Separation**: Display "PRELUDE" identifiers instead of "ACT" for the Prelude Act throughout target components, properties settings, and selection lists.
+
+### Version 1.106.0
+- **Prelude Logic Injection**: Appended an immutable Prelude act at the beginning of newly generated Worlds.
+- **Conditional Schedule Execution Flow**: Configured the rendering pipeline so that the Prelude loop acts and assets are seamlessly obscured from the graphical user interface—and bypassed during the preview engine execution—if the Project Schedule Type is set to "User initiated".
+- **Infinite Holding Logic Option**: Introduced the `Wait for Scheduled Run` declarative routing logic type. This explicitly defines a holding pattern for the user simulation client to trap execution inside the Prelude sandbox loop until the system dynamically bridges into the commencement parameters of Act 1 once schedule prerequisites compute as strictly valid.
+
+### Version 1.105.0
+- **Welcome Screen Spatial Audio Idents**: Added high-quality audio identification to Welcome Screen loading states. Opening the application directly to the Welcome Screen with no current project in memory plays `public/weaving-steps-ident.mp3` with robust interactive fallback event binding for standard autoplay policies. Returning to the Welcome Screen from an active editor session plays the shorter `public/weaving-steps-ident-short.mp3` sound.
+- **Hyperspatial Transit Transitions**: Doubled motion duration values for opening and scaling animations of the Welcome Screen overlay background and primary card panel to provide an incredibly smooth, elegant, and cinematic loading experience.
+
+### Version 1.104.0
+- **Node Cut Operation**: Added "Cut" to the node context menu. Clicking Cut copies the selected node(s) to the local clipboard and removes them from their current scene/location.
+- **Keyboard Node Deletion**: Enabled deleting selected nodes using the "Delete" key on the keyboard.
+- **Global Tooltip Shortcuts**: Added new global hotkeys `Ctrl+E` to trigger Export, and `Ctrl+R` to trigger playback Run/Stop. Keyboard shortcut helpers are appended in parentheses to both buttons' tooltips.
+
+### Version 1.103.0
+- **Interactive Header Timeline Clock**: Integrated a clock icon in the gutter to the left of the "Step 1" column header. Mousing over the clock triggers a premium hover card summarizing the total duration of the active scene, the current act, and the entire project in hours, minutes, and seconds.
+- **Dynamic Scheduled Runs Timeline Overlays**: When a project is using Specified Times and a scheduled run is selected in the global header, the hover card automatically calculates and displays precise starting and ending wall-clock times of each tier (current scene, active act, and entire project) relative to the baseline run time.
+
+### Version 1.102.0
+- **Top Menu Bar Icon Hover Styling**: Removed the `hover:bg-white/5` and `hover:bg-gray-100` background circle highlights from the main header action icons (Change History, Issues, Search, Scheduled Runs, Dark Mode, Help, and control pane modals). The buttons now transition their monochromatic colors on hover without showing a circular background plate.
+
+### Version 1.101.0
+- **Stroke-Cap Node Edge Alignment**: Implemented dynamic half-stroke-width trimming (`widthVal / 2`) and explicit flat capping (`strokeLinecap="butt"`) on the SVG connector lines. This mathematical offset guarantees that connection lines end exactly at the visual border of the parent cards with zero subpixel penetration, entirely eliminating visual line bleed when cards drop to 50% opacity.
+
+### Version 1.100.0
+- **Node Connection Alignment Fix**: Restructured the visual coordinate calculation engine (`getCoords`) on the SVG editor canvas to precisely incorporate the 1px left border layout of subsequent columns. This fixes structural node edge clipping where connectors incorrectly began behind or inside the card rendering boundaries when opacities fell in playback.
+
+### Version 1.99.0
+- **Full-Width Tabbed Panels**: Trimmed down default nested paddings, border lines, and margin scales on internal Audio, Display, and Routing tabs within the primary Node Editor side panel. This expands all section content containers back to the clean, native full-width styling of the sidebar to maximize functional interface spacing.
+
+### Version 1.98.0
+- **Node Audio Player Dimensions**: Restored the original, optimal horizontal display width of the node audio waveform preview bars back to 240px to ensure a perfect fit within the sidebar node panels, avoiding any interface clipping or container layout overflow.
+
+### Version 1.97.0
+- **Engine Route Stabilization**: Repaired a silent critical failure in the playback execution engine that caused nodes missing explicit audio block lengths to be instantly skipped in zero milliseconds (causing unintended aggressive jump-cuts in the Sample Project, particularly bypassing scene mid-points like Node 411). Over two dozen structural payload geometries were securely patched with runtime audio length fallbacks.
+- **Geofence Issue Modals**: Fortified project routing warnings to properly redirect click-handlers for Geofence anomalies to launch directly into the Target Routing panel, rather than mistakenly bouncing to standard Project Settings. Added exact glowing borders for target routes.
+
+### Version 1.96.0
+- **Robust Custom Wave Audio Interceptor Pattern**: Applied defensive monkey-patch layers to intercept the processing lifecycle of the custom element wrapper (`wave-audio-path-player`).
+- **Defensive Preflight Resource Verification**: Implemented strict preflight metadata inspections to block corrupt content types or custom HTML error pages (such as standard 404 pages) from entering the system's decoder pipeline.
+- **Graceful Error Trapping**: Fully encapsulated underlying AudioContext decoding inside localized try-catch blocks, fully resolving uncaught decoding exceptions and type-reading issues on non-existent or empty channel data.
+
+### Version 1.95.0
+- **Universal Issue Modal Highlighting**: Extended context-aware glowing focus highlights to structural configuration modals, including **Project Settings**, **Act Settings**, and **Scene Settings**.
+- **Interactive Warning Redirection**: Clicking a settings issue instantly opens the correct settings panel or modal and applies persistent glow containers around the exact problematic fields (such as missing access codes, empty authors, or missing media).
+
+### Version 1.94.0
+- **Context-Aware Issue Redirection**: Clicking a node issue under the main Project Issues catalog now automatically routes the user directly to the relevant tab (**Audio**, **Display**, or **Routing**), ensuring immediate access to the problematic field.
+- **Dynamic Field Component Highlights**: Transition-animated yellow glowing highlights and rings temporarily focus the specific UI field on redirection, minimizing visual noise and speeding up issue resolution.
+- **Auto-Expanding Descriptions**: Selecting an issue regarding missing node descriptions automatically slides open the collapsable description editor panel for high-speed editing.
+
+### Version 1.93.0
+- **Empty Blank Node Descriptions**: Newly added or step-inserted nodes are now initialized with clean empty descriptions instead of predefined placeholder text templates.
+- **Visual Validation Indicators**: The description quotation icon on the node metadata sheet dynamically turns a highly visible warnings-yellow when empty.
+- **Integrated Node Warning Rules**: Missing or empty node descriptions automatically raise actionable warnings within the central Project Issues catalog.
+
+### Version 1.92.0
+- **Localized Audio Previews**: Integrated dedicated, real-time waveform audio previewers directly beneath the selected audio file field for each individual language.
+- **Single and Multi-language Support**: Standardized the inline inline preview layouts, displaying language-matched previews under custom selection cards without cluttering the bottom section.
+
+### Version 1.91.0
+- **Unified Header Icon Hover Style**: Standardized hover indicators across all 10 buttons in the top menu bar to show a consistent circular background scale (`rounded-full p-2`).
+- **Dynamic Adaptive Hover Colorway**: Aligned icon hover colors to adapt strictly to active editor modes, shifting to high-contrast white in dark themes and pitch-black in light themes.
+- **Appearance Rebranding**: Fully renamed the Style Settings panel and icon tooltip/header name to "Appearance" to match standard editor branding.
+- **Header Keyboard Navigation Shortcuts**: Standardized productivity-focused keystroke intercept hooks mapping Ctrl+h (Change History), Ctrl+i (Project Issues), Ctrl+v (Variables), Ctrl+t (Target Routing Setup), Ctrl+a (Appearance Modal), and Ctrl+p (Project Settings) while intelligently filtering execution on active typing elements.
+- **Shortcut Tooltip Indicators**: Injected shortcut descriptions directly into mouseover title tooltips on the top menu bar for effortless onboarding.
+
+### Version 1.90.0
+- **Node ID Synchronization Fix**: Resolved a critical bug causing duplicated node IDs (`#1000`) and unexpected jumps in enumeration after auto-restoring an active session or refreshing the editor.
+- **Counter Lifecycle Stability**: Re-architected the `nodeIdCounter` initialization sequence via early application context evaluation on mount. Prevents local component `useRef` defaulting from incorrectly overriding valid, auto-saved local storage states.
+- **Corrected Fallback Limits**: Normalized empty workspace node increment fallbacks to strictly execute against numerical bounds `Math.max(x, 1)`, eliminating arbitrary numbering jumps upon initialization.
+
+### Version 1.89.0
+- **Top Menu Bar Divider Spacing Alignment**: Adjusted the horizontal spacing before and after the top header menu bar's vertical dividers to be symmetrical and consistent (16px / `mx-4`).
+- **Added Spacer Layout Structure**: Introduced proper horizontal margin separation for the divider after the search icon, eliminating the cramped flush layout and centering the flexible central Act/Scene selector perfectly within its bounds.
+
+### Version 1.88.0
+- **Top Menu Bar Re-Architecture**: Replaced the previous generic flex headers with structured layout compartments to separate left indicators, mid navigation, and right settings panel widgets.
+- **Relocated Scheduled Runs**: Moved the Scheduled Runs toggle selector to the left of the Light/Dark mode switcher.
+- **Centered Act/Scene Selector**: Bounded the Act/Scene Selector cleanly in a dedicated, flexible middle container so it is perfectly centered between the search icon vertical divider and the Scheduled Runs section divider.
+
+### Version 1.87.0
+- **Split Runway Ergonomics**: Reduced the primary playback 'Run' button width by 20px to optimize horizontal container distribution.
+- **Language Dropdown Color Accent**: Redesigned the adjacent split-dropdown button with a customized medium-dark cyan tint (`#00A3B0`) that naturally bridges and integrates visually with the vibrant primary 'Run' segment.
+- **Dropdown Chevron Realignment**: Adjusted the chevron icon placement exactly 4px leftward to avoid border collision on low resolution screens.
+
+### Version 1.86.0
+- **Active Node Animations**: Added a pulse animation to nodes that are currently executing during playback to establish clear directionality and focus.
+- **Dynamic Routing Edges**: Active execution paths now animate with a moving dashed stroke ("march" effect), clearly visualizing the forward progression through the node map. Completed nodes and traversed edges correctly dim out (50% opacity) once the step is finished.
+- **Forward-Only Error Validation**: Extended node validation (error/warning styling) strictly to the node's outgoing/subsequent connecting edges, keeping historic/completed paths clearly styled by their respective origin points.
+
+### Version 1.85.0
+- **External Preview Simulation Controls**: Repositioned Geofence (GPS) and iBeacon proximity simulated action triggers seamlessly beneath the main mobile device preview frame, accurately decoupling them from the simulated experience visualization layer.
+- **Randomized Routing Path Execution**: Adjusted logic across physical location-based endpoints. Instead of defaulting to rigid priority queues upon timeout delays, unmatched routing nodes effectively shuffle uniformly and fire randomized automated selections matching standard routing protocols.
+
+### Version 1.84.0
+- **Universal Modal Closing & Motion Harmony**: Extended smooth entrance and exit transition animations to Variables, Target Routing Setup, Style Settings, and Project Settings dialogs.
+- **Backdrop Motion Integration**: Refactored major setup modals to utilize Framer Motion overlays on backdrop layers for fluid eye-safe fade-out dismiss transitions.
+
+### Version 1.83.0
+- **Node Loading Entrances**: Added smooth, eye-safe fade-in and scaling entrance animations to canvas nodes as they are loaded progressively left-to-right on scene/act changes.
+- **Controlled Transition Duration**: Adjusted workspace keyframing and column-by-column node loading intervals slow down by 25%, establishing a gorgeous, readable compile transition pace.
+- **Search and History Modal In/Out**: Configured consistent motion transitions for both global floating Search and change History dialogs. Added full outer backdrop close triggers on history lists so users can tap outside to dismiss with ease.
+
+### Version 1.82.0
+- **Fast Workspace Transitions**: Implemented smooth visual transitions when changing scenes or acts. The main workspace elements smoothly fade and progressively compile left to right, loading subsequently connected lines dynamically as nodes emerge.
+- **Act/Scene Flipping Animations**: Integrated an interactive vertical flip transition for the breadcrumbs tracker in the top menu bar. Clicking or navigating between worlds pushes names up or down depending on the direction of traversal.
+- **Consistent Modal Exit Grace**: Configured exit hooks for all system dialogs and panels, ensuring both floating and inline configuration screens gracefully transition out when closed.
+
+### Version 1.81.0
+- **Restored Workspace Drag-to-Pan**: Fixed workspace canvas navigation standard by defaulting standard left-click drag events to panning. Users can now move swiftly across extensive storyboard layouts with pure mouse-drag gestures.
+- **Dedicated Marquee Selection Modifier**: Assigned the multi-node drag-selection (selection box) feature to a dedicated `Shift + Click + Drag` shortcut, matching standard canvas and graph editor interaction expectations.
+- **Intelligent Background Deselection**: Configured standard canvas background clicks without drag movements to dismiss active selection states seamlessly, ensuring a highly reactive, intuitive storyboard authoring environment.
+
+### Version 1.80.0
+- **Interactive Proximity Simulator**: Empowered the mobile preview panel to render gorgeous custom interaction states for both **Geofence** and **iBeacon** node types. Users can now easily tick and simulate proximity enter/exit coordinates or signal strength tiers directly within the play loop.
+- **Visual Edge Mapping**: Integrated graph curve builders to automatically trace and render connectivity links from Geofence and iBeacon nodes to their respective target destinations within the storyboard grid workspace.
+- **Routing Status Validation**: Synchronized the node validation controller to accurately evaluate Geofence and iBeacon setups. This correctly clears error markers on physical boundary and proximity beacons once valid pathways are connected.
+
+### Version 1.79.0
+- **Target Routing Showcase**: Restructured the built-in "Sample Project" in the editor and `/public/sample-data.json` to natively populate and configure Geofence and iBeacon collections.
+- **Narrative Telemetry Examples**: Introduced new interactive nodes (`Boundary Sensor`, `Within the Village Gates`, `Outside Village Wall`, `The Market Square Beacon`, `At the Market Pedestal`, etc.) into *The Ordinary World* scene, illustrating real-world proximity-based storytelling flow examples.
+- **Immutable Schema Synchronization**: Provisioned a complete `/public/schemas/26.05.22.04.10.sample-data.json` example to perfectly synchronize the final telemetry schema with interactive sample-project outputs.
+
+### Version 1.78.0
+- **State Isolation & Persistence Hardening**: Resolved issues with Geofence and iBeacon data leaking across project lifecycles. Restructured workspace cleaners, sample loaders, and external project loaders to isolate and clear geographic and beacon telemetry states upon new session creation.
+
+### Version 1.77.0
+- **Top Bar Branding Improvements**: Formatted the Act display in the top menu bar to explicitly display the Act number before the Act title (e.g., "ACT 1: THE DEPARTURE") for a more structured, readable presentation.
+
+### Version 1.76.0
+- **Target Routing Framework**: Implemented a comprehensive routing management system for physical and location-oriented targeting, accessible via the new Target icon in the system rail.
+- **Geofence Definitions**: Added support for defining JSON-structured geofence boundaries with dedicated coordinate inputs and deep-links to geojson.io, allowing node routing rules to logically branch off Inside/Outside states.
+- **iBeacon Telemetry integration**: Integrated custom Proximity UUID configurations for iBeacons. Evaluates Immediate, Near, Far, or Unknown signal strengths natively via discrete Node Routing outputs.
+
+### Version 1.75.0
+- **Modular Node Interface**: Redesigned the node property editor with a tabbed layout, separating Audio, Display, and Routing configurations for better focus and reduced scrolling.
+- **Floating Description Layer**: Moved node descriptions to a contextual floating editor, decluttering the primary interface while keeping detailed notes accessible via the new Quote icon.
+
+### Version 1.74.0
+- **Zero-Latency Selection History**: Optimized the selection history recorder to strictly filter out invalid intermediate states during cross-scene navigation, ensuring consistent focus alignment without unrequested auto-selections.
+
+### Version 1.73.0
+- **Node Selection Continuity**: Implemented an automated selection engine ensuring focused alignment on scene entry.
+- **Hardened History Recorder**: Fixed a critical race condition in the selection history buffer by synchronizing history index dependencies.
+
+### Version 1.72.0
+- **Cross-Scene Navigation**: Selection history now persists and orchestrates transitions across scenes and acts, allowing [Ctrl+,] and [Ctrl+.] to reliably restore focus even when moving between different parts of the project structure.
+
+### Version 1.71.0
+- **Selection Navigation History**: Implemented a "Breadcrumb" selection history buffer. Users can now toggle between the last 10 singularly selected nodes using `Ctrl+,` (Back) and `Ctrl+.` (Forward) shortcuts.
+- **Context Menu Context-Awareness**: The "Duplicate" function is now intelligently disabled (with visual prohibited state) in the context menu for all nodes residing in Step 1, preventing inadvertent violation of origin-step cardinality rules.
+- **UI Polishing**: Enhanced Node UI card metadata and selection states to be strictly non-selectable to cursor highlights.
+
+### Version 1.70.0
+- **Selection Stability**: Fixed issues where the drag-to-select marquee would occasionally stick to the cursor after releasing the mouse button. Event listeners for panning and selections are now managed natively outside of reactive effect dependency graphs for robust unmounting.
+- **Precise Group Deselection**: Dragging a selection box over nodes and then shifting it away consistently and cleanly clears the selection hover sets (previously, the last node exiting the box would occasionally remain anomalously sticky).
+- **Hardened Text Isolation**: Applied strict `user-select: none` boundaries across Node UI cards to definitively prevent unwanted text highlighting phenomena when quickly dragging cursors over the workspace canvas.
+- **Topological Edge Remapping**: When duplicating or pasting groups of natively-linked nodes, any localized internal interconnects dynamically remap to target the new clones rather than the original source nodes, preventing cross-wired node clones and excessive edge saturation.
+- **Step 1 Cardinality Enforcements**: Duplicating or copying and pasting nodes targeting `Step 1` explicitly raises an environment protection alert blocking the transaction, successfully enforcing the rule of one node allowed per origin step index context.
+
+### Version 1.69.0
+- **Node Selection Fixes**: Fixed an issue where single-clicking a node inside a selected group failed to clear the surrounding group selection.
+- **Drag UI Polish**: The selection "marquee" drag box has been aligned strictly to the cursor pointer and highlights designated nodes progressively in real time.
+- **Multi-Node Visual Affordance**: Dragging a group of nodes now visually stacks all participating nodes gracefully under the cursor, with proper canvas transparency to clearly communicate intent.
+- **Boundary Collisions**: Addressed anomalous drag behavior causing negatively offset nodes to float persistently outside of standard canvas bounds.
+
+### Version 1.68.0
+- **Multi-Node Selection & Manipulation**: Introduced sophisticated drag-box and `Shift + Click` selection paradigms on the workspace to select multiple nodes simultaneously. 
+- **Group Group Dragging & Editing**: Selected nodes can now be duplicated, deleted, copied/pasted, and dragged as a unified group, enabling robust bulk-modification capabilities.
+- **Intelligent Edge Preservation**: When moving a group of nodes, edges interconnecting the selected nodes strictly preserve their routing topologies, dynamically decoupling only from nodes external to the selection cohort.
+
+### Version 1.67.0
+- **Enhanced Search Navigation**: Clicking an Act or Scene search result now automatically opens the respective settings modal, streamlining the editing workflow for project structure entities.
+
+### Version 1.66.0
+- **Global Search Overlay Overture**: Added a global search feature to quickly discover and navigate across the entire project structure. Users can invoke the search UI via the new `<Search />` icon in the navigation bar alongside project issues, or via the `Ctrl+s` keybinding.
+- **Deep Content Indexing**: The search actively indexes nodes, code references, scenes, and acts. It also scans custom configured node properties, including button labels, variable assignments, inline text descriptions, and linked audio or vtt filenames.
+
+### Version 1.65.0
+- **Node Management Fixes**: Resolved a critical issue where ID collisions between duplicated nodes and sample project data caused nodes to disappear or move incorrectly during drag-and-drop.
+- **Improved Scoping**: Dragging, duplicating, and deleting nodes now prioritize the current scene context, preventing unintended side effects across multiple scenes.
+- **Robust ID Generation**: Implemented a smarter ID counter that automatically adjusts to existing data and avoids the reserved ID range of the sample project.
+
+### Version 1.64.0
+- **Granular Font Category Filtering**: Removed the global font category filter and introduced individual category filter dropdowns positioned inline with each typography configuration label (Default, Headings, Subtitles, Buttons), allowing for independent category exploration without UI clutter.
+- **Improved Font Loader Compatibility**: Identified and resolved a font loading bug where requesting non-existent numeric weights caused HTTP 400 Bad Request errors (preventing fonts like Aclonica or ADLaM Display from loading). The global GoogleFontLoader now intelligently leverages CSS2 family requests without rigid weight constraints, allowing proper browser fallback and font-weight synthesis.
+
+### Version 1.62.0
+- **Typography Formatting Fix**: Fixed an issue where CSS `fontFamily` strings were not properly wrapped in quotes, preventing fonts with spaces (e.g., "Space Grotesk") from rendering correctly on buttons in the Style Settings preview, Node Settings, and Mobile Preview.
+- **Project Isolation**: Font selections (and default button settings) are now properly cleared out when starting a new project or switching workspaces. 
+- **JSON Export Support**: The chosen Typography configuration is now fully persisted within the `ProjectBackup` string and appropriately exported to standard project JSON files.
+
+### Version 1.61.0
+- **Universal Font Loading**: Implemented a dynamic `GoogleFontLoader` that automatically injects required font families into the application. This ensures that selected Google Fonts are correctly rendered in all interface areas, including the Style Settings previews and the mobile preview app, immediately upon selection.
+
+### Version 1.60.0
+- **Expanded Typography Control**: Added a new "Headings & Titles" font selector to Style Settings, allowing for distinct character styles for major interface headings.
+- **Improved Style Previews**: The Button Preview in Style Settings and the mobile preview app now accurately reflect the selected "Buttons Font" (family and weight).
+- **Global Preview Typography**: The mobile preview app now utilizes the project's "Default Text Font" as the primary base font for all interface text, ensuring a consistent and accurate representation of the final project look.
+
+### Version 1.59.0
+- **Advanced Typography Suite**: Integrated the `react-fontpicker-ts` library into Style Settings, enabling intuitive real-time previews for Google Fonts.
+- **Smart Script Filtering**: Automatically filters the font list based on the project's enabled languages (e.g., Chinese, Japanese, Arabic) to ensure selected fonts fully support the required character sets.
+- **Precision Font Categorization**: Introduced a category filter allowing users to browse fonts by style, including Serif, Sans-serif, Handwriting, and Monospace.
+
+### Version 1.58.0
+- **Refined Directory Configuration**: Replaced the automated file-upload fallback for the Local Project Directory with a secure, instruction-based workflow. This prevents the browser from attempting to read or "upload" local files, instead guiding the user to provide manual path entries when modern File System APIs are restricted by environment security policies.
+
+### Version 1.57.0
+- **Deep-Linking Issues to Modals**: Clicking an issue in the Project Issues panel now automatically opens the relevant settings modal (Project, Act, or Scene Settings) if the issue is context-specific, streamlining the correction workflow.
+- **Categorized Issue Labels**: Improved issue list readability by categorizing entries under Project, Act, Scene, or Node contexts.
+
+### Version 1.55.0 (Latest)
+- **Enhanced Project Validation**: Expanded the Project Issues feature with comprehensive checks for Act, Scene, and Project-wide settings.
+    - **Localized Asset Verification**: Added warnings for Acts and Scenes that have default Display Media but are missing assets for enabled additional languages.
+    - **Background Loop Integrity**: Implemented a critical error check for missing default Background Loops, along with warnings for missing localized loop variations.
+    - **Governance Checks**: Added validation for Project Settings, ensuring an Access Code is defined (Error) and Authors are credited (Warning).
+- **Persistent Access Configuration**: Resolved an issue where the Project Access Code was not correctly persisting across browser sessions.
+
+### Version 1.54.0
+- **Immutable Sample Data Archive**: Refactored the help microsite's preview system to pull sample data from version-specific immutable files (e.g., `[version].sample-data.json`) instead of a single global file. This ensures that the "JSON Data Example" viewed in the schema history always remains perfectly synchronized with the corresponding schema definition.
+- **Improved Preview Logic**: Optimized the client-side data fetching engine in `layout.njk` to handle version-based snapshots for both formal schemas and narrative data examples.
+
+### Version 1.53.0
+- **Style Settings Modal**: Introduced a dedicated modal for project aesthetics, accessible via a new paintbrush icon in the top menu. This separates interface styling from general project configuration for a cleaner workflow.
+- **Relocated Styling Controls**: Moved Project Icon, Interface Colors, and Default Button Styling to the new Style Settings modal.
+- **Typography Engine**: Added a comprehensive typography interface within the Style Settings modal. Designers can now select Google Fonts (family and weight) for default text, subtitles, and buttons.
+- **Local Project Directory**: Introduced a new field in the Project Settings modal to define the local directory for project files. Integrated an OS file dialog for easier directory selection.
+- **Improved Settings Organization**: Optimized the Project Settings modal by moving supported languages and project metadata to a more logical 2-column layout.
+- **Schema Evolution (v26.05.20.03.34)**: Extended the project schema to support the new typography and local directory settings, including automated migration for existing projects.
+
+### Version 1.52.0
+- **Atmospheric Modal Backgrounds**: Replaced the solid black welcome screen backdrop with dynamic, theme-aware linear gradients. The new backgrounds feature deep teals and purples that complement the firefly animations and create a more immersive first impression.
+- **"Super Scaled" Modal Transitions**: Implemented a sophisticated entrance and exit animation for the Welcome Screen using `AnimatePresence`. Modals now scale down smoothly from 1.2x on entry and scale up to 1.5x on exit, providing a high-quality, professional feel to the project selection flow.
+- **Z-Index Layering**: Optimized the layering of interface elements to ensure the modal content always sits precisely above the animated background effects.
+
+### Version 1.51.0
+- **Performance Optimized Background**: Replaced the blurred transparent backdrop on the welcome screen with a solid opaque background (#0a0a0a). This significantly improves graphical rendering performance on lower-end devices while providing a cleaner look for the animated fireflies.
+
+### Version 1.50.0
+- **Animated Welcome Screen**: Introduced a magical fireflies animation to the welcome screen backdrop. This adds a subtle, atmospheric feel to the initial entry point of the editor, featuring drifting, glowing particles that respond to the light/dark theme context.
+- **Enhanced Backdrop**: Darkened the start modal overlay to make the fireflies and project options stand out more clearly.
+
+### Version 1.49.0
+- **User-Friendly Step Numbering**: Renamed "Step 0" to "Step 1" throughout the editor interface. This change ensures that the numbering of workflow columns aligns with natural human counting, making the project structure more intuitive for new users.
+- **UI & Logging Consistency**: Updated all tooltips, labels, and change history logs to reflect the new 1-based numbering system while maintaining the underlying architectural logic.
+
+### Version 1.48.0
+- **Scene-Specific Entry Points**: Fixed a critical bug where Step 1 (the Entry Point) was being blocked across the entire project if a node already existed in Step 1 of another scene. Users can now correctly add a mandatory entry node to Step 1 for every unique scene in their project.
+- **Improved Validation Logic**: Refined the node placement enforcement to be context-aware, ensuring that the "one node per Step 1" rule is strictly applied within each individual scene without interfering with other scenes.
+
+### Version 1.47.0
+- **Header Layout Optimization**: Restructured the top menu bar to provide better visual balance. The Project Info and Issues are grouped on the left, while the World Hierarchy (Act/Scene) selector is now perfectly centered. All other utility actions and run controls are aligned to the right.
+- **Improved Spacing**: Refined the distribution of vertical dividers to clearly delineate the three functional zones of the editor interface.
+
+### Version 1.46.0
+- **Customized Scrollbars**: Refined the visual appearance of scrollbars across the editor. The horizontal bottom scrollbar now matches the vertical right scrollbar in thickness (6px).
+- **Themed Scrollbar Colors**: Integrated theme-aware colors for scrollbar thumbs. In Light Mode, scrollbars use a neutral #dddddd / #aaaaaa pairing. In Dark Mode, they feature a deep forest green #2d522e matching validated node borders, with a sharp #447781 hover state.
+
+### Version 1.45.0
+- **End Routing**: Added a new routing option called "End". This option allows designers to purposefully conclude the interactive experience at a specific node, stopping any further workflow execution in the mobile preview.
+- **Sample Project Update**: Updated the Hero's Journey sample project to utilize the new "End" routing option at the conclusion of Act 3, providing a proper and clean finish to the preview.
+- **Validation Continuity**: Verified that the validation engine correctly accepts the new "End" routing type without flagging it as an error for missing outgoing paths.
+- **Schema Evolution (v26.05.19.05.15)**: Extended the JSON Schema to recognize `End` as a valid routing type, documenting this change in the help microsite schema history.
+
+### Version 1.44.0
+- **Node Shadow Refinement**: Adjusted the physical depth of node cards in light mode by lowering unselected shadows. Selected cards now feature a softer 20% opacity shadow for a more natural lifted appearance.
+
+### Version 1.43.0
+- **Node Interaction Enhancements**: Improved the visual feedback for node selection on the canvas. Selected nodes now feature a more pronounced scale, a deeper shadow with a "lifted" vertical offset, and a distinct neon cyan glow when in Dark Mode for maximum visibility.
+- **Improved Canvas Depth**: Reduced the shadow intensity on unselected nodes to create a cleaner layout and greater contrast with active elements.
+
+### Version 1.42.0
+- **Hierarchy Visibility Fix**: Fixed an issue where the hover state for scene selection in the light theme was nearly invisible. Labels and separators in the hierarchy view have also been optimized for better contrast in both themes.
+
+### Version 1.40.0
+- **Top Bar Refinement**: Optimized the top menu bar layout by reducing white space between the project name, History, and Issues icons.
+- **Improved Hierarchy**: Added vertical dividers after the Help icon and Act/Scene selector to clearly define interface sections.
+- **Icon Organization**: Swapped the positions of the Theme and Help icons for better logical grouping.
+
+### Version 1.39.0
+- **Project Issues Panel**: Added a real-time warning/error alert system. Clicking the new Warning icon in the menu bar displays an animated list of cards highlighting issues such as missing localized media and routing errors. Click any issue to jump directly to the offending node for quick corrections.
+
+### Version 1.38.0
+- **Sample Project Polish**: Enhanced the Hero's Journey with fully localized strings for both English and Spanish (es-419), including audio files, background media, and interface labels.
+- **Dynamic Branching**: Guaranteed that all decision points (buttons) route to unique nodes, ensuring a varied user experience.
+- **Expanded Endings**: Added 4 distinct localized endings to the final scene, showcasing narrative variety.
+
+### Version 1.37.0
+- **Settings Update**: Updated the built-in Sample Project to include `en-US` as the default language and `es-419` (Spanish) as an additional project language, reflecting the engine's localization capabilities.
+- **Schema Evolution (v26.05.19.03.45)**: Extended the project schema to support variable assignments within "Assign Node" events (via `variableName` and `variableValue`), allowing for more concise global state management.
+- **Microsite Enhancement**: Added full schema documentation and interactive history for the new v26.05.19.03.45 definition, including a logic-heavy sample project example.
+
+### Version 1.36.0
+- **Comprehensive Sample Project**: Significantly expanded the Hero's Journey sample project to ensure every scene contains at least three nodes with branching logic.
+- **Advanced Logic Routing**: Implemented full-cycle variable usage where every variable set in Act 1 or 2 is referenced for conditional routing in Acts 2 and 3.
+- **Narrative Depth**: Added 4-way branching on the final scene to showcase complex endpoint possibilities and increased display media usage across the entire project.
+
+### Version 1.35.0
+- **Documentation Update**: Fully populated the JSON Schema preview systems for the latest official schema (v26.05.18.05.42). Designers can now view the formal schema definition and concrete data examples directly in the help microsite, ensuring accurate project integration.
+
+### Version 1.32.0
+- **Audio Engine Stability**: Implemented defensive checks for audio loading and playback. The engine now validates that audio files exist and are not actually HTML error pages (404s) before attempting to decode them, preventing common "Unable to decode audio data" and "getChannelData" errors.
+- **Waveform UI Improvement**: The waveform player now validates sources before rendering and provides clear visual feedback if an audio file fails to load.
+
+### Version 1.31.0
+- **Routing Strictness**: Enforced stricter routing rules in Buttons and Variable routing. Removed the generic "Next Node" option; users must now select a specific node from the immediate next step. "Next Scene" is only available as a routing option if the current step is the last one in the scene.
+
+### Version 1.30.0
+- **Variables Viewer Update**: Redesigned the Variables modal to include a new "Values" column. The table now breaks down each variable by all possible values it can be assigned or referenced. The tooltips for Node numbers have been updated to only trigger when hovering directly over the node number, preventing unwanted popups when hovering the row.
+
+### Version 1.29.0
+- **Variables Viewer**: Added a new Variables overview modal accessible via the icon next to Project Settings. The modal allows you to browse variables in the app, see all possible values they are assigned (and by which nodes), and trace where each variable is referenced for routing logic. Includes node navigation and text search.
+
+### Version 1.28.0
+- **Dev Server Optimization**: Configured Vite to ignore the `/public/help` directory in its watcher. This prevents unnecessary full-page reloads when documentation is recompiled by Eleventy in the background, significantly improving the development experience for documentation-heavy workflows.
+
+### Version 1.27.0
+- **Restore Logic Fix**: Fixed a regression where the "Restore" button on the Welcome Screen stopped working after a workspace cleanup. The autosave system now correctly ignores the empty state created when returning to the Welcome Screen, preserving the user's last valid backup.
+
+### Version 1.26.0
+- **Welcome Screen Fixes**: Resolved an issue where the "Unsaved Changes" dialog would appear twice—once when clicking the logo and again when clicking "Open" on the Welcome screen. 
+- **Workspace State Management**: The project state is now correctly cleared when a user chooses to proceed to the Welcome Screen, ensuring a clean slate for the next session.
+- **Schema Refactoring**: Finalized the schema version to `26.05.18.05.42` using strictly CalVer format as requested, and removed experimental routing types (End Sequence, Link to External).
+
+### Version 1.25.0
+- **Validation Logic**: Refactored node validation for multi-language projects to handle potential property missing states.
+- **Import State Fix**: Resolved an issue where project versions were incorrectly highlighted red (unsaved) immediately after importing or upgrading a project file.
+
+### Version 1.23.0
+- **CalVer Schema Integration**: Standardized the project schema versioning to use Calendar Versioning (e.g., `2026.05.19`), aligning the application's internal detection logic with the reference files in the documentation.
+- **Improved Upgrade Workflow**: Fixed a critical bug in the Project Upgrade modal that incorrectly identified the latest schema version and falsely triggered upgrade prompts for recently exported files.
+- **Centralized Schema Management**: Refactored the versioning logic into a centralized constant, ensuring consistency across the export, import, and documentation layers of the application.
+
+### Version 1.21.0
+- **Inline Schema Definition**: Refactored the core JSON Schema (`/public/schemas/`) to provide an inline, fully nested definition (Acts > Scenes > Nodes) instead of using `$defs` and `$ref`. This more closely aligns the schema syntax with its conceptual hierarchy, removing abstraction for easier parsing and validation workflows.
+- **Reference Integrity**: Ensured the latest schema preview explicitly renders this nested architecture directly within the Acts property, confirming the intended structure to outside integrators while keeping compatibility with internal file parsers.
+
+### Version 1.20.0
+- **Production-Ready Documentation**: Synchronized the JSON Schema summary with the latest v1.3.0 export format, documenting all properties including localization records, timing configs, and nested hierarchy components.
+- **Enhanced Example Data**: Updated the reference example to mirror real-world production data, providing a high-fidelity blueprint for external integrations.
+
+### Version 1.19.0
+- **Advanced JSON Schema Specification**: Implemented a comprehensive JSON Schema (Draft 2020-12) for project exports, defining complex relationships, localization records, and nested navigation structures.
+- **Improved Data Integrity**: Enhanced the schema definition with reusable definitions ($defs) to accurately model Acts, Scenes, and Nodes, ensuring exported projects match production standards.
+
+### Version 1.18.0
+- **Formal JSON Schema Integration**: Replaced generic JSON examples with standard JSON Schema definitions (`$schema`, `$id`, types, etc.) in the documentation. 
+- **Tabbed Reference Modal**: Introduced a new interactive previewer that allows developers to toggle between the formal schema definition and concrete JSON data examples for all project versions.
+
+### Version 1.17.0
+- **Nested Schema Architecture (v1.3.0)**: Transitioned the project export format to a fully nested hierarchy (Acts > Scenes > Nodes) for improved data integrity and logical clarity in the JSON structure.
+- **Enhanced Documentation**: Updated the help microsite with comprehensive, interactive schema previews and stabilized version labeling (YY.MM.DD build version vs v1.X.X schema version).
+- **Import/Export Reliability**: Hardened the project loading logic to seamlessly support both legacy flat schemas and the new nested architecture.
+
+### Version 1.16.0
+- **Help Site Documentation Audit**: Corrected stale version timestamps in the JSON Schema documentation to reflect the current development year (2026).
+- **Interactive Schema Previews**: Populated the schema version history with functional JSON previews, allowing developers to inspect real data structures for both the latest and legacy project formats.
+
+### Version 1.15.0
+- **Robust Confirmation Workflow**: Replaced standard browser confirm dialogs with a custom, in-app modal system to guarantee that unsaved change warnings are always visible, even in restricted iframe environments.
+- **Unified Navigation Guard**: Applied the new confirmation logic both to the main header logo and the Welcome Screen load action, ensuring consistent work protection across all entry points.
+
+### Version 1.13.0
+- **Header Elevation**: Increased the stacking priority of the main navigation header to ensure dropdown menus and popovers correctly overlay the sticky column headers in the editor workspace.
+
+### Version 1.12.0
+- **Data Integrity Safeguard**: Added a confirmation dialog when returning to the Welcome Screen from the header logo if the current project has unsaved changes, preventing accidental work loss.
+
+### Version 1.11.0
+- **Visual Consistency Reversion**: Restored the original aesthetic design of the Welcome Screen buttons to maintain a unified interface, while preserving the functional improvement for local project loading.
+
+### Version 1.10.0
+- **Enhanced Welcome Workflow**: The "Open" action on the Welcome Screen now provides a direct, premium-styled entry point for loading local projects with improved visual feedback and more intelligent unsaved change handling.
+- **Micro-nav Reliability**: Further hardened the help site's overlay modal and interactive elements against layout shifts.
+
+### Version 1.9.0
+- **Legacy Schema Placeholders**: Replaced mock schema previews with "Schema preview not available" for historical versions to reflect the absence of structural records for those early builds.
+- **Micro-nav Reliability**: Further hardened the help site's overlay modal and interactive elements against layout shifts.
+
+### Version 1.8.0
+- **Enhanced Modal Interaction**: Fixed issue where schema previews in the version history were unresponsive; improved event handling and cross-browser compatibility for documentation overlays.
+- **Header Migration**: Repurposed the logo area to trigger the project management welcome screen, streamlining the workflow for switching or restoring projects.
+- **Smart Localization Warnings**: Implemented precise display media validation that flags nodes missing translated visual content when multi-language support is active.
+
+### Version 1.7.0
+- **Workflow Navigation**: The header logo area now redirects to the Welcome Screen modal instead of the local file picker, providing a more intuitive project management entry point.
+- **Improved Node Validation**: Nodes now show a warning (yellow) state when multi-language is enabled and media is set for the default language but missing for others.
+- **Enhanced Documentation Archive**: The Schemas page now exclusively focuses on JSON structure and includes interactive eye icons for full schema previews in an overlay modal.
+
+### Version 1.6.0
+- **Localized Media Validation**: Nodes now display a warning (yellow) state if multi-language is enabled and media is set for the default language but missing for others.
+- **Interactive JSON Schema Archive**: The schemas page now features full JSON structure previews in an overlay modal, accessible via interactive eye icons in the version history.
+- **Focused Schema Documentation**: Removed purely technical TypeScript interfaces from the help site to focus exclusively on the JSON format used for Export/Import.
+
+### Version 1.5.0
+- **Hybrid Validation States**: Introduced a new "Warning" (yellow) state for Nodes. This identifies multi-lingual nodes where content is defined for the default language but missing for secondary languages, helping designers catch incomplete translations before export.
+- **Interactive Schema Archives**: The Schemas page now features interactive eye icons and version links that reveal full JSON structural previews in a persistent modal interface.
+- **Multi-modal Localization**: Enhanced Node display media and button labels with robust multi-language support and smart fallback logic to ensure global compatibility.
+
+### Version 1.4.0
+- **Advanced Schema Comparison**: Upgrade project prompt now includes a side-by-side JSON comparison, allowing users to preview structural changes before committing to an upgrade.
+- **Enhanced Microsite Theming**: Overhauled the help microsite's dark theme to align with the editor's "Space Black" aesthetic, fixing contrast issues and improving readability.
+- **Deep Session Persistence**: Implemented session-level state protection that preserves the workspace environment across automatic theme transitions and unexpected refreshes.
+
+### Version 1.3.0
+- **Theme Stability**: App no longer restarts when system color theme changes.
+- **Theme Persistence**: Visual theme preferences are now preserved across sessions and automatically synchronized with system settings.
+
+### Version 1.2.0
+- **Schema Intelligence**: Implemented a robust JSON validation system that detects project versions and identifies corrupt files.
+- **Automated Upgrades**: Projects from older schemas can now be automatically transformed to the latest version via a new side-by-side upgrade prompt.
+- **Error Transparency**: Invalid files now display a raw source preview of the first 20 lines to help troubleshoot export issues.
+- **Workflow Integrity**: Projects are now validated before loading to ensure state consistency.
+
+### Version 1.1.0
+- **Local Persistence**: Introduced an auto-save system that backs up the project to `localStorage`.
+- **Project Recovery**: Added a "Restore" button to the welcome screen, allowing users to recover unsaved work after an accidental refresh or server restart.
+- **Workflow Stability**: Improved state management to ensure that project settings and narrative logic are preserved across sessions.
+
+### Version 1.0.0
+- **Documentation Hub**: Launched the integrated help microsite (Eleventy-powered) providing theme-aware documentation for users.
+- **Improved UI Navigation**: Fixed help site routing to prevent interference with the main application layer.
+- **Synchronized Previews**: Enhanced the node editor preview to accurately reflect custom button styling and interface colors.
+
+### Version 0.9.0
+- **Refined Styling Engine**: Standardized the default appearance of UI components across the workspace.
+- **Icon Management**: Overhauled the project icon selection workflow with a dedicated preview UI and Smart File Picker.
+
+### Version 0.8.0
+- **Advanced Logic Routing**: Introduced "Variable" routing, allowing story paths to branch dynamically based on global state values.
+- **Global Variables**: Implemented the state tracking system for user-driven data persistence during narrative runs.
+
+### Version 0.7.0
+- **Project Personalization**: Added comprehensive styling controls for buttons, including hex colors, borders, and typography settings.
+- **Localization Refinement**: Improved the swapping of audio assets when switching between project languages.
+
+### Version 0.6.0
+- **Scaleable Architecture**: Introduced the Acts and Scenes organization system to manage complex, multi-part interactive projects.
+- **Multi-Node Slotting**: Improved the UI for arranging nodes within the timeline columns.
+
+### Version 0.5.0
+- **Decision Engine**: Bootstrapped the "Buttons" routing type, supporting multiple branching paths and custom button labels.
+- **Timeline Polish**: Enhanced the visual representation of node status and connectivity.
+
+### Version 0.4.0
+- **Initial Preview**: Launched the Mobile Client Preview mode for testing projects in a simulated mobile environment.
+- **Asset Library**: Added integrated pickers for vocals, sound effects, music, and background images.
+
+### Version 0.3.0
+- **Core Timeline Workspace**: Developed the column-based node editor with drag-and-drop support for story mapping.
+- **Status Tracking**: Implemented visual indicators for node completion and configuration status.
+
+### Version 0.2.0
+- **Routing Basics**: Added "Assign Node" logic to allow linear and simple branching progression.
+- **Audio Engine**: Integrated Tone.js for high-fidelity audio playback and transition management.
+
+### Version 0.1.0
+- **Project Foundation**: Initial build of the Weave Editor framework, supporting project metadata and basic node persistence.
