@@ -3,7 +3,29 @@ layout: layout.njk
 title: Release Notes
 ---
 
-### Version 1.231.0 (Latest)
+### Version 1.238.0 (Latest)
+- **Image Compositing**: Introduced "Photo Overlay" capabilities to dynamically construct complex visuals in the Mobile Preview. By leveraging this feature from the Display Media tab (available when 'Recently Captured' routing is active), creators can easily select structured `.png` overlays (such as Polaroid frames) to seamlessly integrate and position seamlessly atop variable image assets or recently captured physical surfaces. Output correctly handles responsive resizing via auto container scaling masks.
+
+### Version 1.237.0
+- **Refined Feedback Layout Navigation**: Streamlined the layout of multi-choice feedback views by removing the extra Go Back navigation header from sub-view frames, aligning strictly with visual minimalism and requested layout.
+
+### Version 1.236.0
+- **Interactive Multi-Choice Feedback Hub**: Resolved an issue where enabling both "Video Feedback" and a "Survey Location" would prevent either action from rendering embedded visual components correctly. Choosing to view the Survey now neatly opens the external survey inside a seamless embedded modal page, while selecting the Video option transitions to an immersive, native video-recording placeholder. Users can easily navigate between both alternatives using a polished, multi-lingual "Go Back" interaction flow.
+
+### Version 1.235.0
+- **Persistent Feedback Surface**: Fixed an edge case where the Mobile Preview automatically closed precisely when reaching the end of the workflow, preventing the presentation of the Post Experience Feedback survey. The preview applet now remains persistently open at the conclusion of the experience when feedback is enabled, requiring creators to stop the preview manually utilizing the IDE controls precisely as intended.
+
+### Version 1.234.0
+- **Post Experience Feedback**: Added a new settings module to collect user feedback after workflow completion. When the active node path resolves to an end, the mobile preview screen renders configurable Post Experience Feedback interactions. Options included allow creators to toggle between prompting users to take an external Webview survey or record a direct video testimonial upon experience culmination.
+
+### Version 1.233.0
+- **Robust Audio Debouncing**: Implemented a global window-level time-based debounce lock (1500ms) for the Welcome Screen audio ident. This safely prevents the "double playback" echo effect caused by event bubbling overlaps (e.g., clicking triggering both app logic and autoplay fallback handlers simultaneously), while guaranteeing execution state stability across Hot Module Replacements.
+
+### Version 1.232.0
+- **Startup Audio Double Play Fix**: Fixed an issue where the welcome audio could play twice in modern React development environments caused by component unmount/remount in StrictMode. Leveraged a page-level global state variable to ensure welcome audio plays exactly once.
+- **Electron Audio Playback Support**: Resolved a filesystem structure resolution issue where absolute-pathed media assets (e.g. leading with `/`) resolved to OS-level system roots under the `file://` protocol. Transformed both the Welcome Audio player and general media utilities to resolve paths relative to the application's local execution folder, enabling full, flawless audio support in standalone desktop Electron setups.
+
+### Version 1.231.0
 - **Multilingual Help Documentation Restoration**: Re-generated and synchronized the complete localized document suites (including index, user tutorials, specifications, and release notes) for French, Hindi, Japanese, Portuguese, and Turkish, completing 100% native documentation coverage across all 9 supported languages.
 
 ### Version 1.230.0

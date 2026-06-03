@@ -257,17 +257,18 @@
               "id": "6",
               "sceneId": "scene-1-1",
               "code": "105",
-              "title": "Boundary Sensor",
+              "title": "Artifact Analysis",
               "titles": {
-                "en-US": "Boundary Sensor",
-                "es-419": "Sensor de Frontera"
+                "en-US": "Artifact Analysis",
+                "es-419": "Análisis de Artefacto"
               },
-              "description": "The automated perimeter grid scans your geolocation details.",
+              "description": "Analyzing the strange artifact you just documented...",
               "descriptions": {
-                "en-US": "The automated perimeter grid scans your geolocation details.",
-                "es-419": "La red de perímetro automatizada escanea tus detalles de geolocalización."
+                "en-US": "Analyzing the strange artifact you just documented...",
+                "es-419": "Analizando el extraño artefacto que acabas de documentar..."
               },
               "displayRecentNodePhotoId": "5",
+              "photoOverlay": "yellow-poloroid-frame.png",
               "columnIndex": 4,
               "slotIndex": 0,
               "timecode": 0,
@@ -2603,7 +2604,9 @@
       "directory": "/public/characters/bot/"
     }
   ],
-  "schemaVersion": "26.05.29.23.56",
-  "version": "1.203.0",
+  "projectSurveyUrl": "https://forms.gle/sampleSurveyDataUrl",
+  "projectEnableVideoFeedback": true,
+  "schemaVersion": "26.06.03.05.15",
+  "version": "1.238.0",
   "exportedAt": "2026-05-29T23:56:00.000Z"
 }

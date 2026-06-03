@@ -59,7 +59,7 @@ if (WaveAudioPlayerElement && WaveAudioPlayerElement.prototype) {
 import { motion, Reorder, AnimatePresence } from 'motion/react';
 import * as Tone from 'tone';
 import { toneManager } from './lib/tone';
-import { GitBranch, ChevronDown, CheckCircle2, ChevronRight, Settings, ListTree, GripVertical, Trash2, PlusCircle, AlertTriangle, Check, X, Music, Image as ImageIcon, Clock, Plus, Download, Play, Square, AudioWaveform, History, Undo2, Redo2, BookOpen, FileText, HelpCircle, Sun, Moon, Calendar, Copy, Layers, Folder, FolderOpen, RotateCcw, AlertCircle, FileJson, RefreshCw, ArrowRight, ChevronUp, Search, Variable, Paintbrush, Subtitles, MessageSquareText, Quote, Target, Scissors, Lock, Users, User, ArrowUpRight, Octagon, Wrench, Palette, SlidersHorizontal } from 'lucide-react';
+import { GitBranch, ChevronDown, CheckCircle2, ChevronRight, Settings, ListTree, GripVertical, Trash2, PlusCircle, AlertTriangle, Check, X, Music, Image as ImageIcon, Clock, Plus, Download, Play, Square, AudioWaveform, History, Undo2, Redo2, BookOpen, FileText, HelpCircle, Sun, Moon, Calendar, Copy, Layers, Folder, FolderOpen, RotateCcw, AlertCircle, FileJson, RefreshCw, ArrowRight, ChevronUp, Search, Variable, Paintbrush, Subtitles, MessageSquareText, Quote, Target, Scissors, Lock, Users, User, ArrowUpRight, Octagon, Wrench, Palette, SlidersHorizontal, Video, Camera } from 'lucide-react';
 import { useTranslation, t } from './i18n';
 import { NodeStatus, Node, Edge, NodeButton, InterfaceColors, Scene, Act, Geofence, IBeacon, Barcode, BarcodeRoute, Character } from './types';
 import FontPicker from 'react-fontpicker-ts';
@@ -305,11 +305,15 @@ const MUSIC_SAMPLE_FILES = [{
 const ICON_SAMPLE_FILES = ['bomb.png', 'prize.png', 'skyrocket.png', 'star.png'];
 const SFX_SAMPLE_FILES = ['confirmation_001.ogg', 'confirmation_004.ogg', 'error_003.ogg', 'error_008.ogg', 'glass_004.ogg', 'laser1.ogg', 'maximize_005.ogg', 'minimize_005.ogg', 'open_003.ogg', 'phaseJump1.ogg', 'powerUp1.ogg', 'powerUp9.ogg', 'question_003.ogg', 'switch_001.ogg', 'switch_002.ogg'];
 const BACKGROUND_SAMPLE_FILES = ['ace-card.jpg', 'book-reading.jpg', 'card-suite-pattern.jpg', 'looping-lightning.mp4', 'looping-moon.mp4', 'mystery-man.jpg', 'new-chapter.jpg', 'puzzle.jpg', 'suspect.jpg', 'think-outside-the-box.jpg'];
-const getMediaOptions = (category: 'backgrounds' | 'music' | 'sfx' | 'vocals' | 'node-audio' | 'icons' | 'node-cc') => {
+const OVERLAY_SAMPLE_FILES = ['yellow-poloroid-frame.png'];
+const getMediaOptions = (category: 'backgrounds' | 'music' | 'sfx' | 'vocals' | 'node-audio' | 'icons' | 'node-cc' | 'overlays') => {
   if (category === 'backgrounds') return BACKGROUND_SAMPLE_FILES.map(name => ({
     name
   }));
   if (category === 'icons') return ICON_SAMPLE_FILES.map(name => ({
+    name
+  }));
+  if (category === 'overlays') return OVERLAY_SAMPLE_FILES.map(name => ({
     name
   }));
   if (category === 'music') return MUSIC_SAMPLE_FILES;
@@ -321,13 +325,24 @@ const getMediaOptions = (category: 'backgrounds' | 'music' | 'sfx' | 'vocals' | 
   if (category === 'node-cc') return CC_SAMPLE_FILES;
   return [];
 };
-const getMediaUrl = (filename?: string, category: 'backgrounds' | 'music' | 'sfx' | 'vocals' | 'icons' | 'node-cc' = 'backgrounds') => {
+const getMediaUrl = (filename?: string, category: 'backgrounds' | 'music' | 'sfx' | 'vocals' | 'icons' | 'node-cc' | 'overlays' = 'backgrounds') => {
   if (!filename || filename === 'None') return '';
   if (category === 'backgrounds' && filename.length > 20 && !filename.includes('.')) {
     return `https://images.unsplash.com/photo-${filename}?auto=format&fit=crop&q=80&w=800`;
   }
-  if (category === 'node-cc') return `/vocals/${filename}`;
-  return `/${category}/${filename}`;
+  const subPath = category === 'node-cc' ? `vocals/${filename}` : `${category}/${filename}`;
+  if (typeof window !== 'undefined') {
+    try {
+      const path = window.location.pathname;
+      const lastSlashIdx = path.lastIndexOf('/');
+      const basePath = lastSlashIdx >= 0 ? path.substring(0, lastSlashIdx + 1) : '/';
+      const absoluteBaseUrl = new URL(basePath, window.location.href).href;
+      return new URL(subPath, absoluteBaseUrl).href;
+    } catch (e) {
+      // fallback
+    }
+  }
+  return `/${subPath}`;
 };
 const SmartFilePicker = ({
   value,
@@ -343,7 +358,7 @@ const SmartFilePicker = ({
 }: {
   value?: string;
   onSelect: (val: string) => void;
-  category: 'backgrounds' | 'music' | 'sfx' | 'vocals' | 'node-audio' | 'icons' | 'node-cc';
+  category: 'backgrounds' | 'music' | 'sfx' | 'vocals' | 'node-audio' | 'icons' | 'node-cc' | 'overlays';
   isDarkMode: boolean;
   label: string;
   fileInputRef?: React.RefObject<HTMLInputElement>;
@@ -762,29 +777,28 @@ const INITIAL_NODES: Node[] = [
   audioFileLength: 10,
   audioHold: 5000,
   backgroundVolume: 100,
-  routingType: 'Assign Node',
+  routingType: 'Photo',
   routingConfig: {
-    assignedNodeId: '6'
+    photoUiPreview: "Both Cameras",
+    photoCapture: "Back Camera",
+    photoNextNodeId: "6"
   }
 }, {
   id: '6',
   sceneId: 'scene-1-1',
   code: '105',
-  title: 'Boundary Sensor',
+  title: 'Artifact Analysis',
   titles: {
-    "en-US": "Boundary Sensor",
-    "es-419": "Sensor de Frontera"
+    "en-US": "Artifact Analysis",
+    "es-419": "Análisis de Artefacto"
   },
-  description: 'The automated perimeter grid scans your geolocation details.',
+  description: 'Analyzing the strange artifact you just documented...',
   descriptions: {
-    "en-US": "The automated perimeter grid scans your geolocation details.",
-    "es-419": "La red de perímetro automatizada escanea tus detalles de geolocalización."
+    "en-US": "Analyzing the strange artifact you just documented...",
+    "es-419": "Analizando el extraño artefacto que acabas de documentar..."
   },
-  displayImage: 'puzzle.jpg',
-  displayImages: {
-    "en-US": "puzzle.jpg",
-    "es-419": "puzzle.jpg"
-  },
+  displayRecentNodePhotoId: '5',
+  photoOverlay: 'yellow-poloroid-frame.png',
   columnIndex: 4,
   slotIndex: 0,
   timecode: 0,
@@ -2894,6 +2908,8 @@ function MobilePreview({
   ccEnabled,
   charactersEnabled,
   characters,
+  surveyUrl,
+  enableVideoFeedback,
   isDarkMode,
   onNodeComplete,
   onButtonHover,
@@ -2918,6 +2934,8 @@ function MobilePreview({
   ccEnabled?: boolean;
   charactersEnabled?: boolean;
   characters?: Character[];
+  surveyUrl?: string;
+  enableVideoFeedback?: boolean;
   isDarkMode: boolean;
   onNodeComplete: (sourceNodeId: string, nextNodeId: string) => void;
   onButtonHover: (nextNodeId: string | null) => void;
@@ -2928,6 +2946,16 @@ function MobilePreview({
   } = useTranslation();
   const [timeLeft, setTimeLeft] = useState(0);
   const [flashActive, setFlashActive] = useState(false);
+  const [selectedFeedbackSubView, setSelectedFeedbackSubView] = useState<'menu' | 'survey' | 'video'>('menu');
+
+  useEffect(() => {
+    if (activeNodeId) {
+      setSelectedFeedbackSubView('menu');
+    }
+  }, [activeNodeId, isPlaying]);
+
+  const hasBothFeedback = !!(surveyUrl && enableVideoFeedback);
+  const currentFeedbackView = hasBothFeedback ? selectedFeedbackSubView : (surveyUrl ? 'survey' : 'video');
   const lastActiveNodeIdRef = useRef<string | null>(null);
   const completionTriggeredRef = useRef<Record<string, boolean>>({});
   useEffect(() => {
@@ -3129,6 +3157,48 @@ function MobilePreview({
               </div>}
 
             {/* Main Visual Area */}
+            {(!currentNode && (surveyUrl || enableVideoFeedback)) ? (
+              <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black overflow-hidden animate-in fade-in duration-500">
+                {currentFeedbackView === 'survey' ? (
+                  <div className="w-full h-full flex flex-col relative bg-white">
+                    <iframe 
+                      src={surveyUrl} 
+                      className="flex-1 w-full border-none bg-white" 
+                      title="Post Experience Survey" 
+                    />
+                  </div>
+                ) : currentFeedbackView === 'video' ? (
+                  <div className="w-full h-full flex flex-col items-center justify-center relative bg-black">
+                    <div className="p-6 text-center text-white space-y-4">
+                      <Video className="w-12 h-12 text-zinc-400 mx-auto" />
+                      <p className="text-sm font-medium">{t("ui.please_share_thoughts_video")}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="w-full h-full flex flex-col relative">
+                    {/* Fake Webview / Content Overlay */}
+                    <div className="flex-1 flex flex-col p-8 items-center justify-center text-center space-y-8 bg-zinc-900 border-x-4 border-b-4 border-zinc-800 rounded-b-3xl -mx-1 shadow-2xl">
+                      <h4 className="text-white text-xl font-medium">{t("ui.please_share_thoughts")}</h4>
+                      <div className="w-full space-y-4">
+                        <button onClick={() => setSelectedFeedbackSubView('survey')} className="w-full bg-[#E5E5E5] text-black hover:bg-white border-none py-3.5 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all active:scale-95 text-sm shadow-md">
+                          <FileText className="w-4 h-4" />
+                          {t("ui.survey_btn")}
+                        </button>
+                        <div className="flex items-center gap-4 py-2">
+                          <div className="flex-1 h-px bg-zinc-700" />
+                          <span className="text-zinc-500 text-xs font-bold uppercase tracking-widest">{t("ui.or")}</span>
+                          <div className="flex-1 h-px bg-zinc-700" />
+                        </div>
+                        <button onClick={() => setSelectedFeedbackSubView('video')} className="w-full bg-zinc-800 text-white hover:bg-zinc-700 border-none py-3.5 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all active:scale-95 text-sm shadow-md">
+                          <Camera className="w-4 h-4" />
+                          {t("ui.video_testimonial_btn")}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
             <div className="flex-1 flex items-center justify-center relative">
               {displayImage ? <>
                   {displayImage.toLowerCase().endsWith('.mp4') || displayImage.toLowerCase().endsWith('.webm') ? <video src={getMediaUrl(displayImage, 'backgrounds')} autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover opacity-60" /> : <img src={getMediaUrl(displayImage, 'backgrounds')} className="absolute inset-0 w-full h-full object-cover opacity-60" alt="Scene Background" referrerPolicy="no-referrer" />}
@@ -3139,6 +3209,17 @@ function MobilePreview({
                 </div> : <div className="absolute inset-0 z-0" style={{
               background: `linear-gradient(to bottom, transparent, ${interfaceColors?.background || '#000000'})`
             }} />}
+              
+              {/* Photo Overlay */}
+              {currentNode?.photoOverlay && (
+                <div className="absolute inset-0 z-[5] pointer-events-none flex items-center justify-center overflow-hidden">
+                  <img 
+                    src={getMediaUrl(currentNode.photoOverlay, 'overlays')} 
+                    className="w-full h-auto" 
+                    alt="Photo Overlay" 
+                  />
+                </div>
+              )}
               
               {/* Character Images */}
               {currentCaptionMeta && charactersEnabled && (() => {
@@ -3245,6 +3326,7 @@ function MobilePreview({
               }} />)}
                 </div>}
             </div>
+            )}
 
             {/* Buttons UI */}
             {currentNode?.routingType === 'Buttons' && <div className="p-4 backdrop-blur-md pt-8 space-y-2 z-10" style={{
@@ -3516,6 +3598,7 @@ const SUPPORTED_LANGUAGES = [{
   code: "ms-MY",
   flag: "🇲🇾"
 }].sort((a, b) => a.name.localeCompare(b.name));
+let introAudioPlayedGlobal = false;
 export default function App() {
   const generateVersion = () => {
     const now = new Date();
@@ -3975,6 +4058,34 @@ export default function App() {
     }
     return [];
   });
+  const [projectSurveyUrl, setProjectSurveyUrl] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('backup_weave_project');
+      const isActive = localStorage.getItem('weave_editor_session_active');
+      if (isActive === 'true' && saved) {
+        try {
+          return JSON.parse(saved).projectSurveyUrl || "";
+        } catch (e) {
+          return "";
+        }
+      }
+    }
+    return "";
+  });
+  const [projectEnableVideoFeedback, setProjectEnableVideoFeedback] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('backup_weave_project');
+      const isActive = localStorage.getItem('weave_editor_session_active');
+      if (isActive === 'true' && saved) {
+        try {
+          return JSON.parse(saved).projectEnableVideoFeedback || false;
+        } catch (e) {
+          return false;
+        }
+      }
+    }
+    return false;
+  });
   const [projectLanguages, setProjectLanguages] = useState<string[]>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('backup_weave_project');
@@ -4244,15 +4355,40 @@ export default function App() {
   } | null>(null);
   const [isRunPickerOpen, setIsRunPickerOpen] = useState(false);
   const [isClockHovered, setIsClockHovered] = useState(false);
-  const introAudioPlayedRef = useRef(false);
   const playWelcomeAudio = (isShort: boolean) => {
-    const audioUrl = isShort ? '/weaving-steps-ident-short.mp3' : '/weaving-steps-ident.mp3';
-    const audio = new Audio(audioUrl);
-    audio.play().catch(err => {
+    const filename = isShort ? 'weaving-steps-ident-short.mp3' : 'weaving-steps-ident.mp3';
+    let audioUrl = '/' + filename;
+    if (typeof window !== 'undefined') {
+      try {
+        audioUrl = new URL(filename, window.location.href).href;
+      } catch (err) {
+        console.warn("[Weave Audio] Failed to resolve welcome audio URL relative to document location:", err);
+      }
+    }
+
+    const attemptPlay = () => {
+      if (typeof window !== 'undefined') {
+        const globalAny = window as any;
+        const now = Date.now();
+        if (globalAny.__lastWelcomeAudioPlayTime && (now - globalAny.__lastWelcomeAudioPlayTime) < 1500) {
+          return Promise.resolve();
+        }
+        globalAny.__lastWelcomeAudioPlayTime = now;
+      }
+      const audio = new Audio(audioUrl);
+      return audio.play().catch(err => {
+        if (typeof window !== 'undefined') {
+          (window as any).__lastWelcomeAudioPlayTime = 0;
+        }
+        throw err;
+      });
+    };
+
+    attemptPlay().catch(err => {
       console.warn("[Weave Audio] Autoplay blocked, registering fallback physical interaction triggers.", err);
       if (!isShort) {
         const playOnInteraction = () => {
-          audio.play().catch(e => console.warn("[Weave Audio] Failed fallback play:", e));
+          attemptPlay().catch(e => console.warn("[Weave Audio] Failed fallback play:", e));
           document.removeEventListener('click', playOnInteraction);
           document.removeEventListener('keydown', playOnInteraction);
         };
@@ -4262,8 +4398,8 @@ export default function App() {
     });
   };
   useEffect(() => {
-    if (showStartModal && !introAudioPlayedRef.current) {
-      introAudioPlayedRef.current = true;
+    if (showStartModal && !introAudioPlayedGlobal) {
+      introAudioPlayedGlobal = true;
       playWelcomeAudio(false);
     }
   }, [showStartModal]);
@@ -4370,6 +4506,8 @@ export default function App() {
     if (data.projectCCEnabled !== undefined) setProjectCCEnabled(data.projectCCEnabled);
     if (data.projectCharactersEnabled !== undefined) setProjectCharactersEnabled(data.projectCharactersEnabled);
     if (data.projectCharacters !== undefined) setProjectCharacters(data.projectCharacters);
+    if (data.projectSurveyUrl !== undefined) setProjectSurveyUrl(data.projectSurveyUrl);
+    if (data.projectEnableVideoFeedback !== undefined) setProjectEnableVideoFeedback(data.projectEnableVideoFeedback);
     if (data.projectLanguages) {
       setProjectLanguages(data.projectLanguages);
       if (data.projectLanguages.length > 0) {
@@ -4404,6 +4542,14 @@ export default function App() {
     setShowUpgradeModal(false);
     setUpgradeData(null);
   };
+  const projectSurveyUrlRef = useRef<string>(projectSurveyUrl);
+  const projectEnableVideoFeedbackRef = useRef<boolean>(projectEnableVideoFeedback);
+  
+  useEffect(() => {
+    projectSurveyUrlRef.current = projectSurveyUrl;
+    projectEnableVideoFeedbackRef.current = projectEnableVideoFeedback;
+  }, [projectSurveyUrl, projectEnableVideoFeedback]);
+
   const handleMobileNodeComplete = React.useCallback((sourceId: string, nextNodeId: string) => {
     if (nextNodeId === 'next-scene') {
       const currentActIdVal = currentActIdRef.current;
@@ -4422,7 +4568,14 @@ export default function App() {
         setCurrentSceneId(nextAct.scenes[0].id);
         setResolvedPaths({});
       } else {
-        setIsPlaying(false);
+        if (projectSurveyUrlRef.current || projectEnableVideoFeedbackRef.current) {
+          setResolvedPaths(prev => ({
+            ...prev,
+            [sourceId]: 'end-feedback'
+          }));
+        } else {
+          setIsPlaying(false);
+        }
       }
       return;
     }
@@ -4834,6 +4987,11 @@ export default function App() {
       projectSpecifiedTimes,
       projectRecurringConfig,
       projectLanguages,
+      projectCCEnabled,
+      projectCharactersEnabled,
+      projectCharacters,
+      projectSurveyUrl,
+      projectEnableVideoFeedback,
       projectButtonStyling,
       projectIcon,
       interfaceColors,
@@ -4903,6 +5061,8 @@ export default function App() {
         projectCCEnabled,
         projectCharactersEnabled,
         projectCharacters,
+        projectSurveyUrl,
+        projectEnableVideoFeedback,
         projectButtonStyling,
         projectIcon,
         interfaceColors,
@@ -4919,7 +5079,7 @@ export default function App() {
       localStorage.setItem('backup_weave_project', JSON.stringify(data));
       setBackupProject(data);
     }
-  }, [projectName, projectDescription, projectAccessCode, projectAuthors, projectType, nodes, worldStructure, currentActId, currentSceneId, projectScheduleType, projectTimezone, projectSpecifiedTimes, projectRecurringConfig, projectLanguages, projectCCEnabled, projectCharactersEnabled, projectCharacters, projectButtonStyling, projectIcon, interfaceColors, projectTypography, projectGeofences, projectBarcodes, projectIBeacons, projectIBeaconUUID, projectPhotoConfig, localProjectDirectory, version]);
+  }, [projectName, projectDescription, projectAccessCode, projectAuthors, projectType, nodes, worldStructure, currentActId, currentSceneId, projectScheduleType, projectTimezone, projectSpecifiedTimes, projectRecurringConfig, projectLanguages, projectCCEnabled, projectCharactersEnabled, projectCharacters, projectSurveyUrl, projectEnableVideoFeedback, projectButtonStyling, projectIcon, interfaceColors, projectTypography, projectGeofences, projectBarcodes, projectIBeacons, projectIBeaconUUID, projectPhotoConfig, localProjectDirectory, version]);
   const handleRestore = () => {
     // Try to get freshest data from disk first to bypass any stale state issues
     let data = backupProject;
@@ -4964,6 +5124,8 @@ export default function App() {
     if (data.projectCCEnabled !== undefined) setProjectCCEnabled(data.projectCCEnabled);
     if (data.projectCharactersEnabled !== undefined) setProjectCharactersEnabled(data.projectCharactersEnabled);
     if (data.projectCharacters !== undefined) setProjectCharacters(data.projectCharacters);
+    if (data.projectSurveyUrl !== undefined) setProjectSurveyUrl(data.projectSurveyUrl);
+    if (data.projectEnableVideoFeedback !== undefined) setProjectEnableVideoFeedback(data.projectEnableVideoFeedback);
     if (data.projectLanguages) {
       setProjectLanguages(data.projectLanguages);
       if (data.projectLanguages.length > 0) {
@@ -5293,11 +5455,15 @@ export default function App() {
                 setResolvedPaths({});
               } else {
                 updateActiveNodeId(null);
-                setIsPlaying(false);
+                if (!projectSurveyUrlRef.current && !projectEnableVideoFeedbackRef.current) {
+                  setIsPlaying(false);
+                }
               }
             } else {
               updateActiveNodeId(null);
-              setIsPlaying(false);
+              if (!projectSurveyUrlRef.current && !projectEnableVideoFeedbackRef.current) {
+                setIsPlaying(false);
+              }
             }
           } else {
             runNode(nextId);
@@ -5309,7 +5475,9 @@ export default function App() {
             toneManager.rampPlayerVolume(currentScene.id, currentScene.baseVolume ?? 100, 1);
           }
           updateActiveNodeId(null);
-          setIsPlaying(false);
+          if (!projectSurveyUrlRef.current && !projectEnableVideoFeedbackRef.current) {
+            setIsPlaying(false);
+          }
         }
       }, totalDuration * 1000);
     };
@@ -8631,7 +8799,7 @@ export default function App() {
         </main>
 
         <aside className={`w-[320px] border-s flex flex-col z-40 overflow-hidden transition-colors ${isDarkMode ? 'bg-[#101010] border-[#1F1F1F]' : 'bg-white border-gray-200'}`}>
-          {isPlaying ? <MobilePreview isPlaying={isPlaying} activeNodeId={activeNodeId} nodeProgress={nodeProgress} nodes={nodes} columns={columns} worldStructure={worldStructure} currentActId={currentActId} currentSceneId={currentSceneId} resolvedPaths={resolvedPaths} runtimeVariables={runtimeVariables} previewLanguage={previewLanguage} projectButtonStyling={projectButtonStyling} projectIcon={projectIcon} interfaceColors={interfaceColors} projectTypography={projectTypography} projectBarcodes={projectBarcodes} ccEnabled={projectCCEnabled} charactersEnabled={projectCharactersEnabled} characters={projectCharacters} isDarkMode={isDarkMode} onButtonHover={setHoveredNextNodeId} onNodeComplete={handleMobileNodeComplete} onVariableUpdate={handleMobileVariableUpdate} /> : selectedNode ? <div className={`flex flex-col flex-1 overflow-y-auto custom-scrollbar transition-colors ${isDarkMode ? '' : 'bg-white'}`}>
+          {isPlaying ? <MobilePreview isPlaying={isPlaying} activeNodeId={activeNodeId} nodeProgress={nodeProgress} nodes={nodes} columns={columns} worldStructure={worldStructure} currentActId={currentActId} currentSceneId={currentSceneId} resolvedPaths={resolvedPaths} runtimeVariables={runtimeVariables} previewLanguage={previewLanguage} projectButtonStyling={projectButtonStyling} projectIcon={projectIcon} interfaceColors={interfaceColors} projectTypography={projectTypography} projectBarcodes={projectBarcodes} ccEnabled={projectCCEnabled} charactersEnabled={projectCharactersEnabled} characters={projectCharacters} surveyUrl={projectSurveyUrl} enableVideoFeedback={projectEnableVideoFeedback} isDarkMode={isDarkMode} onButtonHover={setHoveredNextNodeId} onNodeComplete={handleMobileNodeComplete} onVariableUpdate={handleMobileVariableUpdate} /> : selectedNode ? <div className={`flex flex-col flex-1 overflow-y-auto custom-scrollbar transition-colors ${isDarkMode ? '' : 'bg-white'}`}>
               <div className="p-5 space-y-8">
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
@@ -8920,9 +9088,12 @@ export default function App() {
                       <label className={`block text-[9px] font-bold uppercase mb-1.5 ms-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{t("ui.select_prior_photo_n")}</label>
                       <select value={selectedNode.displayRecentNodePhotoId} onChange={e => updateNode(selectedNode.id, {
                     displayRecentNodePhotoId: e.target.value
-                  })} className={`w-full border p-2 text-[12px] outline-none rounded-sm ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F] text-white focus:border-secondary' : 'bg-gray-50 border-gray-100 text-gray-700 focus:border-secondary'}`}>
+                  })} className={`w-full border p-2 text-[12px] outline-none rounded-sm mb-4 ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F] text-white focus:border-secondary' : 'bg-gray-50 border-gray-100 text-gray-700 focus:border-secondary'}`}>
                         {processedNodes.filter(n => n.routingType === 'Photo' && n.columnIndex < selectedNode.columnIndex).map(n => <option key={n.id} value={n.id}>{n.title || 'Unnamed'}</option>)}
                       </select>
+                      <SmartFilePicker label={t("ui.photo_overlay")} value={selectedNode.photoOverlay || ''} category="overlays" isDarkMode={isDarkMode} fileInputRef={fileInputRef} accept=".png,.jpg,.jpeg" onClear={() => updateNode(selectedNode.id, { photoOverlay: undefined })} onSelect={val => updateNode(selectedNode.id, {
+                        photoOverlay: val
+                      })} />
                     </div> : <div className="space-y-3">
                     {projectLanguages.length > 0 ? projectLanguages.map((lang, idx) => {
                     const langInfo = SUPPORTED_LANGUAGES.find(l => l.code === lang);
@@ -9944,7 +10115,7 @@ export default function App() {
       </AnimatePresence>
 
       <AnimatePresence>
-      {isProjectSettingsOpen && <ProjectSettingsModal projectType={projectType} projectName={projectName} description={projectDescription} accessCode={projectAccessCode} authors={projectAuthors} scheduleType={projectScheduleType} timezone={projectTimezone} specifiedTimes={projectSpecifiedTimes} recurringRules={projectRecurringConfig} projectLanguages={projectLanguages} ccEnabled={projectCCEnabled} charactersEnabled={projectCharactersEnabled} characters={projectCharacters} localProjectDirectory={localProjectDirectory} isDarkMode={isDarkMode} onClose={() => setIsProjectSettingsOpen(false)} highlightedField={highlightedField} onSave={data => {
+      {isProjectSettingsOpen && <ProjectSettingsModal projectType={projectType} projectName={projectName} description={projectDescription} accessCode={projectAccessCode} authors={projectAuthors} scheduleType={projectScheduleType} timezone={projectTimezone} specifiedTimes={projectSpecifiedTimes} recurringRules={projectRecurringConfig} projectLanguages={projectLanguages} ccEnabled={projectCCEnabled} charactersEnabled={projectCharactersEnabled} characters={projectCharacters} localProjectDirectory={localProjectDirectory} surveyUrl={projectSurveyUrl} enableVideoFeedback={projectEnableVideoFeedback} isDarkMode={isDarkMode} onClose={() => setIsProjectSettingsOpen(false)} highlightedField={highlightedField} onSave={data => {
         recordChange("Update Project Settings", `Project ${data.name} settings updated`);
         setProjectName(data.name);
         setProjectDescription(data.description);
@@ -9959,6 +10130,8 @@ export default function App() {
         setProjectCharacters(data.characters ?? []);
         setProjectLanguages(data.languages);
         setLocalProjectDirectory(data.localProjectDirectory);
+        setProjectSurveyUrl(data.surveyUrl ?? "");
+        setProjectEnableVideoFeedback(data.enableVideoFeedback ?? false);
         if (data.languages.length > 0 && !data.languages.includes(previewLanguage)) {
           setPreviewLanguage(data.languages[0]);
         } else if (data.languages.length === 0) {
@@ -10200,6 +10373,8 @@ function ProjectSettingsModal({
   charactersEnabled,
   characters,
   localProjectDirectory,
+  surveyUrl,
+  enableVideoFeedback,
   isDarkMode,
   onClose,
   onSave,
@@ -10219,6 +10394,8 @@ function ProjectSettingsModal({
   charactersEnabled: boolean;
   characters: Character[];
   localProjectDirectory: string;
+  surveyUrl?: string;
+  enableVideoFeedback?: boolean;
   isDarkMode: boolean;
   onClose: () => void;
   onSave: (data: {
@@ -10235,6 +10412,8 @@ function ProjectSettingsModal({
     charactersEnabled: boolean;
     characters: Character[];
     localProjectDirectory: string;
+    surveyUrl: string;
+    enableVideoFeedback: boolean;
   }) => void;
   highlightedField?: string | null;
 }) {
@@ -10254,6 +10433,8 @@ function ProjectSettingsModal({
   const [isCharactersEnabled, setIsCharactersEnabled] = useState<boolean>(charactersEnabled);
   const [characterList, setCharacterList] = useState<Character[]>(characters);
   const [localDir, setLocalDir] = useState<string>(localProjectDirectory || "");
+  const [surveyHostUrl, setSurveyHostUrl] = useState<string>(surveyUrl || "");
+  const [isVideoFeedbackEnabled, setIsVideoFeedbackEnabled] = useState<boolean>(enableVideoFeedback || false);
   const [searchTerm, setSearchTerm] = useState("");
   const [isLangDropdownOpen, setIsLangDropdownOpen] = useState(false);
   const [showConfirmClose, setShowConfirmClose] = useState(false);
@@ -10761,6 +10942,42 @@ function ProjectSettingsModal({
                   </div>}
               </div>
 
+              {/* Post Experience Feedback */}
+              <div className={`p-4 rounded-lg border ${isDarkMode ? 'bg-[#18181A] border-white/5' : 'bg-white border-gray-100 shadow-sm'}`}>
+                <h3 className={`text-xs font-black uppercase tracking-[0.2em] mb-4 ${isDarkMode ? 'text-primary' : 'text-primary'}`}>
+                  {t("ui.post_experience_feedback")}
+                </h3>
+                
+                <div className="space-y-4">
+                  <div>
+                    <label className={`block text-[10px] font-black uppercase tracking-widest mb-1 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                      {t("ui.survey_location")}
+                    </label>
+                    <input 
+                      type="url" 
+                      className={`w-full p-2.5 text-xs outline-none transition-all border rounded-sm ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-white focus:border-primary placeholder:text-[#555]' : 'bg-gray-50 border-gray-200 text-gray-900 focus:border-primary placeholder:text-gray-400'}`} 
+                      value={surveyHostUrl} 
+                      onChange={e => setSurveyHostUrl(e.target.value)} 
+                      placeholder="https://survey.example.com" 
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        checked={isVideoFeedbackEnabled} 
+                        onChange={e => setIsVideoFeedbackEnabled(e.target.checked)} 
+                        className="rounded-sm border-gray-400 bg-transparent text-primary focus:ring-primary h-3 w-3" 
+                      />
+                      <span className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#888]' : 'text-gray-500'}`}>
+                        {t("ui.enable_video_feedback")}
+                      </span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
             </div>
           </div>
         </div>
@@ -10779,7 +10996,9 @@ function ProjectSettingsModal({
           ccEnabled: isCCEnabled,
           charactersEnabled: isCharactersEnabled,
           characters: characterList,
-          localProjectDirectory: localDir
+          localProjectDirectory: localDir,
+          surveyUrl: surveyHostUrl,
+          enableVideoFeedback: isVideoFeedbackEnabled
         })} className="px-8 py-2 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all rounded shadow-md"> {t("ui.save_settings")} </button>
         </div>
 
@@ -10805,7 +11024,9 @@ function ProjectSettingsModal({
               ccEnabled: isCCEnabled,
               charactersEnabled: isCharactersEnabled,
               characters: characterList,
-              localProjectDirectory: localDir
+              localProjectDirectory: localDir,
+              surveyUrl: surveyHostUrl,
+              enableVideoFeedback: isVideoFeedbackEnabled
             })} className="w-full py-2.5 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all rounded shadow-md"> {t("ui.save_and_close")} </button>
                 <div className="flex gap-2">
                   <button onClick={onClose} className={`flex-1 py-2 font-bold text-[10px] uppercase tracking-widest border transition-all rounded ${isDarkMode ? 'border-[#2A2A2F] text-[#E0E0E0] hover:bg-white/5' : 'border-gray-200 text-gray-700 hover:bg-gray-50'}`}> {t("ui.discard_changes")} </button>

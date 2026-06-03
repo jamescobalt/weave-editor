@@ -23,6 +23,8 @@ The root object of the exported JSON file.
 | `projectCCEnabled` | `boolean` | Indicates if closed-captioning parsing is globally enabled. |
 | `projectCharactersEnabled` | `boolean` | Indicates if VTT character simulation metadata is globally enabled. |
 | `projectCharacters` | `Character[]` | Configuration definitions for character identifiers, directories, and names. |
+| `projectSurveyUrl` | `string` | URL to a webview survey surface. |
+| `projectEnableVideoFeedback` | `boolean` | Flag to enable recording of post-experience video testimonials. |
 | `interfaceColors` | `object` | Global theme configuration for the player UI. |
 | `localProjectDirectory` | `string` | OS path where the project files are stored locally. |
 | `projectTypography` | `object` | Default font families and weights for the project. |
@@ -103,7 +105,37 @@ Shared styles for all choice buttons in the experience.
 
 <details open>
 <summary>
-    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.28.04.15')">Schema v26.05.28.04.15 (Latest)</span>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.06.03.05.15')">Schema v26.06.03.05.15 (Latest)</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.06.03.05.15')" title="Preview JSON Schema">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+Introduced `photoOverlay` configuration option under Node `displayImage` capabilities. It allows placing a graphical semi-transparent mask (e.g., photo frame or visual graphic like polaroids) layered directly above dynamically previewed background mediums or Recently Captured photo surfaces.
+</details>
+
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.06.03.02.50')">Schema v26.06.03.02.50</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.06.03.02.50')" title="Preview JSON Schema">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+Introduced `projectSurveyUrl` and `projectEnableVideoFeedback` attributes to standardize Post Experience Feedback.
+</details>
+
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.29.23.56')">Schema v26.05.29.23.56</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.05.29.23.56')" title="Preview JSON Schema">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+Introduced `projectCharactersEnabled` and `projectCharacters` to define cast assets for VTT cue visual display.
+</details>
+
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.28.04.15')">Schema v26.05.28.04.15</span>
     <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.05.28.04.15')" title="Preview JSON Schema">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>

@@ -431,5 +431,14 @@
   "ui.portuguese": "Portugiesisch",
   "ui.german": "Deutsch",
   "ui.japanese": "Japanisch",
-  "ui.arabic": "Arabisch"
+  "ui.arabic": "Arabisch",
+  "ui.post_experience_feedback": "Post Experience Feedback",
+  "ui.survey_location": "Survey Location",
+  "ui.enable_video_feedback": "Enable Video Feedback",
+  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
+  "ui.please_share_thoughts": "Please share your thoughts!",
+  "ui.survey_btn": "Survey",
+  "ui.or": "or",
+  "ui.video_testimonial_btn": "Video Testimonial",
+  "ui.photo_overlay": "Photo Overlay"
 }

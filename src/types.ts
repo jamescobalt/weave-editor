@@ -93,6 +93,7 @@ export interface Node {
   displayImage?: string;
   displayImages?: Record<string, string>;
   displayRecentNodePhotoId?: string;
+  photoOverlay?: string;
 
   // Routing Section
     routingType: 'Assign Node' | 'Buttons' | 'Variable' | 'Geofence' | 'iBeacon' | 'End' | 'Wait for Scheduled Run' | 'Barcode' | 'Photo';

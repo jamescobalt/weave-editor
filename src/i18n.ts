@@ -97,6 +97,16 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.paste_node": "Paste Node",
   "ui.run_workflow": "Run Workflow",
   "ui.end_of_workflow": "End of Workflow",
+
+  "ui.post_experience_feedback": "Post Experience Feedback",
+  "ui.survey_location": "Survey Location",
+  "ui.enable_video_feedback": "Enable Video Feedback",
+  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
+  "ui.please_share_thoughts": "Please share your thoughts!",
+  "ui.survey_btn": "Survey",
+  "ui.or": "or",
+  "ui.video_testimonial_btn": "Video Testimonial"
+,
   "ui.jump_outside_scene": "Jump Outside Scene",
   "ui.node": "Node:",
   "ui.starts_from_first_no": "Starts from first node",
@@ -147,6 +157,9 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.pause_after_ms": "Pause After (ms)",
   "ui.background_volume": "Background Volume",
   "ui.display_media": "Display Media",
+
+  "ui.photo_overlay": "Photo Overlay"
+,
   "ui.fixed_assets": "Fixed Assets",
   "ui.recently_captured": "Recently Captured",
   "ui.select_prior_photo_n": "Select Prior Photo Node",
@@ -532,6 +545,16 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.paste_node": "Pegar nodo",
   "ui.run_workflow": "Ejecutar flujo de trabajo",
   "ui.end_of_workflow": "Fin del flujo de trabajo",
+
+  "ui.post_experience_feedback": "Post Experience Feedback",
+  "ui.survey_location": "Survey Location",
+  "ui.enable_video_feedback": "Enable Video Feedback",
+  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
+  "ui.please_share_thoughts": "Please share your thoughts!",
+  "ui.survey_btn": "Survey",
+  "ui.or": "or",
+  "ui.video_testimonial_btn": "Video Testimonial"
+,
   "ui.jump_outside_scene": "Saltar fuera de la escena",
   "ui.node": "Nodo:",
   "ui.starts_from_first_no": "Comienza desde el primer nodo",
@@ -582,6 +605,9 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.pause_after_ms": "Pausa después (ms)",
   "ui.background_volume": "Volumen de fondo",
   "ui.display_media": "Mostrar multimedia",
+
+  "ui.photo_overlay": "Photo Overlay"
+,
   "ui.fixed_assets": "Recursos fijos",
   "ui.recently_captured": "Capturado recientemente",
   "ui.select_prior_photo_n": "Seleccionar nodo de foto anterior",
@@ -967,6 +993,26 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.paste_node": "Düğümü Yapıştır",
   "ui.run_workflow": "İş Akışını Çalıştır",
   "ui.end_of_workflow": "İş Akışının Sonu",
+
+  "ui.post_experience_feedback": "Post Experience Feedback",
+  "ui.survey_location": "Survey Location",
+  "ui.enable_video_feedback": "Enable Video Feedback",
+  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
+  "ui.please_share_thoughts": "Please share your thoughts!",
+  "ui.survey_btn": "Survey",
+  "ui.or": "or",
+  "ui.video_testimonial_btn": "Video Testimonial"
+,
+
+  "ui.post_experience_feedback": "Post Experience Feedback",
+  "ui.survey_location": "Survey Location",
+  "ui.enable_video_feedback": "Enable Video Feedback",
+  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
+  "ui.please_share_thoughts": "Please share your thoughts!",
+  "ui.survey_btn": "Survey",
+  "ui.or": "or",
+  "ui.video_testimonial_btn": "Video Testimonial"
+,
   "ui.jump_outside_scene": "Sahne Dışına Atla",
   "ui.node": "Düğüm:",
   "ui.starts_from_first_no": "İlk düğümden başlar",
@@ -1017,6 +1063,12 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.pause_after_ms": "Sonra Duraklat (ms)",
   "ui.background_volume": "Arka Plan Ses Seviyesi",
   "ui.display_media": "Medya Görüntüle",
+
+  "ui.photo_overlay": "Photo Overlay"
+,
+
+  "ui.photo_overlay": "Photo Overlay"
+,
   "ui.fixed_assets": "Sabit Kaynaklar",
   "ui.recently_captured": "Son Yakalananlar",
   "ui.select_prior_photo_n": "Önceki Fotoğraf Düğümünü Seç",
@@ -1402,6 +1454,16 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.paste_node": "नोड पेस्ट करें",
   "ui.run_workflow": "वर्कफ़्लो चलाएँ",
   "ui.end_of_workflow": "वर्कफ़्लो का अंत",
+
+  "ui.post_experience_feedback": "Post Experience Feedback",
+  "ui.survey_location": "Survey Location",
+  "ui.enable_video_feedback": "Enable Video Feedback",
+  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
+  "ui.please_share_thoughts": "Please share your thoughts!",
+  "ui.survey_btn": "Survey",
+  "ui.or": "or",
+  "ui.video_testimonial_btn": "Video Testimonial"
+,
   "ui.jump_outside_scene": "दृश्य के बाहर कूदें",
   "ui.node": "नोड:",
   "ui.starts_from_first_no": "पहले नोड से शुरू होता है",
@@ -1452,6 +1514,9 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.pause_after_ms": "बाद में रोकें (ms)",
   "ui.background_volume": "पृष्ठभूमि की आवाज़",
   "ui.display_media": "मीडिया दिखाएं",
+
+  "ui.photo_overlay": "Photo Overlay"
+,
   "ui.fixed_assets": "स्थिर संपत्ति",
   "ui.recently_captured": "हाल ही में कैप्चर किए गए",
   "ui.select_prior_photo_n": "पूर्व फोटो नोड चुनें",
@@ -1837,6 +1902,16 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.paste_node": "Coller le nœud",
   "ui.run_workflow": "Exécuter le flux de travail",
   "ui.end_of_workflow": "Fin du flux de travail",
+
+  "ui.post_experience_feedback": "Post Experience Feedback",
+  "ui.survey_location": "Survey Location",
+  "ui.enable_video_feedback": "Enable Video Feedback",
+  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
+  "ui.please_share_thoughts": "Please share your thoughts!",
+  "ui.survey_btn": "Survey",
+  "ui.or": "or",
+  "ui.video_testimonial_btn": "Video Testimonial"
+,
   "ui.jump_outside_scene": "Sortir de la scène",
   "ui.node": "Nœud :",
   "ui.starts_from_first_no": "Commence à partir du premier nœud",
@@ -1887,6 +1962,9 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.pause_after_ms": "Pause après (ms)",
   "ui.background_volume": "Volume de fond",
   "ui.display_media": "Afficher les médias",
+
+  "ui.photo_overlay": "Photo Overlay"
+,
   "ui.fixed_assets": "Actifs fixes",
   "ui.recently_captured": "Récemment capturé",
   "ui.select_prior_photo_n": "Sélectionner le nœud photo précédent",
@@ -2272,6 +2350,16 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.paste_node": "নোড পেস্ট করুন",
   "ui.run_workflow": "ওয়ার্কফ্লো চালান",
   "ui.end_of_workflow": "ওয়ার্কফ্লোর সমাপ্তি",
+
+  "ui.post_experience_feedback": "Post Experience Feedback",
+  "ui.survey_location": "Survey Location",
+  "ui.enable_video_feedback": "Enable Video Feedback",
+  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
+  "ui.please_share_thoughts": "Please share your thoughts!",
+  "ui.survey_btn": "Survey",
+  "ui.or": "or",
+  "ui.video_testimonial_btn": "Video Testimonial"
+,
   "ui.jump_outside_scene": "দৃশ্যের বাইরে যান",
   "ui.node": "নোড:",
   "ui.starts_from_first_no": "প্রথম নোড থেকে শুরু হয়",
@@ -2322,6 +2410,9 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.pause_after_ms": "পরে বিরতি (ms)",
   "ui.background_volume": "ব্যাকগ্রাউন্ড ভলিউম",
   "ui.display_media": "ডিসপ্লে মিডিয়া",
+
+  "ui.photo_overlay": "Photo Overlay"
+,
   "ui.fixed_assets": "ফিক্সড অ্যাসেট",
   "ui.recently_captured": "সম্প্রতি ক্যাপচার করা",
   "ui.select_prior_photo_n": "পূর্ববর্তী ছবির নোড নির্বাচন করুন",
@@ -2707,6 +2798,16 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.paste_node": "Colar Nó",
   "ui.run_workflow": "Executar Fluxo de Trabalho",
   "ui.end_of_workflow": "Fim do Fluxo de Trabalho",
+
+  "ui.post_experience_feedback": "Post Experience Feedback",
+  "ui.survey_location": "Survey Location",
+  "ui.enable_video_feedback": "Enable Video Feedback",
+  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
+  "ui.please_share_thoughts": "Please share your thoughts!",
+  "ui.survey_btn": "Survey",
+  "ui.or": "or",
+  "ui.video_testimonial_btn": "Video Testimonial"
+,
   "ui.jump_outside_scene": "Pular para Fora da Cena",
   "ui.node": "Nó:",
   "ui.starts_from_first_no": "Inicia a partir do primeiro nó",
@@ -2757,6 +2858,9 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.pause_after_ms": "Pausa Depois (ms)",
   "ui.background_volume": "Volume de Fundo",
   "ui.display_media": "Exibir Mídia",
+
+  "ui.photo_overlay": "Photo Overlay"
+,
   "ui.fixed_assets": "Ativos Fixos",
   "ui.recently_captured": "Capturado Recentemente",
   "ui.select_prior_photo_n": "Selecionar Nó de Foto Anterior",
@@ -3142,6 +3246,16 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.paste_node": "Knoten einfügen",
   "ui.run_workflow": "Workflow ausführen",
   "ui.end_of_workflow": "Ende des Workflows",
+
+  "ui.post_experience_feedback": "Post Experience Feedback",
+  "ui.survey_location": "Survey Location",
+  "ui.enable_video_feedback": "Enable Video Feedback",
+  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
+  "ui.please_share_thoughts": "Please share your thoughts!",
+  "ui.survey_btn": "Survey",
+  "ui.or": "or",
+  "ui.video_testimonial_btn": "Video Testimonial"
+,
   "ui.jump_outside_scene": "Außerhalb der Szene springen",
   "ui.node": "Knoten:",
   "ui.starts_from_first_no": "Startet beim ersten Knoten",
@@ -3192,6 +3306,9 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.pause_after_ms": "Pause danach (ms)",
   "ui.background_volume": "Hintergrundlautstärke",
   "ui.display_media": "Anzeigemedien",
+
+  "ui.photo_overlay": "Photo Overlay"
+,
   "ui.fixed_assets": "Feste Assets",
   "ui.recently_captured": "Kürzlich aufgenommen",
   "ui.select_prior_photo_n": "Vorherigen Fotoknoten auswählen",
@@ -3577,6 +3694,16 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.paste_node": "ノードを貼り付け",
   "ui.run_workflow": "ワークフローを実行",
   "ui.end_of_workflow": "ワークフロー終了",
+
+  "ui.post_experience_feedback": "Post Experience Feedback",
+  "ui.survey_location": "Survey Location",
+  "ui.enable_video_feedback": "Enable Video Feedback",
+  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
+  "ui.please_share_thoughts": "Please share your thoughts!",
+  "ui.survey_btn": "Survey",
+  "ui.or": "or",
+  "ui.video_testimonial_btn": "Video Testimonial"
+,
   "ui.jump_outside_scene": "シーン外へジャンプ",
   "ui.node": "ノード:",
   "ui.starts_from_first_no": "最初のノードから開始",
@@ -3627,6 +3754,9 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.pause_after_ms": "後のポーズ (ms)",
   "ui.background_volume": "背景音量",
   "ui.display_media": "表示メディア",
+
+  "ui.photo_overlay": "Photo Overlay"
+,
   "ui.fixed_assets": "固定アセット",
   "ui.recently_captured": "最近撮影したもの",
   "ui.select_prior_photo_n": "以前の写真ノードを選択",
