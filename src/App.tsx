@@ -59,7 +59,7 @@ if (WaveAudioPlayerElement && WaveAudioPlayerElement.prototype) {
 import { motion, Reorder, AnimatePresence } from 'motion/react';
 import * as Tone from 'tone';
 import { toneManager } from './lib/tone';
-import { GitBranch, ChevronDown, CheckCircle2, ChevronRight, Settings, ListTree, GripVertical, Trash2, PlusCircle, AlertTriangle, Check, X, Music, Image as ImageIcon, Clock, Plus, Download, Play, Square, AudioWaveform, History, Undo2, Redo2, BookOpen, FileText, HelpCircle, Sun, Moon, Calendar, Copy, Layers, Folder, FolderOpen, RotateCcw, AlertCircle, FileJson, RefreshCw, ArrowRight, ChevronUp, Search, Variable, Paintbrush, Subtitles, MessageSquareText, Quote, Target, Scissors, Lock, Users, User, ArrowUpRight, Octagon, Wrench, Palette, SlidersHorizontal, Video, Camera } from 'lucide-react';
+import { GitBranch, ChevronDown, CheckCircle2, ChevronRight, Settings, ListTree, GripVertical, Trash2, PlusCircle, AlertTriangle, Check, X, Music, Image as ImageIcon, Clock, Plus, Download, Play, Square, AudioWaveform, History, Undo2, Redo2, BookOpen, FileText, HelpCircle, Sun, Moon, Calendar, Copy, Layers, Folder, FolderOpen, RotateCcw, AlertCircle, FileJson, RefreshCw, ArrowRight, ChevronUp, Search, Variable, Paintbrush, Subtitles, MessageSquareText, Quote, Target, Scissors, Lock, Users, User, ArrowUpRight, Octagon, Wrench, Palette, SlidersHorizontal, Video, Camera, UploadCloud, Rocket, Beaker } from 'lucide-react';
 import { useTranslation, t } from './i18n';
 import { NodeStatus, Node, Edge, NodeButton, InterfaceColors, Scene, Act, Geofence, IBeacon, Barcode, BarcodeRoute, Character } from './types';
 import FontPicker from 'react-fontpicker-ts';
@@ -3609,6 +3609,43 @@ export default function App() {
     const min = String(now.getMinutes()).padStart(2, '0');
     return `${yy}.${mm}.${dd}.${hh}.${min}`;
   };
+  const [cloudStorageApiKey, setCloudStorageApiKey] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        return localStorage.getItem('cloud_storage_api_key') || '';
+      } catch (e) {
+        return '';
+      }
+    }
+    return '';
+  });
+  const [d1DatabaseUuid, setD1DatabaseUuid] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        return localStorage.getItem('d1_database_uuid') || '';
+      } catch (e) {
+        return '';
+      }
+    }
+    return '';
+  });
+  
+  const handleCloudStorageApiKeyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    setCloudStorageApiKey(val);
+    try {
+      localStorage.setItem('cloud_storage_api_key', val);
+    } catch (err) {}
+  };
+
+  const handleD1DatabaseUuidChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    setD1DatabaseUuid(val);
+    try {
+      localStorage.setItem('d1_database_uuid', val);
+    } catch (err) {}
+  };
+
   const [failedAudioFiles, setFailedAudioFiles] = useState<string[]>([]);
   const handleAudioLoadError = React.useCallback((filename: string) => {
     setFailedAudioFiles(prev => {
@@ -4320,6 +4357,7 @@ export default function App() {
   });
   const [isLanguagePickerOpen, setIsLanguagePickerOpen] = useState(false);
   const [isProjectSettingsOpen, setIsProjectSettingsOpen] = useState(false);
+  const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
   const [isVariablesModalOpen, setIsVariablesModalOpen] = useState(false);
   const [isTargetRoutingOpen, setIsTargetRoutingOpen] = useState(false);
   const [isAppearanceOpen, setIsAppearanceOpen] = useState(false);
@@ -7514,8 +7552,15 @@ export default function App() {
                   </select>
                 </div>
 
-                <div className={`p-6 border-2 border-dashed rounded-lg flex items-center justify-center opacity-60 ${isDarkMode ? 'border-white/10' : 'border-gray-200'}`}>
-                  <p className={`text-sm ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("settings.cloud")}</p>
+                <div className={`p-6 border rounded-lg space-y-4 ${isDarkMode ? 'border-white/10 bg-[#121215]/50' : 'border-gray-200 bg-gray-50'}`}>
+                  <div>
+                    <label className={`block text-[10px] font-black uppercase tracking-widest mb-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>Cloud Storage API Key</label>
+                    <input type="password" value={cloudStorageApiKey} onChange={handleCloudStorageApiKeyChange} placeholder="Enter API Key" className={`w-full text-[11px] font-bold p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-gray-300 focus:border-[#555]' : 'bg-gray-50 border-gray-200 focus:border-gray-400'}`} />
+                  </div>
+                  <div>
+                    <label className={`block text-[10px] font-black uppercase tracking-widest mb-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>D1 Database UUID</label>
+                    <input type="text" value={d1DatabaseUuid} onChange={handleD1DatabaseUuidChange} placeholder="Enter Database UUID" className={`w-full text-[11px] font-bold p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-gray-300 focus:border-[#555]' : 'bg-gray-50 border-gray-200 focus:border-gray-400'}`} />
+                  </div>
                 </div>
               </div>
 
@@ -8062,8 +8107,14 @@ export default function App() {
           <button onClick={() => setIsProjectSettingsOpen(true)} title={t("ui.project_settings_ctr")} className={`p-2 rounded-full transition-colors flex items-center justify-center ${isDarkMode ? 'text-[#666] hover:text-white' : 'text-gray-400 hover:text-black'}`}>
             <Settings className="size-4" />
           </button>
-            <button onClick={handleExport} title={t("ui.export_ctrle")} className={`flex items-center gap-2 px-3 py-1.5 border text-[11px] font-bold tracking-tight uppercase rounded-sm transition-all shadow-sm active:scale-95 ${isDarkMode ? 'bg-[#1F1F1F] border-white/10 text-[#E0E0E0] hover:border-white/20' : 'bg-white border-gray-200 text-gray-700 hover:border-gray-300'}`}>
-              <Download className="size-3.5" /> {t("ui.export")} </button>
+            {cloudStorageApiKey ? (
+              <button onClick={() => setIsPublishModalOpen(true)} title="Publish" className="flex items-center gap-2 px-3 py-1.5 border text-[11px] font-bold tracking-tight uppercase rounded-sm transition-all shadow-sm active:scale-95 bg-primary text-white border-primary hover:brightness-110">
+                <UploadCloud className="size-3.5" /> Publish 
+              </button>
+            ) : (
+              <button onClick={handleExport} title={t("ui.export_ctrle")} className={`flex items-center gap-2 px-3 py-1.5 border text-[11px] font-bold tracking-tight uppercase rounded-sm transition-all shadow-sm active:scale-95 ${isDarkMode ? 'bg-[#1F1F1F] border-white/10 text-[#E0E0E0] hover:border-white/20' : 'bg-white border-gray-200 text-gray-700 hover:border-gray-300'}`}>
+                <Download className="size-3.5" /> {t("ui.export")} </button>
+            )}
             <div className="flex items-center gap-3">
               <div className={`flex items-center rounded-sm transition-all shadow-sm ${isDarkMode ? 'bg-[#1F1F1F]' : 'bg-gray-100'}`}>
                 <button onClick={() => setIsPlaying(!isPlaying)} title={`${isPlaying ? t("ui.stop") : t("ui.run")} (Ctrl+R)`} className={`h-[30px] px-4 min-w-[76px] justify-center transition-all text-[11px] font-black uppercase tracking-widest flex items-center gap-2 rounded-s ${isPlaying ? 'bg-[#FF5252] text-white hover:brightness-110' : 'bg-[linear-gradient(90deg,#69C9C3_0%,#18A6D4_50%,#4973e6_100%)] text-white hover:brightness-110'}`}>
@@ -10140,6 +10191,10 @@ export default function App() {
         setIsUnsaved(true);
         setIsProjectSettingsOpen(false);
       }} />}
+      </AnimatePresence>
+
+      <AnimatePresence>
+      {isPublishModalOpen && <PublishModal isDarkMode={isDarkMode} onClose={() => setIsPublishModalOpen(false)} />}
       </AnimatePresence>
 
       {/* History Modal */}
@@ -12578,4 +12633,160 @@ function TargetRoutingModal({
         </div>
       </motion.div>
     </motion.div>;
+}
+
+function PublishModal({ isDarkMode, onClose }: { isDarkMode: boolean; onClose: () => void }) {
+  const [publishTarget, setPublishTarget] = useState<'Production' | 'Test' | 'Local'>('Test');
+  const [wipeAndReplace, setWipeAndReplace] = useState(false);
+  const [hoveredOptionMsg, setHoveredOptionMsg] = useState<string | null>(null);
+
+  return (
+    <div className={`fixed inset-0 backdrop-blur-xl z-[300] flex items-center justify-center p-4 ${isDarkMode ? 'bg-black/80' : 'bg-[#E6E7EB]/80'}`} onClick={onClose}>
+      <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} transition={{ duration: 0.25, ease: "easeInOut" }} className={`relative z-[2] w-full max-w-[640px] p-8 md:p-10 rounded-2xl shadow-2xl border flex flex-col items-center text-center ${isDarkMode ? 'bg-[#1C1C1E] border-[#2C2C2E]' : 'bg-white border-gray-100'}`} onClick={e => e.stopPropagation()}>
+        
+        <h1 className={`text-2xl font-black tracking-tight mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Publish Project</h1>
+        <p className={`text-sm mb-8 leading-relaxed max-w-[360px] ${isDarkMode ? 'text-[#AAA]' : 'text-gray-500'}`}>
+          Select where you want to publish your latest changes.
+        </p>
+
+        <div className="w-full flex flex-col sm:flex-row justify-center gap-6 items-stretch px-4 mb-2">
+          {/* Cloud Environments container */}
+          <div className={`p-6 rounded-2xl border flex flex-col items-center justify-between flex-1 ${
+            isDarkMode ? 'bg-[#121215]/50 border-[#2C2C2E]' : 'bg-gray-50 border-gray-200'
+          }`}>
+            <h3 className={`text-[10px] font-black uppercase tracking-[0.15em] mb-6 flex items-center gap-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+              <UploadCloud className="size-3.5" /> Cloud Platform
+            </h3>
+            
+            <div className="flex items-center gap-6 md:gap-8 justify-center flex-1">
+              {/* Production Button */}
+              <div className="flex flex-col items-center gap-3 cursor-pointer group"
+                   onMouseEnter={() => setHoveredOptionMsg("Deploy to live users. This will also update your local files.")}
+                   onMouseLeave={() => setHoveredOptionMsg(null)}
+                   onClick={() => setPublishTarget('Production')}>
+                <div className={`p-6 rounded-2xl transition-all ${
+                  publishTarget === 'Production'
+                    ? 'bg-[#8039FA] text-white scale-110 shadow-xl'
+                    : isDarkMode
+                      ? 'bg-[#2C2C2E] border border-[#3C3C3E] text-[#8039FA] hover:bg-[#8039FA] hover:text-white hover:scale-110 shadow-lg'
+                      : 'bg-[#E6E7EB] border border-[#C2A6FF] text-[#18A6D4] hover:bg-[#8039FA] hover:text-white hover:scale-110 shadow-md'
+                }`}>
+                  <Rocket className="size-8" />
+                </div>
+                <span className={`text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                  publishTarget === 'Production'
+                    ? (isDarkMode ? 'text-white' : 'text-gray-900')
+                    : (isDarkMode ? 'text-[#888]' : 'text-gray-400')
+                }`}>Production</span>
+              </div>
+
+              {/* Test Button */}
+              <div className="flex flex-col items-center gap-3 cursor-pointer group"
+                   onMouseEnter={() => setHoveredOptionMsg("Deploy for internal testing. This will also update your local files.")}
+                   onMouseLeave={() => setHoveredOptionMsg(null)}
+                   onClick={() => setPublishTarget('Test')}>
+                <div className={`p-6 rounded-2xl transition-all ${
+                  publishTarget === 'Test'
+                    ? 'bg-[#8039FA] text-white scale-110 shadow-xl'
+                    : isDarkMode
+                      ? 'bg-[#2C2C2E] border border-[#3C3C3E] text-[#8039FA] hover:bg-[#8039FA] hover:text-white hover:scale-110 shadow-lg'
+                      : 'bg-[#E6E7EB] border border-[#C2A6FF] text-[#18A6D4] hover:bg-[#8039FA] hover:text-white hover:scale-110 shadow-md'
+                }`}>
+                  <Beaker className="size-8" />
+                </div>
+                <span className={`text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                  publishTarget === 'Test'
+                    ? (isDarkMode ? 'text-white' : 'text-gray-900')
+                    : (isDarkMode ? 'text-[#888]' : 'text-gray-400')
+                }`}>Test</span>
+              </div>
+            </div>
+
+            {/* Wipe and Replace Checkbox */}
+            <div className="mt-6 h-8 flex items-center justify-center w-full">
+              <AnimatePresence>
+                {(publishTarget === 'Production' || publishTarget === 'Test') && (
+                  <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} className="flex items-center">
+                    <label className="flex items-center gap-2.5 cursor-pointer group">
+                      <div className="relative flex items-center justify-center">
+                        <input type="checkbox" checked={wipeAndReplace} onChange={e => setWipeAndReplace(e.target.checked)} className={`peer appearance-none w-4 h-4 border rounded-sm checked:bg-[#FF5252] checked:border-[#FF5252] transition-colors cursor-pointer ${isDarkMode ? 'border-[#444]' : 'border-gray-300'}`} />
+                        <Check className="w-3 h-3 text-white absolute pointer-events-none opacity-0 peer-checked:opacity-100" />
+                      </div>
+                      <span className={`text-[11px] font-bold select-none ${isDarkMode ? 'text-gray-300 group-hover:text-white' : 'text-gray-700 group-hover:text-black'}`}>
+                        Wipe & Replace
+                      </span>
+                    </label>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* Local Section */}
+          <div className={`p-6 rounded-2xl border flex flex-col items-center justify-between flex-shrink-0 min-w-[200px] ${
+            isDarkMode ? 'bg-[#121215]/50 border-[#2C2C2E]' : 'bg-gray-50 border-gray-200'
+          }`}>
+            <h3 className={`text-[10px] font-black uppercase tracking-[0.15em] mb-6 flex items-center gap-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+              <Folder className="size-3.5" /> Local Platform
+            </h3>
+
+            <div className="flex items-center justify-center flex-1">
+              <div className="flex flex-col items-center gap-3 cursor-pointer group"
+                   onMouseEnter={() => setHoveredOptionMsg("Export project to your local machine as a JSON file.")}
+                   onMouseLeave={() => setHoveredOptionMsg(null)}
+                   onClick={() => setPublishTarget('Local')}>
+                <div className={`p-6 rounded-2xl transition-all ${
+                  publishTarget === 'Local'
+                    ? 'bg-[#8039FA] text-white scale-110 shadow-xl'
+                    : isDarkMode
+                      ? 'bg-[#2C2C2E] border border-[#3C3C3E] text-[#8039FA] hover:bg-[#8039FA] hover:text-white hover:scale-110 shadow-lg'
+                      : 'bg-[#E6E7EB] border border-[#C2A6FF] text-[#18A6D4] hover:bg-[#8039FA] hover:text-white hover:scale-110 shadow-md'
+                }`}>
+                  <Download className="size-8" />
+                </div>
+                <span className={`text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                  publishTarget === 'Local'
+                    ? (isDarkMode ? 'text-white' : 'text-gray-900')
+                    : (isDarkMode ? 'text-[#888]' : 'text-gray-400')
+                }`}>Local Only</span>
+              </div>
+            </div>
+
+            <div className="mt-6 h-8 flex items-center justify-center w-full">
+              <span className={`text-[10px] italic ${isDarkMode ? 'text-gray-600' : 'text-gray-400'} select-none`}>Offline File</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Dynamic description label helper from hover, exactly like welcome screen */}
+        <div className="h-12 flex items-center justify-center w-full mb-4">
+          <AnimatePresence mode="wait">
+            {hoveredOptionMsg && (
+              <motion.p key={hoveredOptionMsg}
+                        initial={{ opacity: 0, y: 5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 5 }}
+                        className={`text-[10px] uppercase font-bold tracking-[0.15em] text-center px-4 ${
+                          isDarkMode ? 'text-[#8039FA]' : 'text-[#18A6D4]'
+                        }`}>
+                {hoveredOptionMsg}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="w-full flex items-center justify-center gap-4">
+          <button onClick={onClose} className={`px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all border ${isDarkMode ? 'border-[#2C2C2E] hover:bg-white/5 text-white/75 hover:text-white' : 'border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900'}`}>
+            Cancel
+          </button>
+          <button onClick={() => {
+            onClose();
+          }} className="px-8 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-[#8039FA] text-white hover:bg-[#9049FF] hover:brightness-110 shadow-lg flex items-center gap-2">
+            Proceed <ArrowRight className="size-4" />
+          </button>
+        </div>
+
+      </motion.div>
+    </div>
+  );
 }

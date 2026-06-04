@@ -1001,18 +1001,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.please_share_thoughts": "Please share your thoughts!",
   "ui.survey_btn": "Survey",
   "ui.or": "or",
-  "ui.video_testimonial_btn": "Video Testimonial"
-,
-
-  "ui.post_experience_feedback": "Post Experience Feedback",
-  "ui.survey_location": "Survey Location",
-  "ui.enable_video_feedback": "Enable Video Feedback",
-  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
-  "ui.please_share_thoughts": "Please share your thoughts!",
-  "ui.survey_btn": "Survey",
-  "ui.or": "or",
-  "ui.video_testimonial_btn": "Video Testimonial"
-,
+  "ui.video_testimonial_btn": "Video Testimonial",
   "ui.jump_outside_scene": "Sahne Dışına Atla",
   "ui.node": "Düğüm:",
   "ui.starts_from_first_no": "İlk düğümden başlar",
@@ -1064,11 +1053,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.background_volume": "Arka Plan Ses Seviyesi",
   "ui.display_media": "Medya Görüntüle",
 
-  "ui.photo_overlay": "Photo Overlay"
-,
-
-  "ui.photo_overlay": "Photo Overlay"
-,
+  "ui.photo_overlay": "Photo Overlay",
   "ui.fixed_assets": "Sabit Kaynaklar",
   "ui.recently_captured": "Son Yakalananlar",
   "ui.select_prior_photo_n": "Önceki Fotoğraf Düğümünü Seç",
