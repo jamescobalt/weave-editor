@@ -8662,7 +8662,7 @@ export default function App() {
 
                                 {(() => {
                               if (node.routingType === 'End') {
-                                return <div className={`absolute end-[-16px] top-[45px] w-8 h-8 rounded-full border shadow-md flex items-center justify-center z-30 select-none transition-all duration-300 ${isDarkMode ? 'bg-[#2D1616] border-red-900/60 text-red-400' : 'bg-red-50 border-red-100 text-red-600'}`} style={{
+                                return <div className={`absolute end-[-16px] top-[45px] w-8 h-8 rounded-full border shadow-md flex items-center justify-center z-30 select-none transition-all duration-300 ${isDarkMode ? 'bg-[#2D1616] border-red-900/60 text-red-300' : 'bg-red-50 border-red-100 text-red-600'}`} style={{
                                   transform: isSelected ? 'translateX(6px) translateY(calc(-50% - 6px)) scale(1.05)' : 'translateY(-50%)'
                                 }} title={t("ui.end_of_workflow")}>
                                         <Octagon className="w-4 h-4 fill-current text-current animate-pulse" />
