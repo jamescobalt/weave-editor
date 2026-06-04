@@ -65,6 +65,7 @@ import { NodeStatus, Node, Edge, NodeButton, InterfaceColors, Scene, Act, Geofen
 import FontPicker from 'react-fontpicker-ts';
 import 'react-fontpicker-ts/dist/index.css';
 import Fireflies from './components/Fireflies';
+import LoginScreen from './components/LoginScreen';
 const GoogleFontLoader = ({
   typography
 }: {
@@ -3706,6 +3707,23 @@ export default function App() {
     }
     return true;
   });
+  const [currentUser, setCurrentUser] = useState<{ email: string } | null>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const stored = localStorage.getItem('weave_user_session');
+        return stored ? JSON.parse(stored) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    return null;
+  });
+  const handleLogout = () => {
+    setCurrentUser(null);
+    try {
+      localStorage.removeItem('weave_user_session');
+    } catch (e) {}
+  };
   const {
     t,
     lang,
@@ -7359,6 +7377,15 @@ export default function App() {
     });
     return results;
   };
+  if (!currentUser) {
+    return (
+      <LoginScreen 
+        isDarkMode={isDarkMode} 
+        onLoginSuccess={(user) => setCurrentUser(user)} 
+      />
+    );
+  }
+
   return <div className={`flex flex-col h-screen overflow-hidden font-sans transition-colors ${isDarkMode ? 'text-on-surface bg-surface' : 'bg-[#F5F5F7] text-gray-900'}`} onContextMenu={e => e.preventDefault()}>
       <AnimatePresence>
         {showStartModal && <motion.div initial={{
@@ -7564,7 +7591,12 @@ export default function App() {
                 </div>
               </div>
 
-              <div className={`p-4 border-t flex justify-end gap-3 ${isDarkMode ? 'border-white/10 bg-[#121215]/50' : 'border-gray-100 bg-gray-50'}`}>
+              <div className={`p-4 border-t flex justify-between items-center ${isDarkMode ? 'border-white/10 bg-[#121215]/50' : 'border-gray-100 bg-gray-50'}`}>
+                {currentUser ? (
+                  <button onClick={() => { handleLogout(); setIsAppSettingsOpen(false); }} className="px-4 py-2 border border-red-500/50 text-red-400 font-bold text-[10px] uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all rounded shadow-sm">
+                    Logout ({currentUser.email})
+                  </button>
+                ) : <div />}
                 <button onClick={() => setIsAppSettingsOpen(false)} className="px-8 py-2 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all rounded shadow-md">
                   {t("settings.close")}
                 </button>
@@ -8107,6 +8139,13 @@ export default function App() {
           <button onClick={() => setIsProjectSettingsOpen(true)} title={t("ui.project_settings_ctr")} className={`p-2 rounded-full transition-colors flex items-center justify-center ${isDarkMode ? 'text-[#666] hover:text-white' : 'text-gray-400 hover:text-black'}`}>
             <Settings className="size-4" />
           </button>
+          
+          {currentUser && (
+            <button onClick={handleLogout} title="Secure Logout" className={`p-2 rounded-full transition-all flex items-center justify-center ${isDarkMode ? 'text-red-400 hover:text-red-300 hover:bg-red-500/10' : 'text-red-500 hover:text-red-600 hover:bg-red-50'}`}>
+              <Lock className="size-4" />
+            </button>
+          )}
+
             {cloudStorageApiKey ? (
               <button onClick={() => setIsPublishModalOpen(true)} title="Publish" className="flex items-center gap-2 px-3 py-1.5 border text-[11px] font-bold tracking-tight uppercase rounded-sm transition-all shadow-sm active:scale-95 bg-primary text-white border-primary hover:brightness-110">
                 <UploadCloud className="size-3.5" /> Publish 
@@ -10194,7 +10233,7 @@ export default function App() {
       </AnimatePresence>
 
       <AnimatePresence>
-      {isPublishModalOpen && <PublishModal isDarkMode={isDarkMode} onClose={() => setIsPublishModalOpen(false)} />}
+      {isPublishModalOpen && <PublishModal isDarkMode={isDarkMode} onClose={() => setIsPublishModalOpen(false)} currentUser={currentUser} />}
       </AnimatePresence>
 
       {/* History Modal */}
@@ -12635,7 +12674,7 @@ function TargetRoutingModal({
     </motion.div>;
 }
 
-function PublishModal({ isDarkMode, onClose }: { isDarkMode: boolean; onClose: () => void }) {
+function PublishModal({ isDarkMode, onClose, currentUser }: { isDarkMode: boolean; onClose: () => void; currentUser: any }) {
   const [publishTarget, setPublishTarget] = useState<'Production' | 'Test' | 'Local'>('Test');
   const [wipeAndReplace, setWipeAndReplace] = useState(false);
   const [hoveredOptionMsg, setHoveredOptionMsg] = useState<string | null>(null);
@@ -12660,25 +12699,38 @@ function PublishModal({ isDarkMode, onClose }: { isDarkMode: boolean; onClose: (
             
             <div className="flex items-center gap-6 md:gap-8 justify-center flex-1">
               {/* Production Button */}
-              <div className="flex flex-col items-center gap-3 cursor-pointer group"
-                   onMouseEnter={() => setHoveredOptionMsg("Deploy to live users. This will also update your local files.")}
-                   onMouseLeave={() => setHoveredOptionMsg(null)}
-                   onClick={() => setPublishTarget('Production')}>
-                <div className={`p-6 rounded-2xl transition-all ${
-                  publishTarget === 'Production'
-                    ? 'bg-[#8039FA] text-white scale-110 shadow-xl'
-                    : isDarkMode
-                      ? 'bg-[#2C2C2E] border border-[#3C3C3E] text-[#8039FA] hover:bg-[#8039FA] hover:text-white hover:scale-110 shadow-lg'
-                      : 'bg-[#E6E7EB] border border-[#C2A6FF] text-[#18A6D4] hover:bg-[#8039FA] hover:text-white hover:scale-110 shadow-md'
-                }`}>
-                  <Rocket className="size-8" />
+              {(() => {
+                const isDesigner = currentUser?.role === 'Designer';
+                const isPrepStatus = currentUser?.organization?.status === 'Preparation';
+                const isRestricted = isDesigner || isPrepStatus;
+                let hoverMessage = "Deploy to live users. This will also update your local files.";
+                if (isDesigner) hoverMessage = "Designers do not have permission to publish to Production.";
+                if (isPrepStatus) hoverMessage = "Your organization is in Preparation status and cannot publish to Production.";
+
+                return (
+                 <div className={`flex flex-col items-center gap-3 group ${isRestricted ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+                    onMouseEnter={() => setHoveredOptionMsg(hoverMessage)}
+                    onMouseLeave={() => setHoveredOptionMsg(null)}
+                    onClick={() => {
+                      if (!isRestricted) setPublishTarget('Production');
+                    }}>
+                  <div className={`p-6 rounded-2xl transition-all ${
+                    publishTarget === 'Production' && !isRestricted
+                      ? 'bg-[#8039FA] text-white scale-110 shadow-xl'
+                      : isDarkMode
+                        ? `bg-[#2C2C2E] border border-[#3C3C3E] text-[#8039FA] ${!isRestricted ? 'hover:bg-[#8039FA] hover:text-white hover:scale-110 shadow-lg' : ''}`
+                        : `bg-[#E6E7EB] border border-[#C2A6FF] text-[#18A6D4] ${!isRestricted ? 'hover:bg-[#8039FA] hover:text-white hover:scale-110 shadow-md' : ''}`
+                  }`}>
+                    {isRestricted ? <Lock className="size-8 text-gray-500" /> : <Rocket className="size-8" />}
+                  </div>
+                  <span className={`text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                    publishTarget === 'Production' && !isRestricted
+                      ? (isDarkMode ? 'text-white' : 'text-gray-900')
+                      : (isDarkMode ? 'text-[#888]' : 'text-gray-400')
+                  }`}>Production</span>
                 </div>
-                <span className={`text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                  publishTarget === 'Production'
-                    ? (isDarkMode ? 'text-white' : 'text-gray-900')
-                    : (isDarkMode ? 'text-[#888]' : 'text-gray-400')
-                }`}>Production</span>
-              </div>
+                );
+              })()}
 
               {/* Test Button */}
               <div className="flex flex-col items-center gap-3 cursor-pointer group"

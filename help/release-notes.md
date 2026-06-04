@@ -3,7 +3,16 @@ layout: layout.njk
 title: Release Notes
 ---
 
-### Version 1.238.0 (Latest)
+### Version 1.241.0 (Latest)
+- **Temporary Password Enforcement**: The editor now enforces mandatory password setup via the `/api/users/change-password` endpoint. If an initial authorization payload flags `user.isPasswordTemporary` as true, the login flow correctly suspends and gates the user through the password requirements schema overlay, ensuring strict system security controls before continuing to the app.
+
+### Version 1.240.0
+- **Live API Integration**: Integrated the authorization endpoint (`/api/desktop/authorize`) to validate user credentials against the remote service. Extracted user data, roles, organization status, and license information are now stored securely in the local session state payload. Future secure requests will leverage the `apiKey` for token validation. Upgraded the Publish modal so that users with the `Designer` role or organizations in `Preparation` status are prevented from publishing to the 'Production' target.
+
+### Version 1.239.0
+- **Secure Authentication & Password Setup**: Implemented a modern, high-contrast User Login Screen that gates the editor area when no active session exists. Enabled simulated user database storage using SHA-256 secure encryption. Built an interactive Password Requirements reset modal to prompt users logging in with temporary credentials (such as newly provisioned accounts) to create a robust permanent password adhering to strict character requirements, showing live feedback next to met and unmatched checklist items with intuitive checks and crosses.
+
+### Version 1.238.0
 - **Image Compositing**: Introduced "Photo Overlay" capabilities to dynamically construct complex visuals in the Mobile Preview. By leveraging this feature from the Display Media tab (available when 'Recently Captured' routing is active), creators can easily select structured `.png` overlays (such as Polaroid frames) to seamlessly integrate and position seamlessly atop variable image assets or recently captured physical surfaces. Output correctly handles responsive resizing via auto container scaling masks.
 
 ### Version 1.237.0

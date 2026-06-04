@@ -1,3 +1,25 @@
+export interface CurrentUser {
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: string;
+  apiKey: string;
+  organization?: {
+    id: string;
+    name: string;
+    domain: string;
+    status: string;
+  };
+  license?: {
+    licenseName: string;
+    licenseId: string;
+    startDate: string;
+    endDate: string;
+    maxStorageGb: number;
+    currentStorageGb: number;
+  };
+}
+
 export enum NodeStatus {
   IDLE = "IDLE",
   PENDING = "PENDING",
