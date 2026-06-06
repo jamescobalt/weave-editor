@@ -59,9 +59,9 @@ if (WaveAudioPlayerElement && WaveAudioPlayerElement.prototype) {
 import { motion, Reorder, AnimatePresence } from 'motion/react';
 import * as Tone from 'tone';
 import { toneManager } from './lib/tone';
-import { GitBranch, ChevronDown, CheckCircle2, ChevronRight, Settings, ListTree, GripVertical, Trash2, PlusCircle, AlertTriangle, Check, X, Music, Image as ImageIcon, Clock, Plus, Download, Play, Square, AudioWaveform, History, Undo2, Redo2, BookOpen, FileText, HelpCircle, Sun, Moon, Calendar, Copy, Layers, Folder, FolderOpen, RotateCcw, AlertCircle, FileJson, RefreshCw, ArrowRight, ChevronUp, Search, Variable, Paintbrush, Subtitles, MessageSquareText, Quote, Target, Scissors, Lock, Users, User, ArrowUpRight, Octagon, Wrench, Palette, SlidersHorizontal, Video, Camera, UploadCloud, Rocket, Beaker } from 'lucide-react';
+import { GitBranch, ChevronDown, CheckCircle2, ChevronRight, Settings, ListTree, GripVertical, Trash2, PlusCircle, AlertTriangle, Check, X, Music, Image as ImageIcon, Clock, Plus, Download, Play, Square, AudioWaveform, History, Undo2, Redo2, BookOpen, FileText, HelpCircle, Sun, Moon, Calendar, Copy, Layers, Folder, FolderOpen, RotateCcw, AlertCircle, FileJson, RefreshCw, ArrowRight, ChevronUp, Search, Variable, Paintbrush, Subtitles, MessageSquareText, Quote, Target, Scissors, Lock, Users, User, ArrowUpRight, Octagon, Wrench, Palette, SlidersHorizontal, Video, Camera, UploadCloud, Rocket, Beaker, ExternalLink, LogOut } from 'lucide-react';
 import { useTranslation, t } from './i18n';
-import { NodeStatus, Node, Edge, NodeButton, InterfaceColors, Scene, Act, Geofence, IBeacon, Barcode, BarcodeRoute, Character } from './types';
+import { NodeStatus, Node, Edge, NodeButton, InterfaceColors, Scene, Act, Geofence, IBeacon, Barcode, BarcodeRoute, Character, CurrentUser } from './types';
 import FontPicker from 'react-fontpicker-ts';
 import 'react-fontpicker-ts/dist/index.css';
 import Fireflies from './components/Fireflies';
@@ -3707,7 +3707,7 @@ export default function App() {
     }
     return true;
   });
-  const [currentUser, setCurrentUser] = useState<{ email: string } | null>(() => {
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(() => {
     if (typeof window !== 'undefined') {
       try {
         const stored = localStorage.getItem('weave_user_session');
@@ -3724,6 +3724,14 @@ export default function App() {
       localStorage.removeItem('weave_user_session');
     } catch (e) {}
   };
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const leaveTimeout = useRef<NodeJS.Timeout | null>(null);
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
+
+  useEffect(() => {
+    setAvatarLoadError(false);
+  }, [currentUser?.email]);
+
   const {
     t,
     lang,
@@ -8140,12 +8148,6 @@ export default function App() {
             <Settings className="size-4" />
           </button>
           
-          {currentUser && (
-            <button onClick={handleLogout} title="Secure Logout" className={`p-2 rounded-full transition-all flex items-center justify-center ${isDarkMode ? 'text-red-400 hover:text-red-300 hover:bg-red-500/10' : 'text-red-500 hover:text-red-600 hover:bg-red-50'}`}>
-              <Lock className="size-4" />
-            </button>
-          )}
-
             {cloudStorageApiKey ? (
               <button onClick={() => setIsPublishModalOpen(true)} title="Publish" className="flex items-center gap-2 px-3 py-1.5 border text-[11px] font-bold tracking-tight uppercase rounded-sm transition-all shadow-sm active:scale-95 bg-primary text-white border-primary hover:brightness-110">
                 <UploadCloud className="size-3.5" /> Publish 
@@ -8196,6 +8198,131 @@ export default function App() {
                   </div>}
               </div>
             </div>
+
+            {/* User Avatar with hover dropdown */}
+            {currentUser && (
+              <div 
+                className="relative flex items-center h-full py-2"
+                onMouseEnter={() => {
+                  if (leaveTimeout.current) clearTimeout(leaveTimeout.current);
+                  setIsUserMenuOpen(true);
+                }}
+                onMouseLeave={() => {
+                  leaveTimeout.current = setTimeout(() => setIsUserMenuOpen(false), 200);
+                }}
+              >
+                <div 
+                  className={`size-8 rounded-full border flex items-center justify-center text-xs font-bold font-mono overflow-hidden transition-all shadow-sm select-none cursor-pointer bg-gradient-to-br from-[#8039FA] to-[#4973e6] text-white border-transparent hover:scale-105 active:scale-95`}
+                >
+                  {currentUser.avatarUrl && !avatarLoadError ? (
+                    <img 
+                      src={currentUser.avatarUrl} 
+                      alt="User Avatar" 
+                      className="w-full h-full object-cover" 
+                      referrerPolicy="no-referrer"
+                      onError={() => setAvatarLoadError(true)}
+                    />
+                  ) : (
+                    <span>
+                      {(() => {
+                        const first = currentUser.firstName ? currentUser.firstName[0] : '';
+                        const last = currentUser.lastName ? currentUser.lastName[0] : '';
+                        const initials = (first + last).toUpperCase();
+                        return initials || currentUser.email[0].toUpperCase() || 'U';
+                      })()}
+                    </span>
+                  )}
+                </div>
+
+                <AnimatePresence>
+                  {isUserMenuOpen && (
+                    <motion.div
+                      onMouseEnter={() => {
+                        if (leaveTimeout.current) clearTimeout(leaveTimeout.current);
+                      }}
+                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                      transition={{ duration: 0.15 }}
+                      className={`absolute end-0 top-full mt-2 w-64 border shadow-2xl rounded-sm p-4 z-[110] transition-colors text-start ${
+                        isDarkMode ? 'bg-[#101827] border-[#2A2A2F] text-white' : 'bg-white border-gray-200 text-slate-800'
+                      }`}
+                    >
+                      {/* User details */}
+                      <div className="flex items-center gap-3 pb-3 mb-3 border-b border-gray-500/20">
+                        <div className="size-10 rounded-full border flex items-center justify-center text-sm font-bold font-mono overflow-hidden bg-gradient-to-br from-[#8039FA] to-[#4973e6] text-white border-transparent shrink-0">
+                          {currentUser.avatarUrl && !avatarLoadError ? (
+                            <img 
+                              src={currentUser.avatarUrl} 
+                              alt="Profile" 
+                              className="w-full h-full object-cover" 
+                              referrerPolicy="no-referrer"
+                              onError={() => setAvatarLoadError(true)}
+                            />
+                          ) : (
+                            <span>
+                              {(() => {
+                                const first = currentUser.firstName ? currentUser.firstName[0] : '';
+                                const last = currentUser.lastName ? currentUser.lastName[0] : '';
+                                const initials = (first + last).toUpperCase();
+                                return initials || currentUser.email[0].toUpperCase() || 'U';
+                              })()}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-col min-w-0">
+                          <div className={`text-[12px] font-black tracking-wide uppercase truncate ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+                            {currentUser.firstName} {currentUser.lastName}
+                          </div>
+                          <div className="text-[10px] font-mono opacity-70 truncate">
+                            {currentUser.email}
+                          </div>
+                          <div className="flex items-center gap-1.5 mt-1">
+                            <span className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider ${
+                              isDarkMode ? 'bg-primary/20 text-primary' : 'bg-[#e0f2fe] text-[#0369a1]'
+                            }`}>
+                              {currentUser.role}
+                            </span>
+                            {currentUser.organization && (
+                              <span className={`text-[9px] font-bold opacity-60 tracking-wider truncate uppercase max-w-[100px]`} title={currentUser.organization.name}>
+                                {currentUser.organization.name}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Admin link & logout */}
+                      <div className="flex flex-col gap-1">
+                        <a
+                          href="https://admin.weave.cleveradventure.com"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`flex items-center gap-2 px-2.5 py-2 text-[9px] font-black uppercase tracking-widest rounded transition-all ${
+                            isDarkMode 
+                              ? 'text-gray-300 hover:bg-white/5 hover:text-white' 
+                              : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                          }`}
+                        >
+                          <ExternalLink className="size-3" />
+                          {t("ui.admin")}
+                        </a>
+                        
+                        <button
+                          onClick={handleLogout}
+                          className={`w-full flex items-center gap-2 px-2.5 py-2 text-[9px] font-black uppercase tracking-widest rounded transition-all text-red-500 text-start ${
+                            isDarkMode ? 'hover:bg-red-500/10 hover:text-red-400' : 'hover:bg-red-50 hover:text-red-600'
+                          }`}
+                        >
+                          <LogOut className="size-3" />
+                          {t("ui.logout")}
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
           </div>
         </header>
 

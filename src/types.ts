@@ -4,6 +4,7 @@ export interface CurrentUser {
   lastName: string;
   role: string;
   apiKey: string;
+  avatarUrl?: string;
   organization?: {
     id: string;
     name: string;

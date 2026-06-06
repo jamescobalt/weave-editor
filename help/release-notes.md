@@ -3,7 +3,20 @@ layout: layout.njk
 title: Release Notes
 ---
 
-### Version 1.241.0 (Latest)
+### Version 1.247.0 (Latest)
+- **User Menu Hover Persistence**: Implemented a non-blocking hover timeout mechanism to prevent the user menu from flickering or closing prematurely when traversing the cursor from the avatar trigger to the menu container, ensuring a smoother interactive experience.
+
+### Version 1.246.0
+- **Auth Payload Debug Logging**: Added browser console troubleshooting logger displaying the full response payload returned by the `/api/desktop/authorize` endpoint during successful authentication attempts.
+- **Header Cleanup**: Optimized header layout by removing the vertical divider and its associated whitespace previously situated between the Run/Language split button and the User Avatar menu, creating a cleaner and more streamlined navigation aesthetic.
+
+### Version 1.244.0
+- **Robust Avatar Parsing & Multi-Language Support**: Extended profile avatar Url resolution on the Editor client, implementing multiple robust fallback fields (`avatarUrl`, `avatar_url`, `avatar`) to properly extract and display remote admin dashboard avatars. Configured seamless dictionary keys (`ui.admin` and `ui.logout`) in all supported localization languages (English, Spanish, Turkish, Hindi, French, Bengali, Portuguese, German, Japanese, Arabic) to maintain a translation-native user profile dropdown interface.
+
+### Version 1.242.0
+- **Polished User Menu & Avatar Selection**: Added a vertical divider after the Run/Language split button and integrated a dynamic user profile avatar component using `avatarUrl` or name initials under fallback conditions. Integrated a responsive popover menu, enabled on hover-state, presenting the user's full name, email, role, and organization name, followed by safe links to the administrative console and an option for secure user logout. Removed the previous static logout button in its stead.
+
+### Version 1.241.0
 - **Temporary Password Enforcement**: The editor now enforces mandatory password setup via the `/api/users/change-password` endpoint. If an initial authorization payload flags `user.isPasswordTemporary` as true, the login flow correctly suspends and gates the user through the password requirements schema overlay, ensuring strict system security controls before continuing to the app.
 
 ### Version 1.240.0

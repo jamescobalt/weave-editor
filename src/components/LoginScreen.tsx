@@ -83,6 +83,7 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
     try {
       // 1. Attempt Live API Login
       let apiUserPayload: any = null;
+      let apiNetworkError: string | null = null;
       try {
         const response = await fetch('https://admin.weave.cleveradventure.com/api/desktop/authorize', {
           method: 'POST',
@@ -92,6 +93,7 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
         
         if (response.ok) {
           const data = await response.json();
+          console.log('[DEBUG] Authentication response payload:', data);
           if (data.status === 'Authorized') {
             apiUserPayload = data;
           } else {
@@ -106,9 +108,12 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
           setError('Incorrect email or password.');
           setIsSubmitting(false);
           return;
+        } else {
+          apiNetworkError = `Server connection issue (${response.status}: ${response.statusText}).`;
         }
-      } catch (apiErr) {
-        console.warn("API login unavailable, processing via local simulator...");
+      } catch (apiErr: any) {
+        console.warn("API login unavailable, processing via local simulator...", apiErr);
+        apiNetworkError = "Network error. The authentication server is unreachable.";
       }
 
       const cleanEmail = email.toLowerCase().trim();
@@ -136,6 +141,7 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
            lastName: apiUserPayload.user?.lastName || '',
            role: apiUserPayload.user?.role || 'Designer',
            apiKey: apiUserPayload.user?.apiKey || '',
+           avatarUrl: apiUserPayload.user?.avatarUrl || undefined,
            organization: apiUserPayload.organization,
            license: apiUserPayload.license
          };
@@ -151,7 +157,11 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
       
       const user = users.find(u => u.email.toLowerCase() === cleanEmail);
       if (!user) {
-        setError('Incorrect email or password.');
+        if (apiNetworkError) {
+          setError(`Authentication failed: ${apiNetworkError}`);
+        } else {
+          setError('Incorrect email or password.');
+        }
         setIsSubmitting(false);
         return;
       }
@@ -202,6 +212,7 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
     try {
       // 1. Attempt Live API Password Reset
       let apiSuccess = false;
+      let apiNetworkError: string | null = null;
       try {
         const response = await fetch('https://admin.weave.cleveradventure.com/api/users/change-password', {
           method: 'POST',
@@ -212,14 +223,17 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
         if (response.ok) {
           apiSuccess = true;
         } else {
-           const data = await response.json();
-           if (data.message) {
+           const data = await response.json().catch(() => null);
+           if (data && data.message) {
              setError(data.message);
              return;
+           } else {
+             apiNetworkError = `Server connection issue (${response.status}: ${response.statusText}).`;
            }
         }
-      } catch (apiErr) {
-        console.warn("API password reset unavailable, processing via local simulator...");
+      } catch (apiErr: any) {
+        console.warn("API password reset unavailable, processing via local simulator...", apiErr);
+        apiNetworkError = "Network error. The authentication server is unreachable.";
       }
 
       if (apiSuccess) {
@@ -238,7 +252,11 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
       
       const userIndex = users.findIndex(u => u.email.toLowerCase() === resetEmail.toLowerCase());
       if (userIndex === -1) {
-        setError('User not found.');
+        if (apiNetworkError) {
+          setError(`Action failed: ${apiNetworkError}`);
+        } else {
+          setError('User not found.');
+        }
         return;
       }
 
