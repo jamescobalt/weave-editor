@@ -1,10 +1,11 @@
 import { Node, NodeButton, InterfaceColors } from '../types';
 
-export type SchemaVersion = '26.06.03.05.15' | '26.06.03.02.50' | '26.05.29.23.56' | '26.05.28.04.15' | '26.05.26.11.17' | '26.05.26.05.05' | '26.05.24.18.01' | '26.05.23.07.54' | '26.05.22.04.10' | '26.05.20.05.26' | '26.05.20.05.15' | '26.05.20.03.34' | '26.05.19.05.15' | '26.05.19.03.45' | '26.05.18.05.42' | '2026.05.21' | '2026.05.19' | '2026.05.18' | '1.2.0' | '1.1.0' | '1.0.0' | '0.8.0' | 'unknown';
+export type SchemaVersion = '26.06.06.23.37' | '26.06.03.05.15' | '26.06.03.02.50' | '26.05.29.23.56' | '26.05.28.04.15' | '26.05.26.11.17' | '26.05.26.05.05' | '26.05.24.18.01' | '26.05.23.07.54' | '26.05.22.04.10' | '26.05.20.05.26' | '26.05.20.05.15' | '26.05.20.03.34' | '26.05.19.05.15' | '26.05.19.03.45' | '26.05.18.05.42' | '2026.05.21' | '2026.05.19' | '2026.05.18' | '1.2.0' | '1.1.0' | '1.0.0' | '0.8.0' | 'unknown';
 
-export const CURRENT_SCHEMA_VERSION: SchemaVersion = '26.06.03.05.15';
+export const CURRENT_SCHEMA_VERSION: SchemaVersion = '26.06.06.23.37';
 
 export interface ProjectBackup {
+  projectId?: string;
   projectName: string;
   projectDescription?: string;
   projectAccessCode?: string;
@@ -46,6 +47,9 @@ export function detectSchemaVersion(data: any): SchemaVersion {
   
   const version = data.schemaVersion || data.version;
   
+  if (version === '26.06.06.23.37') return '26.06.06.23.37';
+  if (version === '26.06.03.05.15') return '26.06.03.05.15';
+  if (version === '26.06.03.02.50') return '26.06.03.02.50';
   if (version === '26.05.29.23.56') return '26.05.29.23.56';
   if (version === '26.05.28.04.15') return '26.05.28.04.15';
   if (version === '26.05.26.11.17') return '26.05.26.11.17';
@@ -357,6 +361,14 @@ export function upgradeProject(data: any, fromVersion: string): ProjectBackup {
   // 26.06.03.02.50 -> 26.06.03.05.15 (Added photoOverlay)
   if (upgraded.schemaVersion === '26.06.03.02.50') {
     upgraded.schemaVersion = '26.06.03.05.15';
+  }
+
+  // 26.06.03.05.15 -> 26.06.06.23.37 (Added projectId)
+  if (upgraded.schemaVersion === '26.06.03.05.15') {
+    if (!upgraded.projectId) {
+      upgraded.projectId = `project-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+    }
+    upgraded.schemaVersion = '26.06.06.23.37';
   }
 
   if (upgraded.projectType === undefined) {

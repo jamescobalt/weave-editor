@@ -1,4 +1,5 @@
 {
+  "projectId": "project-1717462198000-smpl123",
   "projectName": "Sample Project",
   "description": "This sample project charts a narrative journey structure based on the classic template of the hero's journey. It guides travelers from their modest beginnings, through tests, allies, and enemies, to their final transformation. It showcases the core narrative branchings and target routing mechanisms of the engine.",
   "accessCode": "ADVENTURE123",
@@ -2606,7 +2607,7 @@
   ],
   "projectSurveyUrl": "https://forms.gle/sampleSurveyDataUrl",
   "projectEnableVideoFeedback": true,
-  "schemaVersion": "26.06.03.05.15",
+  "schemaVersion": "26.06.06.23.37",
   "version": "1.238.0",
   "exportedAt": "2026-05-29T23:56:00.000Z"
 }

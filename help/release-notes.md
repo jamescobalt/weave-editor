@@ -3,7 +3,26 @@ layout: layout.njk
 title: Release Notes
 ---
 
-### Version 1.247.0 (Latest)
+### Version 1.253.0 (Latest)
+- **Simplified Manifest Synchronization Payload**: Streamlined the dynamic publishing workflow for the `sync-manifest` API endpoint. Instead of wrapping base64 payload strings and metadata within intermediate nested collections, the actual project configuration JSON is transmitted directly as-is, mimicking local disk exports for clean, lightweight, and efficient remote synchronizations.
+
+### Version 1.252.0
+- **Immutable Project ID Serialization**: Added an immutable `projectId` property generated on project creation that uniquely identifies the project schema independent of its access code. This identifier is reliably bound to cross-cloud synchronization payloads and surfaced read-only in the Project Settings interface for auditing. Schema definitions for v26.06.06.23.37 reflect this property alongside updated documentation.
+
+### Version 1.251.0
+- **Robust Authentication API Key Mapping**: Extensively updated user session serialization to securely bind user access tokens under any response field name configuration (e.g., parsing `.apiKey`, `.token` direct at Root, or nested inside `.user` attributes). This guarantees the target API endpoint correctly authorized synchronization operations with Weave Cloud.
+- **Polished Asynchronous Synchronization & Error Alerts**: Integrated real-time synchronization tracking directly into the Publish dialog. Users are presented with a gorgeous animated visual progress loader, success feedback banners, and elegant, localized custom error dialogues in any selected language in cases of request issues, such as 401 (Unauthorized) errors or network disruptions, preventing native alert dependency blockers.
+
+### Version 1.250.0
+- **Manifest Synchronization Logging**: Added comprehensive diagnostic logging for the cloud payload publishing workflow. The complete JSON payload sent to the `sync-manifest` API is now logged to the browser console when publishing to Test or Production environments, significantly aiding in remote debugging and diagnostic efforts related to deployment propagation.
+
+### Version 1.249.0
+- **Account Configuration Cleanup**: Removed the discrete user settings modal as environment configuration, access tokens, and localization preferences are now globally managed and seamlessly transported through the core authenticated payload context.
+
+### Version 1.248.0
+- **Environment Publishing**: Implemented local and cloud payload deployment workflow based on environment selection. The client now securely exports JSON snapshots of active projects and automatically syncs files directly with internal infrastructure using the `sync-manifest` API upon proceeding via the publishing modal. Tested environment suffixes (`-test`) have also been implemented for local output consistency.
+
+### Version 1.247.0
 - **User Menu Hover Persistence**: Implemented a non-blocking hover timeout mechanism to prevent the user menu from flickering or closing prematurely when traversing the cursor from the avatar trigger to the menu container, ensuring a smoother interactive experience.
 
 ### Version 1.246.0

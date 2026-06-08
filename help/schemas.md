@@ -11,6 +11,7 @@ The root object of the exported JSON file.
 
 | Property | Type | Description |
 | :--- | :--- | :--- |
+| `projectId` | `string` | The immutable unique identifier for the project, used for publication sync. |
 | `projectName` | `string` | The name of the project. |
 | `description` | `string` | A brief synopsis of the experience. |
 | `accessCode` | `string` | Optional password/code for project access. |
@@ -105,7 +106,17 @@ Shared styles for all choice buttons in the experience.
 
 <details open>
 <summary>
-    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.06.03.05.15')">Schema v26.06.03.05.15 (Latest)</span>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.06.06.23.37')">Schema v26.06.06.23.37 (Latest)</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.06.06.23.37')" title="Preview JSON Schema">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+Introduced `projectId` key to uniquely and immutably identify projects for reliable network synchronization.
+</details>
+
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.06.03.05.15')">Schema v26.06.03.05.15</span>
     <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.06.03.05.15')" title="Preview JSON Schema">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>

@@ -230,6 +230,7 @@
   "ui.unsaved_changes": "Modifications non enregistrées",
   "ui.proceed_anyway": "Continuer quand même",
   "ui.project_name": "Nom du projet",
+  "ui.project_id_immutable": "Project ID (Immutable)",
   "ui.enter_project_name": "Entrez le nom du projet...",
   "ui.access_code": "Code d'accès",
   "ui.required_code": "Code requis...",

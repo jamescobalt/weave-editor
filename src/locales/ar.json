@@ -230,6 +230,7 @@
   "ui.unsaved_changes": "تغييرات غير محفوظة",
   "ui.proceed_anyway": "المتابعة على أي حال",
   "ui.project_name": "اسم المشروع",
+  "ui.project_id_immutable": "Project ID (Immutable)",
   "ui.enter_project_name": "أدخل اسم المشروع...",
   "ui.access_code": "رمز الوصول",
   "ui.required_code": "الرمز المطلوب...",

@@ -3610,43 +3610,6 @@ export default function App() {
     const min = String(now.getMinutes()).padStart(2, '0');
     return `${yy}.${mm}.${dd}.${hh}.${min}`;
   };
-  const [cloudStorageApiKey, setCloudStorageApiKey] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        return localStorage.getItem('cloud_storage_api_key') || '';
-      } catch (e) {
-        return '';
-      }
-    }
-    return '';
-  });
-  const [d1DatabaseUuid, setD1DatabaseUuid] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        return localStorage.getItem('d1_database_uuid') || '';
-      } catch (e) {
-        return '';
-      }
-    }
-    return '';
-  });
-  
-  const handleCloudStorageApiKeyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    setCloudStorageApiKey(val);
-    try {
-      localStorage.setItem('cloud_storage_api_key', val);
-    } catch (err) {}
-  };
-
-  const handleD1DatabaseUuidChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    setD1DatabaseUuid(val);
-    try {
-      localStorage.setItem('d1_database_uuid', val);
-    } catch (err) {}
-  };
-
   const [failedAudioFiles, setFailedAudioFiles] = useState<string[]>([]);
   const handleAudioLoadError = React.useCallback((filename: string) => {
     setFailedAudioFiles(prev => {
@@ -3747,7 +3710,6 @@ export default function App() {
     }
   }, [lang]);
   const [showUnsavedConfirm, setShowUnsavedConfirm] = useState(false);
-  const [isAppSettingsOpen, setIsAppSettingsOpen] = useState(false);
   const [unsavedConfirmAction, setUnsavedConfirmAction] = useState<'WELCOME' | 'OPEN' | null>(null);
   const [hoveredOptionMsg, setHoveredOptionMsg] = useState<string | null>(null);
   const [showExperiencePrompt, setShowExperiencePrompt] = useState(false);
@@ -3966,6 +3928,20 @@ export default function App() {
       }
     }
     return "Sample Project";
+  });
+  const [projectId, setProjectId] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('backup_weave_project');
+      const isActive = localStorage.getItem('weave_editor_session_active');
+      if (isActive === 'true' && saved) {
+        try {
+          return JSON.parse(saved).projectId || `project-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+        } catch (e) {
+          return `project-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+        }
+      }
+    }
+    return `project-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
   });
   const [projectDescription, setProjectDescription] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -5026,7 +5002,10 @@ export default function App() {
       window.addEventListener('mouseup', handleSelectUp);
     }
   };
-  const handleExport = () => {
+  const handleExport = async (targetOrEvent?: 'Production' | 'Test' | 'Local' | any, wipeAndReplace: boolean = false): Promise<{ success: boolean; error?: string }> => {
+    const target = (typeof targetOrEvent === 'string' && ['Production', 'Test', 'Local'].includes(targetOrEvent)) 
+      ? targetOrEvent as 'Production' | 'Test' | 'Local' 
+      : 'Local';
     const buildVersion = generateVersion();
     const schemaVersion = CURRENT_SCHEMA_VERSION;
 
@@ -5039,6 +5018,7 @@ export default function App() {
       }))
     }));
     const data = {
+      projectId: projectId,
       projectName: projectName,
       description: projectDescription,
       accessCode: projectAccessCode,
@@ -5068,18 +5048,61 @@ export default function App() {
       version: buildVersion,
       exportedAt: new Date().toISOString()
     };
-    const blob = new Blob([JSON.stringify(data, null, 2)], {
+    
+    const jsonString = JSON.stringify(data, null, 2);
+    const blob = new Blob([jsonString], {
       type: 'application/json'
     });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     const slugName = projectName.toLowerCase().replace(/\s+/g, '-');
-    a.download = `${slugName}.${buildVersion}.json`;
+    const filenameSuffix = target === 'Test' ? '-test' : '';
+    const finalFilename = `${slugName}.${buildVersion}${filenameSuffix}.json`;
+    a.download = finalFilename;
     a.click();
     URL.revokeObjectURL(url);
     setVersion(buildVersion);
     setIsUnsaved(false);
+
+    if (target === 'Production' || target === 'Test') {
+      try {
+        console.log("[DEBUG] Sync-manifest payload:", data);
+        const response = await fetch("https://admin.weave.cleveradventure.com/api/desktop/sync-manifest", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${currentUser?.apiKey || ''}`
+          },
+          body: jsonString
+        });
+        
+        if (!response.ok) {
+          let errorMsg = `Sync failed with status code ${response.status}.`;
+          try {
+            const errData = await response.json();
+            if (errData.message) {
+              errorMsg = errData.message;
+            } else if (errData.error) {
+              errorMsg = errData.error;
+            }
+          } catch (e) {}
+          
+          if (response.status === 401) {
+            errorMsg = "Unauthorized (401): API Key required or invalid.";
+          }
+          return { success: false, error: errorMsg };
+        }
+        
+        const resData = await response.json();
+        console.log("Publish result:", resData);
+        return { success: true };
+      } catch (err: any) {
+        console.error("Publish error:", err);
+        return { success: false, error: err?.message || "A network error occurred while connecting to the publishing server." };
+      }
+    }
+    return { success: true };
   };
   const [isSceneTreeOpen, setIsSceneTreeOpen] = useState(false);
   const [isHierarchyModalOpen, setIsHierarchyModalOpen] = useState(false);
@@ -5108,6 +5131,7 @@ export default function App() {
   useEffect(() => {
     if (nodes.length > 0 || worldStructure.length > 0) {
       const data = {
+        projectId,
         projectName,
         projectDescription,
         projectAccessCode,
@@ -5143,7 +5167,7 @@ export default function App() {
       localStorage.setItem('backup_weave_project', JSON.stringify(data));
       setBackupProject(data);
     }
-  }, [projectName, projectDescription, projectAccessCode, projectAuthors, projectType, nodes, worldStructure, currentActId, currentSceneId, projectScheduleType, projectTimezone, projectSpecifiedTimes, projectRecurringConfig, projectLanguages, projectCCEnabled, projectCharactersEnabled, projectCharacters, projectSurveyUrl, projectEnableVideoFeedback, projectButtonStyling, projectIcon, interfaceColors, projectTypography, projectGeofences, projectBarcodes, projectIBeacons, projectIBeaconUUID, projectPhotoConfig, localProjectDirectory, version]);
+  }, [projectId, projectName, projectDescription, projectAccessCode, projectAuthors, projectType, nodes, worldStructure, currentActId, currentSceneId, projectScheduleType, projectTimezone, projectSpecifiedTimes, projectRecurringConfig, projectLanguages, projectCCEnabled, projectCharactersEnabled, projectCharacters, projectSurveyUrl, projectEnableVideoFeedback, projectButtonStyling, projectIcon, interfaceColors, projectTypography, projectGeofences, projectBarcodes, projectIBeacons, projectIBeaconUUID, projectPhotoConfig, localProjectDirectory, version]);
   const handleRestore = () => {
     // Try to get freshest data from disk first to bypass any stale state issues
     let data = backupProject;
@@ -7508,15 +7532,6 @@ export default function App() {
                     <span className={`text-[10px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#888]' : 'text-gray-400'}`}>{t("welcome.new")}</span>
                   </div>
 
-                  <div className="flex flex-col items-center gap-3 cursor-pointer group" onMouseEnter={() => setHoveredOptionMsg(t("welcome.settings.desc"))} onMouseLeave={() => setHoveredOptionMsg(null)} onClick={() => setIsAppSettingsOpen(true)}>
-                    <div className={`p-6 rounded-2xl transition-all ${isDarkMode ? 'bg-[#2C2C2E] border-[#3C3C3E] text-white hover:bg-primary hover:text-black hover:scale-110 shadow-lg' : 'bg-gray-50 border border-gray-100 text-gray-700 hover:bg-primary hover:text-black hover:scale-110 shadow-md'}`}>
-                      <div className="relative size-8 flex items-center justify-center">
-                        <Wrench className="size-8 text-inherit" />
-                      </div>
-                    </div>
-                    <span className={`text-[10px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#888]' : 'text-gray-400'}`}>{t("welcome.settings")}</span>
-                  </div>
-
                   {backupProject && <div className="flex flex-col items-center gap-3 cursor-pointer group" onMouseEnter={() => setHoveredOptionMsg(`${t("welcome.restore.desc")}: ${backupProject.projectName || 'Untitled'}`)} onMouseLeave={() => setHoveredOptionMsg(null)} onClick={handleRestore}>
                       <div className={`p-6 rounded-2xl transition-all ${isDarkMode ? 'bg-[#2C2C2E] border-[#3C3C3E] text-[#8039FA] hover:bg-[#8039FA] hover:text-black hover:scale-110 shadow-lg animate-pulse' : 'bg-[#E6E7EB] border border-[#C2A6FF] text-[#18A6D4] hover:bg-[#8039FA] hover:text-black hover:scale-110 shadow-md animate-pulse'}`}>
                         <RotateCcw className="size-8" />
@@ -7539,78 +7554,6 @@ export default function App() {
               </>}
           </motion.div>
         </motion.div>}
-      </AnimatePresence>
-
-      {/* App Settings Modal */}
-      <AnimatePresence>
-        {isAppSettingsOpen && <motion.div initial={{
-        opacity: 0
-      }} animate={{
-        opacity: 1
-      }} exit={{
-        opacity: 0
-      }} className="fixed inset-0 z-[250] flex justify-center items-center backdrop-blur-sm bg-black/50">
-            <motion.div initial={{
-          scale: 0.95,
-          y: 10
-        }} animate={{
-          scale: 1,
-          y: 0
-        }} exit={{
-          scale: 0.95,
-          y: 10
-        }} className={`w-full max-w-xl rounded-lg shadow-2xl border flex flex-col overflow-hidden ${isDarkMode ? 'bg-[#18181B] border border-[#2A2A2F]' : 'bg-white border text-gray-900 border-gray-200'}`}>
-              <div className={`p-4 border-b flex items-center justify-between ${isDarkMode ? 'border-white/10' : 'border-gray-100'}`}>
-                <div className="flex items-center gap-3">
-                  <Wrench className="size-5 text-primary" />
-                  <h2 className="text-xs font-black uppercase tracking-[0.3em] text-primary">{t("settings.title")}</h2>
-                </div>
-                <button onClick={() => setIsAppSettingsOpen(false)} className={`p-2 rounded-full transition-colors ${isDarkMode ? 'hover:bg-white/10 text-gray-400' : 'hover:bg-gray-100 text-gray-600'}`}>
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="p-6 space-y-6">
-                <div>
-                  <label className={`block text-[10px] font-black uppercase tracking-widest mb-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>{t("settings.language")}</label>
-                  <select value={lang} onChange={e => setLanguage(e.target.value as any)} className={`w-full text-[11px] font-bold p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-gray-300 focus:border-[#555]' : 'bg-gray-50 border-gray-200 focus:border-gray-400'}`}>
-                    <option value="en">{t("ui.english")}</option>
-                    <option value="es">{t("ui.espaol")}</option>
-                    <option value="tr">{t("ui.trke")}</option>
-                    <option value="hi">{t("ui.hindi")}</option>
-                    <option value="fr">{t("ui.french")}</option>
-                    <option value="bn">{t("ui.bengali")}</option>
-                    <option value="pt">{t("ui.portuguese")}</option>
-                    <option value="de">{t("ui.german")}</option>
-                    <option value="ja">{t("ui.japanese")}</option>
-                    <option value="ar">{t("ui.arabic")}</option>
-                  </select>
-                </div>
-
-                <div className={`p-6 border rounded-lg space-y-4 ${isDarkMode ? 'border-white/10 bg-[#121215]/50' : 'border-gray-200 bg-gray-50'}`}>
-                  <div>
-                    <label className={`block text-[10px] font-black uppercase tracking-widest mb-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>Cloud Storage API Key</label>
-                    <input type="password" value={cloudStorageApiKey} onChange={handleCloudStorageApiKeyChange} placeholder="Enter API Key" className={`w-full text-[11px] font-bold p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-gray-300 focus:border-[#555]' : 'bg-gray-50 border-gray-200 focus:border-gray-400'}`} />
-                  </div>
-                  <div>
-                    <label className={`block text-[10px] font-black uppercase tracking-widest mb-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>D1 Database UUID</label>
-                    <input type="text" value={d1DatabaseUuid} onChange={handleD1DatabaseUuidChange} placeholder="Enter Database UUID" className={`w-full text-[11px] font-bold p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-gray-300 focus:border-[#555]' : 'bg-gray-50 border-gray-200 focus:border-gray-400'}`} />
-                  </div>
-                </div>
-              </div>
-
-              <div className={`p-4 border-t flex justify-between items-center ${isDarkMode ? 'border-white/10 bg-[#121215]/50' : 'border-gray-100 bg-gray-50'}`}>
-                {currentUser ? (
-                  <button onClick={() => { handleLogout(); setIsAppSettingsOpen(false); }} className="px-4 py-2 border border-red-500/50 text-red-400 font-bold text-[10px] uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all rounded shadow-sm">
-                    Logout ({currentUser.email})
-                  </button>
-                ) : <div />}
-                <button onClick={() => setIsAppSettingsOpen(false)} className="px-8 py-2 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all rounded shadow-md">
-                  {t("settings.close")}
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>}
       </AnimatePresence>
 
       {/* Floating Global Search Overlay */}
@@ -8148,14 +8091,9 @@ export default function App() {
             <Settings className="size-4" />
           </button>
           
-            {cloudStorageApiKey ? (
-              <button onClick={() => setIsPublishModalOpen(true)} title="Publish" className="flex items-center gap-2 px-3 py-1.5 border text-[11px] font-bold tracking-tight uppercase rounded-sm transition-all shadow-sm active:scale-95 bg-primary text-white border-primary hover:brightness-110">
-                <UploadCloud className="size-3.5" /> Publish 
-              </button>
-            ) : (
-              <button onClick={handleExport} title={t("ui.export_ctrle")} className={`flex items-center gap-2 px-3 py-1.5 border text-[11px] font-bold tracking-tight uppercase rounded-sm transition-all shadow-sm active:scale-95 ${isDarkMode ? 'bg-[#1F1F1F] border-white/10 text-[#E0E0E0] hover:border-white/20' : 'bg-white border-gray-200 text-gray-700 hover:border-gray-300'}`}>
-                <Download className="size-3.5" /> {t("ui.export")} </button>
-            )}
+          <button onClick={() => setIsPublishModalOpen(true)} title="Publish" className="flex items-center gap-2 px-3 py-1.5 border text-[11px] font-bold tracking-tight uppercase rounded-sm transition-all shadow-sm active:scale-95 bg-primary text-white border-primary hover:brightness-110">
+            <UploadCloud className="size-3.5" /> Publish 
+          </button>
             <div className="flex items-center gap-3">
               <div className={`flex items-center rounded-sm transition-all shadow-sm ${isDarkMode ? 'bg-[#1F1F1F]' : 'bg-gray-100'}`}>
                 <button onClick={() => setIsPlaying(!isPlaying)} title={`${isPlaying ? t("ui.stop") : t("ui.run")} (Ctrl+R)`} className={`h-[30px] px-4 min-w-[76px] justify-center transition-all text-[11px] font-black uppercase tracking-widest flex items-center gap-2 rounded-s ${isPlaying ? 'bg-[#FF5252] text-white hover:brightness-110' : 'bg-[linear-gradient(90deg,#69C9C3_0%,#18A6D4_50%,#4973e6_100%)] text-white hover:brightness-110'}`}>
@@ -10332,7 +10270,7 @@ export default function App() {
       </AnimatePresence>
 
       <AnimatePresence>
-      {isProjectSettingsOpen && <ProjectSettingsModal projectType={projectType} projectName={projectName} description={projectDescription} accessCode={projectAccessCode} authors={projectAuthors} scheduleType={projectScheduleType} timezone={projectTimezone} specifiedTimes={projectSpecifiedTimes} recurringRules={projectRecurringConfig} projectLanguages={projectLanguages} ccEnabled={projectCCEnabled} charactersEnabled={projectCharactersEnabled} characters={projectCharacters} localProjectDirectory={localProjectDirectory} surveyUrl={projectSurveyUrl} enableVideoFeedback={projectEnableVideoFeedback} isDarkMode={isDarkMode} onClose={() => setIsProjectSettingsOpen(false)} highlightedField={highlightedField} onSave={data => {
+      {isProjectSettingsOpen && <ProjectSettingsModal projectId={projectId} projectType={projectType} projectName={projectName} description={projectDescription} accessCode={projectAccessCode} authors={projectAuthors} scheduleType={projectScheduleType} timezone={projectTimezone} specifiedTimes={projectSpecifiedTimes} recurringRules={projectRecurringConfig} projectLanguages={projectLanguages} ccEnabled={projectCCEnabled} charactersEnabled={projectCharactersEnabled} characters={projectCharacters} localProjectDirectory={localProjectDirectory} surveyUrl={projectSurveyUrl} enableVideoFeedback={projectEnableVideoFeedback} isDarkMode={isDarkMode} onClose={() => setIsProjectSettingsOpen(false)} highlightedField={highlightedField} onSave={data => {
         recordChange("Update Project Settings", `Project ${data.name} settings updated`);
         setProjectName(data.name);
         setProjectDescription(data.description);
@@ -10360,7 +10298,7 @@ export default function App() {
       </AnimatePresence>
 
       <AnimatePresence>
-      {isPublishModalOpen && <PublishModal isDarkMode={isDarkMode} onClose={() => setIsPublishModalOpen(false)} currentUser={currentUser} />}
+      {isPublishModalOpen && <PublishModal isDarkMode={isDarkMode} onClose={() => setIsPublishModalOpen(false)} currentUser={currentUser} onPublish={handleExport} />}
       </AnimatePresence>
 
       {/* History Modal */}
@@ -10580,6 +10518,7 @@ export default function App() {
     </div>;
 }
 function ProjectSettingsModal({
+  projectId,
   projectType,
   projectName,
   description,
@@ -10601,6 +10540,7 @@ function ProjectSettingsModal({
   onSave,
   highlightedField
 }: {
+  projectId?: string;
   projectType: 'Group' | 'Individual';
   projectName: string;
   description: string;
@@ -10777,6 +10717,10 @@ function ProjectSettingsModal({
               <label className={`block text-[10px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.access_code")}</label>
               <input type="text" value={code} onChange={e => setCode(e.target.value)} placeholder={t("ui.required_code")} className={`w-full p-3 text-[13px] outline-none transition-all font-medium border rounded-xs ${highlightedField === 'accessCode' ? 'border-yellow-500 bg-yellow-500/10' : isDarkMode ? 'bg-[#1A1A1A] border-[#333] text-white focus:border-primary' : 'bg-gray-50 border-gray-100 text-gray-900 focus:border-primary'}`} />
             </div>
+          </div>
+          <div className="space-y-2 opacity-50 cursor-not-allowed">
+            <label className={`block text-[10px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>Project ID (Immutable)</label>
+            <input type="text" value={projectId || 'Loading...'} disabled className={`w-full p-3 text-[13px] outline-none font-medium text-center border rounded-xs cursor-not-allowed select-all ${isDarkMode ? 'bg-black/20 border-[#333]' : 'bg-gray-100 border-gray-200'}`} />
           </div>
           <div className="space-y-2">
             <label className={`block text-[10px] font-black uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-400'}`}>{t("ui.description")}</label>
@@ -12801,15 +12745,151 @@ function TargetRoutingModal({
     </motion.div>;
 }
 
-function PublishModal({ isDarkMode, onClose, currentUser }: { isDarkMode: boolean; onClose: () => void; currentUser: any }) {
+const publishTranslations: Record<string, Record<string, string>> = {
+  en: {
+    connecting: "Synchronizing with Weave Cloud...",
+    success: "Success! Project successfully published.",
+    unauthorized: "Unauthorized (401): API Key is required or invalid.",
+    network_error: "A network error occurred while connecting to the publishing server.",
+    generic_error: "Sync failed. Please verify your connection and try again.",
+    proceed: "Proceed",
+    publishing: "Publishing..."
+  },
+  es: {
+    connecting: "Sincronizando con Weave Cloud...",
+    success: "¡Éxito! Proyecto publicado correctamente.",
+    unauthorized: "No autorizado (401): Se requiere o no es válida la clave API.",
+    network_error: "Ocurrió un error de red al conectarse al servidor de publicación.",
+    generic_error: "Sincronización fallida. Por favor, verifique su conexão e intente nuevamente.",
+    proceed: "Proceder",
+    publishing: "Publicando..."
+  },
+  tr: {
+    connecting: "Weave Cloud ile senkronize ediliyor...",
+    success: "Başarılı! Proje başarıyla yayınlandı.",
+    unauthorized: "Yetkisiz (401): API Anahtarı gerekli veya geçersiz.",
+    network_error: "Yayınlama sunucusuna bağlanırken bir ağ hatası oluştu.",
+    generic_error: "Senkronizasyon başarısız. Lütfen bağlantınızı kontrol edip tekrar deneyin.",
+    proceed: "Devam Et",
+    publishing: "Yayınlanıyor..."
+  },
+  hi: {
+    connecting: "विव क्लाउड के साथ सिंक्रनाइज़ किया जा रहा है...",
+    success: "सफलता! प्रोजेक्ट सफलतापूर्वक प्रकाशित किया गया।",
+    unauthorized: "अनधिकृत (401): एपीआई कुंजी आवश्यक या अमान्य है।",
+    network_error: "प्रकाशन सर्वर से कनेक्ट करते समय एक नेटवर्क त्रुटि आई।",
+    generic_error: "सिंक विफल रहा। कृपया अपने कनेक्शन की जांच करें और पुन: प्रयास करें।",
+    proceed: "आगे बढ़ें",
+    publishing: "प्रकाशित किया जा रहा है..."
+  },
+  fr: {
+    connecting: "Synchronisation avec Weave Cloud...",
+    success: "Succès ! Projet publié avec succès.",
+    unauthorized: "Non autorisé (401) : Clé API requise ou invalide.",
+    network_error: "Une erreur réseau est survenue lors de la connexion au serveur de publication.",
+    generic_error: "Échec de la synchronisation. Veuillez vérifier votre connexion et réessayer.",
+    proceed: "Procéder",
+    publishing: "Publication..."
+  },
+  bn: {
+    connecting: "উইভ ক্লাউডের সাথে সমন্বয় করা হচ্ছে...",
+    success: "সাফল্য! প্রকল্পটি সফলভাবে প্রকাশিত হয়েছে।",
+    unauthorized: "অননุมোদিত (401): এপিআই কী প্রয়োজন বা অবৈধ।",
+    network_error: "প্রকাশনা সার্ভারে সংযোগ করার সময় একটি নেটওয়ার্ক ত্রুটি ঘটেছে।",
+    generic_error: "সিঙ্ক ব্যর্থ হয়েছে। অনুগ্রহ করে আপনার সংযোগটি যাচাই করে পুনরায় চেষ্টা করুন।",
+    proceed: "এগিয়ে যান",
+    publishing: "প্রকাশ করা হচ্ছে..."
+  },
+  pt: {
+    connecting: "Sincronizando com Weave Cloud...",
+    success: "Sucesso! Projeto publicado com sucesso.",
+    unauthorized: "Não autorizado (401): A chave API é obrigatória ou inválida.",
+    network_error: "Ocorreu um erro de rede ao conectar ao servidor de publicação.",
+    generic_error: "Falha na sincronização. Por favor, verifique sua conexão e tente novamente.",
+    proceed: "Prosseguir",
+    publishing: "Publicando..."
+  },
+  de: {
+    connecting: "Synchronisierung mit Weave Cloud...",
+    success: "Erfolg! Projekt erfolgreich veröffentlicht.",
+    unauthorized: "Nicht autorisiert (401): API-Schlüssel ist erforderlich oder ungültig.",
+    network_error: "Beim Verbinden mit dem Veröffentlichungsserver ist ein Netzwerkfehler aufgetreten.",
+    generic_error: "Synchronisierung fehlgeschlagen. Bitte überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    proceed: "Fortfahren",
+    publishing: "In Veröffentlichung..."
+  },
+  ja: {
+    connecting: "Weave Cloudと同期中...",
+    success: "成功！プロジェクトが正常に公開されました。",
+    unauthorized: "未認証 (401): APIキーが必要であるか無効です。",
+    network_error: "公開サーバーへの接続中にネットワークエラーが発生しました。",
+    generic_error: "同期に失敗しました。接続を確認して再試行してください。",
+    proceed: "続行する",
+    publishing: "公開中..."
+  },
+  ar: {
+    connecting: "جاري المزامنة مع Weave Cloud...",
+    success: "نجاح! تم نشر المشروع بنجاح.",
+    unauthorized: "غير مصرح (401): مفتاح API مطلوب أو غير صالح.",
+    network_error: "حدث خطأ في الشبكة أثناء الاتصال بخادم النشر.",
+    generic_error: "فشلت المزامنة. يرجى التحقق من الاتصال والمحاولة مرة أخرى.",
+    proceed: "متابعة",
+    publishing: "جاري النشر..."
+  }
+};
+
+function PublishModal({ isDarkMode, onClose, currentUser, onPublish }: { isDarkMode: boolean; onClose: () => void; currentUser: any; onPublish: (target: 'Production' | 'Test' | 'Local', wipeAndReplace: boolean) => Promise<{ success: boolean; error?: string }> }) {
   const [publishTarget, setPublishTarget] = useState<'Production' | 'Test' | 'Local'>('Test');
   const [wipeAndReplace, setWipeAndReplace] = useState(false);
   const [hoveredOptionMsg, setHoveredOptionMsg] = useState<string | null>(null);
+  const [isPublishing, setIsPublishing] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
+  const [publishSuccess, setPublishSuccess] = useState(false);
+
+  const { lang } = useTranslation();
+  const currentLang = (lang && publishTranslations[lang]) ? lang : 'en';
+  const local_t = (key: keyof (typeof publishTranslations)['en']) => publishTranslations[currentLang][key];
 
   return (
     <div className={`fixed inset-0 backdrop-blur-xl z-[300] flex items-center justify-center p-4 ${isDarkMode ? 'bg-black/80' : 'bg-[#E6E7EB]/80'}`} onClick={onClose}>
-      <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} transition={{ duration: 0.25, ease: "easeInOut" }} className={`relative z-[2] w-full max-w-[640px] p-8 md:p-10 rounded-2xl shadow-2xl border flex flex-col items-center text-center ${isDarkMode ? 'bg-[#1C1C1E] border-[#2C2C2E]' : 'bg-white border-gray-100'}`} onClick={e => e.stopPropagation()}>
+      <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} transition={{ duration: 0.25, ease: "easeInOut" }} className={`relative z-[2] w-full max-w-[640px] p-8 md:p-10 rounded-2xl shadow-2xl border flex flex-col items-center text-center overflow-hidden ${isDarkMode ? 'bg-[#1C1C1E] border-[#2C2C2E]' : 'bg-white border-gray-100'}`} onClick={e => e.stopPropagation()}>
         
+        {/* Connection Loader */}
+        {isPublishing && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 rounded-2xl bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+            <RefreshCw className="size-10 text-primary animate-spin mb-4" />
+            <p className="text-sm font-bold text-white tracking-wide">{local_t('connecting')}</p>
+          </div>
+        )}
+
+        {/* Success Announcement */}
+        {publishSuccess && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 rounded-2xl bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+            <CheckCircle2 className="size-12 text-emerald-400 mb-4 animate-bounce" />
+            <p className="text-base font-black text-white tracking-wider uppercase mb-2">Publish Success</p>
+            <p className="text-xs text-gray-400 max-w-[280px]">{local_t('success')}</p>
+          </div>
+        )}
+
+        {/* Failure Announcement / Alert Overlay */}
+        {publishError && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-8 rounded-2xl bg-[#1C1C1E] border border-red-500/30 backdrop-blur-md animate-in fade-in duration-200">
+            <div className="p-4 rounded-full bg-red-500/10 text-red-500 mb-4">
+              <AlertCircle className="size-10" />
+            </div>
+            <h3 className="text-lg font-black text-white tracking-widest uppercase mb-2">Publish Failed</h3>
+            <p className="text-xs text-red-400 mb-6 max-w-[420px] leading-relaxed mx-auto select-text font-mono text-center">
+              {publishError}
+            </p>
+            <button
+              onClick={() => setPublishError(null)}
+              className="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest bg-red-600 hover:bg-red-500 text-white transition-all shadow-md active:scale-95"
+            >
+              Dismiss & Retry
+            </button>
+          </div>
+        )}
+
         <h1 className={`text-2xl font-black tracking-tight mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Publish Project</h1>
         <p className={`text-sm mb-8 leading-relaxed max-w-[360px] ${isDarkMode ? 'text-[#AAA]' : 'text-gray-500'}`}>
           Select where you want to publish your latest changes.
@@ -12958,10 +13038,36 @@ function PublishModal({ isDarkMode, onClose, currentUser }: { isDarkMode: boolea
           <button onClick={onClose} className={`px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all border ${isDarkMode ? 'border-[#2C2C2E] hover:bg-white/5 text-white/75 hover:text-white' : 'border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900'}`}>
             Cancel
           </button>
-          <button onClick={() => {
-            onClose();
-          }} className="px-8 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-[#8039FA] text-white hover:bg-[#9049FF] hover:brightness-110 shadow-lg flex items-center gap-2">
-            Proceed <ArrowRight className="size-4" />
+          <button 
+            disabled={isPublishing}
+            onClick={async () => {
+              if (publishTarget === 'Local') {
+                await onPublish(publishTarget, wipeAndReplace);
+                onClose();
+                return;
+              }
+              setIsPublishing(true);
+              setPublishError(null);
+              setPublishSuccess(false);
+              try {
+                const res = await onPublish(publishTarget, wipeAndReplace);
+                if (res && res.success) {
+                  setPublishSuccess(true);
+                  setTimeout(() => {
+                    onClose();
+                  }, 1500);
+                } else {
+                  setPublishError(res?.error || local_t('generic_error'));
+                }
+              } catch (err: any) {
+                setPublishError(err?.message || local_t('network_error'));
+              } finally {
+                setIsPublishing(false);
+              }
+            }} 
+            className="px-8 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-[#8039FA] text-white hover:bg-[#9049FF] hover:brightness-110 shadow-lg flex items-center gap-2"
+          >
+            {isPublishing ? local_t('publishing') : "Proceed"} <ArrowRight className="size-4" />
           </button>
         </div>
 

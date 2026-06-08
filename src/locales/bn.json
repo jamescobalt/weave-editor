@@ -230,6 +230,7 @@
   "ui.unsaved_changes": "অসংরক্ষিত পরিবর্তন",
   "ui.proceed_anyway": "তবুও এগিয়ে যান",
   "ui.project_name": "প্রজেক্টের নাম",
+  "ui.project_id_immutable": "Project ID (Immutable)",
   "ui.enter_project_name": "প্রজেক্টের নাম লিখুন...",
   "ui.access_code": "অ্যাক্সেস কোড",
   "ui.required_code": "প্রয়োজনীয় কোড...",

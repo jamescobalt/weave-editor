@@ -140,7 +140,7 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
            firstName: apiUserPayload.user?.firstName || '',
            lastName: apiUserPayload.user?.lastName || '',
            role: apiUserPayload.user?.role || 'Designer',
-           apiKey: apiUserPayload.user?.apiKey || '',
+           apiKey: apiUserPayload.apiKey || apiUserPayload.token || apiUserPayload.user?.apiKey || apiUserPayload.user?.token || '',
            avatarUrl: apiUserPayload.user?.avatarUrl || undefined,
            organization: apiUserPayload.organization,
            license: apiUserPayload.license

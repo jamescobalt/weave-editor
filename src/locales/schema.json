@@ -230,6 +230,7 @@
   "ui.unsaved_changes",
   "ui.proceed_anyway",
   "ui.project_name",
+  "ui.project_id_immutable",
   "ui.enter_project_name",
   "ui.access_code",
   "ui.required_code",
