@@ -1,8 +1,8 @@
 import { Node, NodeButton, InterfaceColors } from '../types';
 
-export type SchemaVersion = '26.06.06.23.37' | '26.06.03.05.15' | '26.06.03.02.50' | '26.05.29.23.56' | '26.05.28.04.15' | '26.05.26.11.17' | '26.05.26.05.05' | '26.05.24.18.01' | '26.05.23.07.54' | '26.05.22.04.10' | '26.05.20.05.26' | '26.05.20.05.15' | '26.05.20.03.34' | '26.05.19.05.15' | '26.05.19.03.45' | '26.05.18.05.42' | '2026.05.21' | '2026.05.19' | '2026.05.18' | '1.2.0' | '1.1.0' | '1.0.0' | '0.8.0' | 'unknown';
+export type SchemaVersion = '26.06.08.01.47' | '26.06.06.23.37' | '26.06.03.05.15' | '26.06.03.02.50' | '26.05.29.23.56' | '26.05.28.04.15' | '26.05.26.11.17' | '26.05.26.05.05' | '26.05.24.18.01' | '26.05.23.07.54' | '26.05.22.04.10' | '26.05.20.05.26' | '26.05.20.05.15' | '26.05.20.03.34' | '26.05.19.05.15' | '26.05.19.03.45' | '26.05.18.05.42' | '2026.05.21' | '2026.05.19' | '2026.05.18' | '1.2.0' | '1.1.0' | '1.0.0' | '0.8.0' | 'unknown';
 
-export const CURRENT_SCHEMA_VERSION: SchemaVersion = '26.06.06.23.37';
+export const CURRENT_SCHEMA_VERSION: SchemaVersion = '26.06.08.01.47';
 
 export interface ProjectBackup {
   projectId?: string;
@@ -47,6 +47,7 @@ export function detectSchemaVersion(data: any): SchemaVersion {
   
   const version = data.schemaVersion || data.version;
   
+  if (version === '26.06.08.01.47') return '26.06.08.01.47';
   if (version === '26.06.06.23.37') return '26.06.06.23.37';
   if (version === '26.06.03.05.15') return '26.06.03.05.15';
   if (version === '26.06.03.02.50') return '26.06.03.02.50';
@@ -369,6 +370,81 @@ export function upgradeProject(data: any, fromVersion: string): ProjectBackup {
       upgraded.projectId = `project-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
     }
     upgraded.schemaVersion = '26.06.06.23.37';
+  }
+
+  // 26.06.06.23.37 -> 26.06.08.01.47 (Add path prefixes to assets)
+  if (upgraded.schemaVersion === '26.06.06.23.37') {
+    const prependPath = (val?: string, category?: string) => {
+      if (!val || val === 'None' || val.includes('/') || val.startsWith('data:')) return val;
+      let subDir = category === 'node-cc' ? 'vocals' : category;
+      if (category === 'node-audio') {
+        const IS_VOCAL = val === 'dwc-narrator.wav' || val === 'dwc-narrator-es.wav';
+        subDir = IS_VOCAL ? 'vocals' : 'music';
+      }
+      return `${subDir}/${val}`;
+    };
+
+    if (upgraded.projectIcon) upgraded.projectIcon = prependPath(upgraded.projectIcon, 'icons');
+
+    if (upgraded.acts) {
+      upgraded.acts = upgraded.acts.map((act: any) => {
+        const newAct = { ...act };
+        newAct.displayImage = prependPath(act.displayImage, 'backgrounds');
+        if (newAct.displayImages) {
+          for (const lang of Object.keys(newAct.displayImages)) {
+            newAct.displayImages[lang] = prependPath(newAct.displayImages[lang], 'backgrounds');
+          }
+        }
+        
+        if (newAct.scenes) {
+          newAct.scenes = newAct.scenes.map((scene: any) => {
+            const newScene = { ...scene };
+            newScene.displayImage = prependPath(scene.displayImage, 'backgrounds');
+            if (newScene.displayImages) {
+              for (const lang of Object.keys(newScene.displayImages)) {
+                newScene.displayImages[lang] = prependPath(newScene.displayImages[lang], 'backgrounds');
+              }
+            }
+            newScene.backgroundLoop = prependPath(scene.backgroundLoop, 'music');
+            if (newScene.backgroundLoops) {
+              for (const lang of Object.keys(newScene.backgroundLoops)) {
+                newScene.backgroundLoops[lang] = prependPath(newScene.backgroundLoops[lang], 'music');
+              }
+            }
+            return newScene;
+          });
+        }
+        return newAct;
+      });
+    }
+
+    if (upgraded.nodes) {
+      upgraded.nodes = upgraded.nodes.map((node: any) => {
+        const newNode = { ...node };
+        newNode.displayImage = prependPath(node.displayImage, 'backgrounds');
+        if (newNode.displayImages) {
+          for (const lang of Object.keys(newNode.displayImages)) {
+            newNode.displayImages[lang] = prependPath(newNode.displayImages[lang], 'backgrounds');
+          }
+        }
+        newNode.audioFile = prependPath(node.audioFile, 'node-audio');
+        if (newNode.audioFiles) {
+          for (const lang of Object.keys(newNode.audioFiles)) {
+            newNode.audioFiles[lang] = prependPath(newNode.audioFiles[lang], 'node-audio');
+          }
+        }
+        newNode.audioVttFile = prependPath(node.audioVttFile, 'node-cc');
+        if (newNode.audioVttFiles) {
+          for (const lang of Object.keys(newNode.audioVttFiles)) {
+            newNode.audioVttFiles[lang] = prependPath(newNode.audioVttFiles[lang], 'node-cc');
+          }
+        }
+        newNode.photoOverlay = prependPath(node.photoOverlay, 'overlays');
+        return newNode;
+      });
+    }
+
+    upgraded.schemaVersion = '26.06.08.01.47';
   }
 
   if (upgraded.projectType === undefined) {

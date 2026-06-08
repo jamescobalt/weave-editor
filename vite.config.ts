@@ -22,6 +22,13 @@ export default defineConfig(({mode}) => {
         ignored: ['**/public/help/**'],
       },
       hmr: process.env.DISABLE_HMR !== 'true',
+      proxy: {
+        '/api/desktop': {
+          target: 'https://admin.weave.cleveradventure.com',
+          changeOrigin: true,
+          secure: false,
+        },
+      },
     },
   };
 });

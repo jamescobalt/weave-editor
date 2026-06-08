@@ -1,0 +1,141 @@
+455:const INITIAL_WORLD_STRUCTURE: Act[] = [{
+456:  id: 'prelude',
+457:  name: 'Prelude',
+458:  displayImage: '',
+459:  scenes: [{
+460:    id: 'scene-prelude-1',
+461:    name: 'Waiting Sequence'
+462:  }]
+463:}, {
+464:  id: 'act-1',
+465:  name: 'The Departure',
+466:  displayImage: 'new-chapter.jpg',
+467:  displayImages: {
+468:    "en-US": "new-chapter.jpg",
+469:    "es-419": "new-chapter.jpg"
+470:  },
+471:  scenes: [{
+472:    id: 'scene-1-1',
+473:    name: 'The Ordinary World',
+474:    displayImage: 'book-reading.jpg',
+475:    displayImages: {
+476:      "en-US": "book-reading.jpg",
+477:      "es-419": "book-reading.jpg"
+478:    },
+479:    backgroundLoop: 'stratosphere-music.wav',
+480:    backgroundLoops: {
+481:      "en-US": "stratosphere-music.wav",
+482:      "es-419": "stratosphere-music.wav"
+483:    },
+484:    fadeInEnabled: true,
+485:    fadeIn: 2000,
+486:    fadeOutEnabled: true,
+487:    fadeOut: 1500
+488:  }, {
+489:    id: 'scene-1-2',
+490:    name: 'Call to Adventure',
+491:    displayImage: 'mystery-man.jpg',
+492:    displayImages: {
+493:      "en-US": "mystery-man.jpg",
+494:      "es-419": "mystery-man.jpg"
+495:    },
+496:    backgroundLoop: 'funky-loop.wav',
+497:    backgroundLoops: {
+498:      "en-US": "funky-loop.wav",
+499:      "es-419": "funky-loop.wav"
+500:    },
+501:    fadeInEnabled: true,
+502:    fadeIn: 3000
+503:  }, {
+504:    id: 'scene-1-3',
+505:    name: 'Crossing the Threshold',
+506:    displayImage: 'looping-moon.mp4',
+507:    displayImages: {
+508:      "en-US": "looping-moon.mp4",
+509:      "es-419": "looping-moon.mp4"
+510:    },
+511:    backgroundLoop: 'stratosphere-music.wav',
+512:    backgroundLoops: {
+513:      "en-US": "stratosphere-music.wav",
+514:      "es-419": "stratosphere-music.wav"
+515:    }
+516:  }]
+517:}, {
+518:  id: 'act-2',
+519:  name: 'The Initiation',
+520:  displayImage: 'puzzle.jpg',
+521:  displayImages: {
+522:    "en-US": "puzzle.jpg",
+523:    "es-419": "puzzle.jpg"
+524:  },
+525:  scenes: [{
+526:    id: 'scene-2-1',
+527:    name: 'Tests, Allies, Enemies',
+528:    displayImage: 'ace-card.jpg',
+529:    displayImages: {
+530:      "en-US": "ace-card.jpg",
+531:      "es-419": "ace-card.jpg"
+532:    }
+533:  }, {
+534:    id: 'scene-2-2',
+535:    name: 'The Approach',
+536:    displayImage: 'think-outside-the-box.jpg',
+537:    displayImages: {
+538:      "en-US": "think-outside-the-box.jpg",
+539:      "es-419": "think-outside-the-box.jpg"
+540:    }
+541:  }, {
+542:    id: 'scene-2-3',
+543:    name: 'The Ordeal',
+544:    displayImage: 'looping-lightning.mp4',
+545:    displayImages: {
+546:      "en-US": "looping-lightning.mp4",
+547:      "es-419": "looping-lightning.mp4"
+548:    },
+549:    backgroundLoop: 'funky-loop.wav',
+550:    backgroundLoops: {
+551:      "en-US": "funky-loop.wav",
+552:      "es-419": "funky-loop.wav"
+553:    }
+554:  }, {
+555:    id: 'scene-2-4',
+556:    name: 'The Reward',
+557:    displayImage: 'suspect.jpg',
+558:    displayImages: {
+559:      "en-US": "suspect.jpg",
+560:      "es-419": "suspect.jpg"
+561:    }
+562:  }]
+563:}, {
+564:  id: 'act-3',
+565:  name: 'The Return',
+566:  displayImage: 'new-chapter.jpg',
+567:  displayImages: {
+568:    "en-US": "new-chapter.jpg",
+569:    "es-419": "new-chapter.jpg"
+570:  },
+571:  scenes: [{
+572:    id: 'scene-3-1',
+573:    name: 'The Road Back',
+574:    displayImage: 'mystery-man.jpg',
+575:    displayImages: {
+576:      "en-US": "mystery-man.jpg",
+577:      "es-419": "mystery-man.jpg"
+578:    }
+579:  }, {
+580:    id: 'scene-3-2',
+581:    name: 'Resurrection',
+582:    displayImage: 'looping-lightning.mp4',
+583:    displayImages: {
+584:      "en-US": "looping-lightning.mp4",
+585:      "es-419": "looping-lightning.mp4"
+586:    }
+587:  }, {
+588:    id: 'scene-3-3',
+589:    name: 'Return with Elixir',
+590:    displayImage: 'book-reading.jpg',
+591:    displayImages: {
+592:      "en-US": "book-reading.jpg",
+593:      "es-419": "book-reading.jpg"
+594:    }
+595:  }]

@@ -3,7 +3,22 @@ layout: layout.njk
 title: Release Notes
 ---
 
-### Version 1.253.0 (Latest)
+### Version 1.258.0 (Latest)
+- **Built-In Reverse Proxy Integration**: Added a server proxy definition to the sandbox development environment (`vite.config.ts`) mapping `/api/desktop/*` requests. Patched `handleExport` endpoints in the application to leverage proxy-relative routing when executing in iframe/sandbox views (such as AI Studio). This fully resolves CORS-related `Failed to fetch` connection blockages during publishing and file upload tasks.
+
+### Version 1.257.0
+- **Schema Migration and Verification Bugfix**: Patched standard file validation by registering the newly introduced relative path schema identifier (`26.06.08.01.47`) in the `detectSchemaVersion` helper block. This prevents imported Weave projects that use the latest category-prefix paths from throwing a generic "Invalid File Format" validation error, enabling seamless cross-version upgrading and opening workflows.
+
+### Version 1.256.0
+- **Relative Media Pathing & Upload Synchronization Schema Update**: Updated the internal application schema and component trees to natively ingest and persist fully qualified, category-relative file paths. In order to properly structure published media directories and prevent catastrophic S3 asset overwrites (e.g., differentiating identically named files across bot directories and scenes), the export format cleanly stores folder mappings (e.g. `music/funky-loop.wav`). Updated `<SmartFilePicker>` component logic strips visual paths natively, preserving a clean editing UI for the user.
+
+### Version 1.255.0
+- **Asset Upload Synchronization API**: Completed the publishing workflow by mapping all project-associated local and library media references (images, audio overlays, background loops, closed captioning VTT files, etc.) to the multipart file manifest endpoint. Implemented a reliable fetch-and-ship recursive pipeline that traverses the project schema, gathers binary blobs via the virtual disk architecture, and sequentially pushes them to S3 alongside detailed live progress status bars and warnings.
+
+### Version 1.254.0
+- **Safe Test Target Project Isolation**: Modified project synchronization for the Weave Cloud deployment portal. When publishing a build under the 'Test' option, the payload's `projectId` is dynamically appended with `"-test"` on-the-fly. This isolates draft payloads and prevents accidental overrides of precious live production assets, all while maintaining intact, unmodified local project metadata schemas on disk.
+
+### Version 1.253.0
 - **Simplified Manifest Synchronization Payload**: Streamlined the dynamic publishing workflow for the `sync-manifest` API endpoint. Instead of wrapping base64 payload strings and metadata within intermediate nested collections, the actual project configuration JSON is transmitted directly as-is, mimicking local disk exports for clean, lightweight, and efficient remote synchronizations.
 
 ### Version 1.252.0

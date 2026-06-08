@@ -331,7 +331,8 @@ const getMediaUrl = (filename?: string, category: 'backgrounds' | 'music' | 'sfx
   if (category === 'backgrounds' && filename.length > 20 && !filename.includes('.')) {
     return `https://images.unsplash.com/photo-${filename}?auto=format&fit=crop&q=80&w=800`;
   }
-  const subPath = category === 'node-cc' ? `vocals/${filename}` : `${category}/${filename}`;
+  const isAlreadyRelative = filename.includes('/');
+  const subPath = isAlreadyRelative ? filename : (category === 'node-cc' ? `vocals/${filename}` : `${category}/${filename}`);
   if (typeof window !== 'undefined') {
     try {
       const path = window.location.pathname;
@@ -375,14 +376,27 @@ const SmartFilePicker = ({
     name: string;
     length?: number;
   }[];
-  const isSample = value && samples.some(s => s.name === value);
+  const displayValue = value ? value.split('/').pop() : value;
+  const isSample = displayValue && samples.some(s => s.name === displayValue);
   const isNone = !value || value === 'None';
   const [isCustomMode, setIsCustomMode] = useState(!isNone && !isSample);
   useEffect(() => {
     if (isSample) setIsCustomMode(false);
     if (isNone) setIsCustomMode(false);
   }, [value, isSample, isNone]);
-  const selectValue = isCustomMode ? 'custom' : isNone ? 'none' : value;
+  const selectValue = isCustomMode ? 'custom' : isNone ? 'none' : displayValue;
+  
+  const handleSelectPrepend = (val: string) => {
+    if (val === 'None') return onSelect(val);
+    if (val.includes('/')) return onSelect(val);
+    let subDir = category === 'node-cc' ? 'vocals' : category;
+    if (category === 'node-audio') {
+       const IS_VOCAL = val === 'dwc-narrator.wav' || val === 'dwc-narrator-es.wav' || val.endsWith('.vtt');
+       subDir = IS_VOCAL ? 'vocals' : 'music';
+    }
+    onSelect(`${subDir}/${val}`);
+  };
+
   return <div className="space-y-2">
       {label && <div className="flex justify-between items-center px-1">
           <label className={`text-[9px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{label}</label>
@@ -398,7 +412,7 @@ const SmartFilePicker = ({
           } else if (val === 'custom') {
             setIsCustomMode(true);
           } else {
-            onSelect(val);
+            handleSelectPrepend(val);
             setIsCustomMode(false);
           }
         }} className={`w-full border p-2 pe-14 text-[12px] font-mono outline-none rounded-sm cursor-pointer transition-colors ${hasError ? 'border-[#FF5252] ring-1 ring-[#FF5252]' : isDarkMode ? 'bg-[#111] border-[#222] text-white focus:border-primary' : 'bg-gray-50 border-gray-100 text-gray-700 focus:border-primary'}`}>
@@ -426,12 +440,12 @@ const SmartFilePicker = ({
             <input type="file" ref={fileInputRef} className="hidden" accept={accept} onChange={e => {
           const file = e.target.files?.[0];
           if (file) {
-            onSelect(file.name);
+            handleSelectPrepend(file.name);
           }
           e.target.value = '';
         }} />
             <button onClick={() => fileInputRef.current?.click()} className={`w-full border p-2 text-[12px] font-mono outline-none rounded-sm cursor-pointer text-start flex items-center justify-between group transition-colors shadow-sm ${isDarkMode ? 'bg-[#151E30] border-[#2A2A2F] text-primary hover:border-primary/50' : 'bg-white border-gray-200 text-primary hover:border-primary/50'}`}>
-              <span className="truncate">{!isSample && !isNone && value ? value : t("ui.select_local_file")}</span>
+              <span className="truncate">{!isSample && !isNone && displayValue ? displayValue : t("ui.select_local_file")}</span>
               <Plus className={`size-3 transition-colors ${isDarkMode ? 'text-[#666]' : 'text-gray-300'} group-hover:text-primary`} />
             </button>
           </div>}
@@ -449,23 +463,23 @@ const INITIAL_WORLD_STRUCTURE: Act[] = [{
 }, {
   id: 'act-1',
   name: 'The Departure',
-  displayImage: 'new-chapter.jpg',
+  displayImage: 'backgrounds/new-chapter.jpg',
   displayImages: {
-    "en-US": "new-chapter.jpg",
-    "es-419": "new-chapter.jpg"
+    "en-US": "backgrounds/new-chapter.jpg",
+    "es-419": "backgrounds/new-chapter.jpg"
   },
   scenes: [{
     id: 'scene-1-1',
     name: 'The Ordinary World',
-    displayImage: 'book-reading.jpg',
+    displayImage: 'backgrounds/book-reading.jpg',
     displayImages: {
-      "en-US": "book-reading.jpg",
-      "es-419": "book-reading.jpg"
+      "en-US": "backgrounds/book-reading.jpg",
+      "es-419": "backgrounds/book-reading.jpg"
     },
-    backgroundLoop: 'stratosphere-music.wav',
+    backgroundLoop: 'music/stratosphere-music.wav',
     backgroundLoops: {
-      "en-US": "stratosphere-music.wav",
-      "es-419": "stratosphere-music.wav"
+      "en-US": "music/stratosphere-music.wav",
+      "es-419": "music/stratosphere-music.wav"
     },
     fadeInEnabled: true,
     fadeIn: 2000,
@@ -474,109 +488,109 @@ const INITIAL_WORLD_STRUCTURE: Act[] = [{
   }, {
     id: 'scene-1-2',
     name: 'Call to Adventure',
-    displayImage: 'mystery-man.jpg',
+    displayImage: 'backgrounds/mystery-man.jpg',
     displayImages: {
-      "en-US": "mystery-man.jpg",
-      "es-419": "mystery-man.jpg"
+      "en-US": "backgrounds/mystery-man.jpg",
+      "es-419": "backgrounds/mystery-man.jpg"
     },
-    backgroundLoop: 'funky-loop.wav',
+    backgroundLoop: 'music/funky-loop.wav',
     backgroundLoops: {
-      "en-US": "funky-loop.wav",
-      "es-419": "funky-loop.wav"
+      "en-US": "music/funky-loop.wav",
+      "es-419": "music/funky-loop.wav"
     },
     fadeInEnabled: true,
     fadeIn: 3000
   }, {
     id: 'scene-1-3',
     name: 'Crossing the Threshold',
-    displayImage: 'looping-moon.mp4',
+    displayImage: 'backgrounds/looping-moon.mp4',
     displayImages: {
-      "en-US": "looping-moon.mp4",
-      "es-419": "looping-moon.mp4"
+      "en-US": "backgrounds/looping-moon.mp4",
+      "es-419": "backgrounds/looping-moon.mp4"
     },
-    backgroundLoop: 'stratosphere-music.wav',
+    backgroundLoop: 'music/stratosphere-music.wav',
     backgroundLoops: {
-      "en-US": "stratosphere-music.wav",
-      "es-419": "stratosphere-music.wav"
+      "en-US": "music/stratosphere-music.wav",
+      "es-419": "music/stratosphere-music.wav"
     }
   }]
 }, {
   id: 'act-2',
   name: 'The Initiation',
-  displayImage: 'puzzle.jpg',
+  displayImage: 'backgrounds/puzzle.jpg',
   displayImages: {
-    "en-US": "puzzle.jpg",
-    "es-419": "puzzle.jpg"
+    "en-US": "backgrounds/puzzle.jpg",
+    "es-419": "backgrounds/puzzle.jpg"
   },
   scenes: [{
     id: 'scene-2-1',
     name: 'Tests, Allies, Enemies',
-    displayImage: 'ace-card.jpg',
+    displayImage: 'backgrounds/ace-card.jpg',
     displayImages: {
-      "en-US": "ace-card.jpg",
-      "es-419": "ace-card.jpg"
+      "en-US": "backgrounds/ace-card.jpg",
+      "es-419": "backgrounds/ace-card.jpg"
     }
   }, {
     id: 'scene-2-2',
     name: 'The Approach',
-    displayImage: 'think-outside-the-box.jpg',
+    displayImage: 'backgrounds/think-outside-the-box.jpg',
     displayImages: {
-      "en-US": "think-outside-the-box.jpg",
-      "es-419": "think-outside-the-box.jpg"
+      "en-US": "backgrounds/think-outside-the-box.jpg",
+      "es-419": "backgrounds/think-outside-the-box.jpg"
     }
   }, {
     id: 'scene-2-3',
     name: 'The Ordeal',
-    displayImage: 'looping-lightning.mp4',
+    displayImage: 'backgrounds/looping-lightning.mp4',
     displayImages: {
-      "en-US": "looping-lightning.mp4",
-      "es-419": "looping-lightning.mp4"
+      "en-US": "backgrounds/looping-lightning.mp4",
+      "es-419": "backgrounds/looping-lightning.mp4"
     },
-    backgroundLoop: 'funky-loop.wav',
+    backgroundLoop: 'music/funky-loop.wav',
     backgroundLoops: {
-      "en-US": "funky-loop.wav",
-      "es-419": "funky-loop.wav"
+      "en-US": "music/funky-loop.wav",
+      "es-419": "music/funky-loop.wav"
     }
   }, {
     id: 'scene-2-4',
     name: 'The Reward',
-    displayImage: 'suspect.jpg',
+    displayImage: 'backgrounds/suspect.jpg',
     displayImages: {
-      "en-US": "suspect.jpg",
-      "es-419": "suspect.jpg"
+      "en-US": "backgrounds/suspect.jpg",
+      "es-419": "backgrounds/suspect.jpg"
     }
   }]
 }, {
   id: 'act-3',
   name: 'The Return',
-  displayImage: 'new-chapter.jpg',
+  displayImage: 'backgrounds/new-chapter.jpg',
   displayImages: {
-    "en-US": "new-chapter.jpg",
-    "es-419": "new-chapter.jpg"
+    "en-US": "backgrounds/new-chapter.jpg",
+    "es-419": "backgrounds/new-chapter.jpg"
   },
   scenes: [{
     id: 'scene-3-1',
     name: 'The Road Back',
-    displayImage: 'mystery-man.jpg',
+    displayImage: 'backgrounds/mystery-man.jpg',
     displayImages: {
-      "en-US": "mystery-man.jpg",
-      "es-419": "mystery-man.jpg"
+      "en-US": "backgrounds/mystery-man.jpg",
+      "es-419": "backgrounds/mystery-man.jpg"
     }
   }, {
     id: 'scene-3-2',
     name: 'Resurrection',
-    displayImage: 'looping-lightning.mp4',
+    displayImage: 'backgrounds/looping-lightning.mp4',
     displayImages: {
-      "en-US": "looping-lightning.mp4",
-      "es-419": "looping-lightning.mp4"
+      "en-US": "backgrounds/looping-lightning.mp4",
+      "es-419": "backgrounds/looping-lightning.mp4"
     }
   }, {
     id: 'scene-3-3',
     name: 'Return with Elixir',
-    displayImage: 'book-reading.jpg',
+    displayImage: 'backgrounds/book-reading.jpg',
     displayImages: {
-      "en-US": "book-reading.jpg",
-      "es-419": "book-reading.jpg"
+      "en-US": "backgrounds/book-reading.jpg",
+      "es-419": "backgrounds/book-reading.jpg"
     }
   }]
 }];
@@ -602,10 +616,10 @@ const INITIAL_NODES: Node[] = [
   timecode: 0,
   duration: 11,
   status: NodeStatus.IDLE,
-  audioFile: 'dwc-narrator.wav',
+  audioFile: 'vocals/dwc-narrator.wav',
   audioFiles: {
-    "en-US": "dwc-narrator.wav",
-    "es-419": "dwc-narrator-es.wav"
+    "en-US": "vocals/dwc-narrator.wav",
+    "es-419": "vocals/dwc-narrator-es.wav"
   },
   audioFileLength: 11,
   audioHold: 0,
@@ -628,20 +642,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "A bustling market scene where the player makes their first choice.",
     "es-419": "Una escena de mercado bulliciosa donde el jugador toma su primera decisión."
   },
-  displayImage: 'book-reading.jpg',
+  displayImage: 'backgrounds/book-reading.jpg',
   displayImages: {
-    "en-US": "book-reading.jpg",
-    "es-419": "book-reading.jpg"
+    "en-US": "backgrounds/book-reading.jpg",
+    "es-419": "backgrounds/book-reading.jpg"
   },
   columnIndex: 1,
   slotIndex: 0,
   timecode: 0,
   duration: 11,
   status: NodeStatus.IDLE,
-  audioFile: 'funky-loop.wav',
+  audioFile: 'music/funky-loop.wav',
   audioFiles: {
-    "en-US": "funky-loop.wav",
-    "es-419": "funky-loop.wav"
+    "en-US": "music/funky-loop.wav",
+    "es-419": "music/funky-loop.wav"
   },
   audioFileLength: 8,
   audioHold: 3000,
@@ -688,20 +702,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Gaining a map of the forbidden lands.",
     "es-419": "Obteniendo un mapa de las tierras prohibidas."
   },
-  displayImage: 'book-reading.jpg',
+  displayImage: 'backgrounds/book-reading.jpg',
   displayImages: {
-    "en-US": "book-reading.jpg",
-    "es-419": "book-reading.jpg"
+    "en-US": "backgrounds/book-reading.jpg",
+    "es-419": "backgrounds/book-reading.jpg"
   },
   columnIndex: 2,
   slotIndex: 0,
   timecode: 0,
   duration: 12,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioHold: 2000,
@@ -724,20 +738,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Fresh bread for the long road ahead.",
     "es-419": "Pan fresco para el largo camino que viene."
   },
-  displayImage: 'ace-card.jpg',
+  displayImage: 'backgrounds/ace-card.jpg',
   displayImages: {
-    "en-US": "ace-card.jpg",
-    "es-419": "ace-card.jpg"
+    "en-US": "backgrounds/ace-card.jpg",
+    "es-419": "backgrounds/ace-card.jpg"
   },
   columnIndex: 2,
   slotIndex: 1,
   timecode: 0,
   duration: 12,
   status: NodeStatus.IDLE,
-  audioFile: 'funky-loop.wav',
+  audioFile: 'music/funky-loop.wav',
   audioFiles: {
-    "en-US": "funky-loop.wav",
-    "es-419": "funky-loop.wav"
+    "en-US": "music/funky-loop.wav",
+    "es-419": "music/funky-loop.wav"
   },
   audioFileLength: 8,
   audioHold: 4000,
@@ -760,20 +774,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Finding something that doesn't belong in this world.",
     "es-419": "Encontrando algo que no pertenece a este mundo."
   },
-  displayImage: 'puzzle.jpg',
+  displayImage: 'backgrounds/puzzle.jpg',
   displayImages: {
-    "en-US": "puzzle.jpg",
-    "es-419": "puzzle.jpg"
+    "en-US": "backgrounds/puzzle.jpg",
+    "es-419": "backgrounds/puzzle.jpg"
   },
   columnIndex: 3,
   slotIndex: 0,
   timecode: 0,
   duration: 15,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioHold: 5000,
@@ -805,10 +819,10 @@ const INITIAL_NODES: Node[] = [
   timecode: 0,
   duration: 10,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioHold: 0,
@@ -833,20 +847,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "You remain safely within the established boundary lines.",
     "es-419": "Permaneces a salvo dentro de las líneas de frontera establecidas."
   },
-  displayImage: 'book-reading.jpg',
+  displayImage: 'backgrounds/book-reading.jpg',
   displayImages: {
-    "en-US": "book-reading.jpg",
-    "es-419": "book-reading.jpg"
+    "en-US": "backgrounds/book-reading.jpg",
+    "es-419": "backgrounds/book-reading.jpg"
   },
   columnIndex: 5,
   slotIndex: 0,
   timecode: 0,
   duration: 12,
   status: NodeStatus.IDLE,
-  audioFile: 'dwc-narrator.wav',
+  audioFile: 'vocals/dwc-narrator.wav',
   audioFiles: {
-    "en-US": "dwc-narrator.wav",
-    "es-419": "dwc-narrator.wav"
+    "en-US": "vocals/dwc-narrator.wav",
+    "es-419": "vocals/dwc-narrator.wav"
   },
   audioFileLength: 11,
   audioHold: 1000,
@@ -869,20 +883,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "A structural alarm triggers as you exit the safe zone.",
     "es-419": "Se activa una alarma estructural al salir de la zona segura."
   },
-  displayImage: 'mystery-man.jpg',
+  displayImage: 'backgrounds/mystery-man.jpg',
   displayImages: {
-    "en-US": "mystery-man.jpg",
-    "es-419": "mystery-man.jpg"
+    "en-US": "backgrounds/mystery-man.jpg",
+    "es-419": "backgrounds/mystery-man.jpg"
   },
   columnIndex: 5,
   slotIndex: 1,
   timecode: 0,
   duration: 12,
   status: NodeStatus.IDLE,
-  audioFile: 'funky-loop.wav',
+  audioFile: 'music/funky-loop.wav',
   audioFiles: {
-    "en-US": "funky-loop.wav",
-    "es-419": "funky-loop.wav"
+    "en-US": "music/funky-loop.wav",
+    "es-419": "music/funky-loop.wav"
   },
   audioFileLength: 8,
   audioHold: 4000,
@@ -905,20 +919,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "The telemetry scanner evaluates the local trading beacon signal.",
     "es-419": "El escáner de telemetría evalúa la señal de faro comercial local."
   },
-  displayImage: 'puzzle.jpg',
+  displayImage: 'backgrounds/puzzle.jpg',
   displayImages: {
-    "en-US": "puzzle.jpg",
-    "es-419": "puzzle.jpg"
+    "en-US": "backgrounds/puzzle.jpg",
+    "es-419": "backgrounds/puzzle.jpg"
   },
   columnIndex: 6,
   slotIndex: 0,
   timecode: 0,
   duration: 10,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioHold: 0,
@@ -945,20 +959,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "You are directly next to the local trade beacon, receiving immediate telemetry and data.",
     "es-419": "Estás justo al lado del faro comercial local, recibiendo telemetría y datos inmediatos."
   },
-  displayImage: 'book-reading.jpg',
+  displayImage: 'backgrounds/book-reading.jpg',
   displayImages: {
-    "en-US": "book-reading.jpg",
-    "es-419": "book-reading.jpg"
+    "en-US": "backgrounds/book-reading.jpg",
+    "es-419": "backgrounds/book-reading.jpg"
   },
   columnIndex: 7,
   slotIndex: 0,
   timecode: 0,
   duration: 12,
   status: NodeStatus.IDLE,
-  audioFile: 'dwc-narrator.wav',
+  audioFile: 'vocals/dwc-narrator.wav',
   audioFiles: {
-    "en-US": "dwc-narrator.wav",
-    "es-419": "dwc-narrator.wav"
+    "en-US": "vocals/dwc-narrator.wav",
+    "es-419": "vocals/dwc-narrator.wav"
   },
   audioFileLength: 11,
   audioHold: 1000,
@@ -981,20 +995,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "You catch a strong signal of the Market Beacon close by within the active zone.",
     "es-419": "Atrapas una señal fuerte del faro de mercado cerca dentro de la zona de actividad."
   },
-  displayImage: 'puzzle.jpg',
+  displayImage: 'backgrounds/puzzle.jpg',
   displayImages: {
-    "en-US": "puzzle.jpg",
-    "es-419": "puzzle.jpg"
+    "en-US": "backgrounds/puzzle.jpg",
+    "es-419": "backgrounds/puzzle.jpg"
   },
   columnIndex: 7,
   slotIndex: 1,
   timecode: 0,
   duration: 12,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioHold: 2000,
@@ -1017,20 +1031,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "The trading beacon signal registers faintly, near the absolute outer limits of town.",
     "es-419": "La señal del faro comercial se registra tenuemente cerca de los límites exteriores absolutos."
   },
-  displayImage: 'ace-card.jpg',
+  displayImage: 'backgrounds/ace-card.jpg',
   displayImages: {
-    "en-US": "ace-card.jpg",
-    "es-419": "ace-card.jpg"
+    "en-US": "backgrounds/ace-card.jpg",
+    "es-419": "backgrounds/ace-card.jpg"
   },
   columnIndex: 7,
   slotIndex: 2,
   timecode: 0,
   duration: 12,
   status: NodeStatus.IDLE,
-  audioFile: 'funky-loop.wav',
+  audioFile: 'music/funky-loop.wav',
   audioFiles: {
-    "en-US": "funky-loop.wav",
-    "es-419": "funky-loop.wav"
+    "en-US": "music/funky-loop.wav",
+    "es-419": "music/funky-loop.wav"
   },
   audioFileLength: 8,
   audioHold: 4000,
@@ -1053,20 +1067,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "The active beacon is completely undetected in your immediate vicinity.",
     "es-419": "El faro activo está completamente fuera de rango de detección en tu vecindad."
   },
-  displayImage: 'mystery-man.jpg',
+  displayImage: 'backgrounds/mystery-man.jpg',
   displayImages: {
-    "en-US": "mystery-man.jpg",
-    "es-419": "mystery-man.jpg"
+    "en-US": "backgrounds/mystery-man.jpg",
+    "es-419": "backgrounds/mystery-man.jpg"
   },
   columnIndex: 7,
   slotIndex: 3,
   timecode: 0,
   duration: 12,
   status: NodeStatus.IDLE,
-  audioFile: 'funky-loop.wav',
+  audioFile: 'music/funky-loop.wav',
   audioFiles: {
-    "en-US": "funky-loop.wav",
-    "es-419": "funky-loop.wav"
+    "en-US": "music/funky-loop.wav",
+    "es-419": "music/funky-loop.wav"
   },
   audioFileLength: 8,
   audioHold: 4000,
@@ -1091,20 +1105,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "The village elder reveals the purpose of your journey.",
     "es-419": "El anciano del pueblo revela el propósito de tu viaje."
   },
-  displayImage: 'mystery-man.jpg',
+  displayImage: 'backgrounds/mystery-man.jpg',
   displayImages: {
-    "en-US": "mystery-man.jpg",
-    "es-419": "mystery-man.jpg"
+    "en-US": "backgrounds/mystery-man.jpg",
+    "es-419": "backgrounds/mystery-man.jpg"
   },
   columnIndex: 0,
   slotIndex: 0,
   timecode: 0,
   duration: 15,
   status: NodeStatus.IDLE,
-  audioFile: 'dwc-narrator.wav',
+  audioFile: 'vocals/dwc-narrator.wav',
   audioFiles: {
-    "en-US": "dwc-narrator.wav",
-    "es-419": "dwc-narrator-es.wav"
+    "en-US": "vocals/dwc-narrator.wav",
+    "es-419": "vocals/dwc-narrator-es.wav"
   },
   audioFileLength: 11,
   audioHold: 4000,
@@ -1127,10 +1141,10 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Does the guide help you, or are you lost?",
     "es-419": "¿Te ayuda el guía, o estás perdido?"
   },
-  displayImage: 'think-outside-the-box.jpg',
+  displayImage: 'backgrounds/think-outside-the-box.jpg',
   displayImages: {
-    "en-US": "think-outside-the-box.jpg",
-    "es-419": "think-outside-the-box.jpg"
+    "en-US": "backgrounds/think-outside-the-box.jpg",
+    "es-419": "backgrounds/think-outside-the-box.jpg"
   },
   columnIndex: 1,
   slotIndex: 0,
@@ -1165,20 +1179,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "With the map, the journey across the boundary is clear.",
     "es-419": "Con el mapa, el viaje a través del límite es claro."
   },
-  displayImage: 'mystery-man.jpg',
+  displayImage: 'backgrounds/mystery-man.jpg',
   displayImages: {
-    "en-US": "mystery-man.jpg",
-    "es-419": "mystery-man.jpg"
+    "en-US": "backgrounds/mystery-man.jpg",
+    "es-419": "backgrounds/mystery-man.jpg"
   },
   columnIndex: 2,
   slotIndex: 0,
   timecode: 0,
   duration: 12,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioHold: 2000,
@@ -1200,20 +1214,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Without a map, you wander blindly into the unknown.",
     "es-419": "Sin un mapa, deambulas ciegamente hacia lo desconocido."
   },
-  displayImage: 'looping-moon.mp4',
+  displayImage: 'backgrounds/looping-moon.mp4',
   displayImages: {
-    "en-US": "looping-moon.mp4",
-    "es-419": "looping-moon.mp4"
+    "en-US": "backgrounds/looping-moon.mp4",
+    "es-419": "backgrounds/looping-moon.mp4"
   },
   columnIndex: 2,
   slotIndex: 1,
   timecode: 0,
   duration: 12,
   status: NodeStatus.IDLE,
-  audioFile: 'funky-loop.wav',
+  audioFile: 'music/funky-loop.wav',
   audioFiles: {
-    "en-US": "funky-loop.wav",
-    "es-419": "funky-loop.wav"
+    "en-US": "music/funky-loop.wav",
+    "es-419": "music/funky-loop.wav"
   },
   audioFileLength: 8,
   audioHold: 4000,
@@ -1235,20 +1249,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Where the safe lands end and the mystery begins.",
     "es-419": "Donde terminan las tierras seguras y comienza el misterio."
   },
-  displayImage: 'looping-moon.mp4',
+  displayImage: 'backgrounds/looping-moon.mp4',
   displayImages: {
-    "en-US": "looping-moon.mp4",
-    "es-419": "looping-moon.mp4"
+    "en-US": "backgrounds/looping-moon.mp4",
+    "es-419": "backgrounds/looping-moon.mp4"
   },
   columnIndex: 3,
   slotIndex: 0,
   timecode: 0,
   duration: 10,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioFileLengths: {
@@ -1282,20 +1296,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "The final guardian of the boundary.",
     "es-419": "El guardián final del límite."
   },
-  displayImage: 'ace-card.jpg',
+  displayImage: 'backgrounds/ace-card.jpg',
   displayImages: {
-    "en-US": "ace-card.jpg",
-    "es-419": "ace-card.jpg"
+    "en-US": "backgrounds/ace-card.jpg",
+    "es-419": "backgrounds/ace-card.jpg"
   },
   columnIndex: 0,
   slotIndex: 0,
   timecode: 0,
   duration: 15,
   status: NodeStatus.IDLE,
-  audioFile: 'dwc-narrator.wav',
+  audioFile: 'vocals/dwc-narrator.wav',
   audioFiles: {
-    "en-US": "dwc-narrator.wav",
-    "es-419": "dwc-narrator-es.wav"
+    "en-US": "vocals/dwc-narrator.wav",
+    "es-419": "vocals/dwc-narrator-es.wav"
   },
   audioFileLength: 11,
   audioHold: 4000,
@@ -1335,20 +1349,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "The gate opens peacefully as you explain your quest.",
     "es-419": "La puerta se abre pacíficamente mientras explicas tu búsqueda."
   },
-  displayImage: 'puzzle.jpg',
+  displayImage: 'backgrounds/puzzle.jpg',
   displayImages: {
-    "en-US": "puzzle.jpg",
-    "es-419": "puzzle.jpg"
+    "en-US": "backgrounds/puzzle.jpg",
+    "es-419": "backgrounds/puzzle.jpg"
   },
   columnIndex: 1,
   slotIndex: 0,
   timecode: 0,
   duration: 12,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 12,
   audioFileLengths: {
@@ -1387,20 +1401,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "The gate groans under the pressure of your strength.",
     "es-419": "La puerta gime bajo la presión de tu fuerza."
   },
-  displayImage: 'puzzle.jpg',
+  displayImage: 'backgrounds/puzzle.jpg',
   displayImages: {
-    "en-US": "puzzle.jpg",
-    "es-419": "puzzle.jpg"
+    "en-US": "backgrounds/puzzle.jpg",
+    "es-419": "backgrounds/puzzle.jpg"
   },
   columnIndex: 1,
   slotIndex: 1,
   timecode: 0,
   duration: 12,
   status: NodeStatus.IDLE,
-  audioFile: 'funky-loop.wav',
+  audioFile: 'music/funky-loop.wav',
   audioFiles: {
-    "en-US": "funky-loop.wav",
-    "es-419": "funky-loop.wav"
+    "en-US": "music/funky-loop.wav",
+    "es-419": "music/funky-loop.wav"
   },
   audioFileLength: 12,
   audioFileLengths: {
@@ -1439,20 +1453,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "The first steps into the new world via high ground.",
     "es-419": "Los primeros pasos en el nuevo mundo por terreno elevado."
   },
-  displayImage: 'looping-moon.mp4',
+  displayImage: 'backgrounds/looping-moon.mp4',
   displayImages: {
-    "en-US": "looping-moon.mp4",
-    "es-419": "looping-moon.mp4"
+    "en-US": "backgrounds/looping-moon.mp4",
+    "es-419": "backgrounds/looping-moon.mp4"
   },
   columnIndex: 2,
   slotIndex: 0,
   timecode: 0,
   duration: 10,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioFileLengths: {
@@ -1477,20 +1491,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "The first steps into the new world via the lowlands.",
     "es-419": "Los primeros pasos en el nuevo mundo por las tierras bajas."
   },
-  displayImage: 'looping-moon.mp4',
+  displayImage: 'backgrounds/looping-moon.mp4',
   displayImages: {
-    "en-US": "looping-moon.mp4",
-    "es-419": "looping-moon.mp4"
+    "en-US": "backgrounds/looping-moon.mp4",
+    "es-419": "backgrounds/looping-moon.mp4"
   },
   columnIndex: 2,
   slotIndex: 1,
   timecode: 0,
   duration: 10,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioFileLengths: {
@@ -1518,20 +1532,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Endless stretching fields of the unknown.",
     "es-419": "Campos interminables que se extienden hacia lo desconocido."
   },
-  displayImage: 'book-reading.jpg',
+  displayImage: 'backgrounds/book-reading.jpg',
   displayImages: {
-    "en-US": "book-reading.jpg",
-    "es-419": "book-reading.jpg"
+    "en-US": "backgrounds/book-reading.jpg",
+    "es-419": "backgrounds/book-reading.jpg"
   },
   columnIndex: 0,
   slotIndex: 0,
   timecode: 0,
   duration: 20,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioHold: 10000,
@@ -1553,20 +1567,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "A chance encounter leads to a duel.",
     "es-419": "Un encuentro fortuito conduce a un duelo."
   },
-  displayImage: 'puzzle.jpg',
+  displayImage: 'backgrounds/puzzle.jpg',
   displayImages: {
-    "en-US": "puzzle.jpg",
-    "es-419": "puzzle.jpg"
+    "en-US": "backgrounds/puzzle.jpg",
+    "es-419": "backgrounds/puzzle.jpg"
   },
   columnIndex: 1,
   slotIndex: 0,
   timecode: 0,
   duration: 15,
   status: NodeStatus.IDLE,
-  audioFile: 'funky-loop.wav',
+  audioFile: 'music/funky-loop.wav',
   audioFiles: {
-    "en-US": "funky-loop.wav",
-    "es-419": "funky-loop.wav"
+    "en-US": "music/funky-loop.wav",
+    "es-419": "music/funky-loop.wav"
   },
   audioFileLength: 8,
   audioHold: 7000,
@@ -1611,10 +1625,10 @@ const INITIAL_NODES: Node[] = [
   timecode: 0,
   duration: 10,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioFileLengths: {
@@ -1644,10 +1658,10 @@ const INITIAL_NODES: Node[] = [
   timecode: 0,
   duration: 10,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioFileLengths: {
@@ -1674,20 +1688,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "The dark monolith looms ahead.",
     "es-419": "El oscuro monolito se alza adelante."
   },
-  displayImage: 'think-outside-the-box.jpg',
+  displayImage: 'backgrounds/think-outside-the-box.jpg',
   displayImages: {
-    "en-US": "think-outside-the-box.jpg",
-    "es-419": "think-outside-the-box.jpg"
+    "en-US": "backgrounds/think-outside-the-box.jpg",
+    "es-419": "backgrounds/think-outside-the-box.jpg"
   },
   columnIndex: 0,
   slotIndex: 0,
   timecode: 0,
   duration: 15,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioHold: 5000,
@@ -1709,20 +1723,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "A scout blocks your path. They look famished.",
     "es-419": "Un explorador bloquea tu camino. Parece hambriento."
   },
-  displayImage: 'mystery-man.jpg',
+  displayImage: 'backgrounds/mystery-man.jpg',
   displayImages: {
-    "en-US": "mystery-man.jpg",
-    "es-419": "mystery-man.jpg"
+    "en-US": "backgrounds/mystery-man.jpg",
+    "es-419": "backgrounds/mystery-man.jpg"
   },
   columnIndex: 1,
   slotIndex: 0,
   timecode: 0,
   duration: 12,
   status: NodeStatus.IDLE,
-  audioFile: 'dwc-narrator.wav',
+  audioFile: 'vocals/dwc-narrator.wav',
   audioFiles: {
-    "en-US": "dwc-narrator.wav",
-    "es-419": "dwc-narrator-es.wav"
+    "en-US": "vocals/dwc-narrator.wav",
+    "es-419": "vocals/dwc-narrator-es.wav"
   },
   audioFileLength: 12,
   audioFileLengths: {
@@ -1754,20 +1768,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "You share your rations. The scout becomes an ally.",
     "es-419": "Compartes tus raciones. El explorador se convierte en un aliado."
   },
-  displayImage: 'mystery-man.jpg',
+  displayImage: 'backgrounds/mystery-man.jpg',
   displayImages: {
-    "en-US": "mystery-man.jpg",
-    "es-419": "mystery-man.jpg"
+    "en-US": "backgrounds/mystery-man.jpg",
+    "es-419": "backgrounds/mystery-man.jpg"
   },
   columnIndex: 2,
   slotIndex: 0,
   timecode: 0,
   duration: 10,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioFileLengths: {
@@ -1794,20 +1808,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Without food, you must sneak past the scout.",
     "es-419": "Sin comida, debes pasar sigilosamente junto al explorador."
   },
-  displayImage: 'looping-moon.mp4',
+  displayImage: 'backgrounds/looping-moon.mp4',
   displayImages: {
-    "en-US": "looping-moon.mp4",
-    "es-419": "looping-moon.mp4"
+    "en-US": "backgrounds/looping-moon.mp4",
+    "es-419": "backgrounds/looping-moon.mp4"
   },
   columnIndex: 2,
   slotIndex: 1,
   timecode: 0,
   duration: 10,
   status: NodeStatus.IDLE,
-  audioFile: 'funky-loop.wav',
+  audioFile: 'music/funky-loop.wav',
   audioFiles: {
-    "en-US": "funky-loop.wav",
-    "es-419": "funky-loop.wav"
+    "en-US": "music/funky-loop.wav",
+    "es-419": "music/funky-loop.wav"
   },
   audioFileLength: 10,
   audioFileLengths: {
@@ -1836,20 +1850,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Facing the fear within.",
     "es-419": "Enfrentando el miedo interior."
   },
-  displayImage: 'looping-lightning.mp4',
+  displayImage: 'backgrounds/looping-lightning.mp4',
   displayImages: {
-    "en-US": "looping-lightning.mp4",
-    "es-419": "looping-lightning.mp4"
+    "en-US": "backgrounds/looping-lightning.mp4",
+    "es-419": "backgrounds/looping-lightning.mp4"
   },
   columnIndex: 0,
   slotIndex: 0,
   timecode: 0,
   duration: 15,
   status: NodeStatus.IDLE,
-  audioFile: 'funky-loop.wav',
+  audioFile: 'music/funky-loop.wav',
   audioFiles: {
-    "en-US": "funky-loop.wav",
-    "es-419": "funky-loop.wav"
+    "en-US": "music/funky-loop.wav",
+    "es-419": "music/funky-loop.wav"
   },
   audioFileLength: 8,
   audioHold: 7000,
@@ -1871,20 +1885,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "The halls shift as you walk.",
     "es-419": "Los pasillos cambian mientras caminas."
   },
-  displayImage: 'puzzle.jpg',
+  displayImage: 'backgrounds/puzzle.jpg',
   displayImages: {
-    "en-US": "puzzle.jpg",
-    "es-419": "puzzle.jpg"
+    "en-US": "backgrounds/puzzle.jpg",
+    "es-419": "backgrounds/puzzle.jpg"
   },
   columnIndex: 1,
   slotIndex: 0,
   timecode: 0,
   duration: 12,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 12,
   audioFileLengths: {
@@ -1916,20 +1930,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "The scout's map leads you safely through.",
     "es-419": "El mapa del explorador te guía con seguridad."
   },
-  displayImage: 'mystery-man.jpg',
+  displayImage: 'backgrounds/mystery-man.jpg',
   displayImages: {
-    "en-US": "mystery-man.jpg",
-    "es-419": "mystery-man.jpg"
+    "en-US": "backgrounds/mystery-man.jpg",
+    "es-419": "backgrounds/mystery-man.jpg"
   },
   columnIndex: 2,
   slotIndex: 0,
   timecode: 0,
   duration: 10,
   status: NodeStatus.IDLE,
-  audioFile: 'dwc-narrator.wav',
+  audioFile: 'vocals/dwc-narrator.wav',
   audioFiles: {
-    "en-US": "dwc-narrator.wav",
-    "es-419": "dwc-narrator-es.wav"
+    "en-US": "vocals/dwc-narrator.wav",
+    "es-419": "vocals/dwc-narrator-es.wav"
   },
   audioFileLength: 10,
   audioFileLengths: {
@@ -1972,20 +1986,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Lost and alone, you struggle to find the center.",
     "es-419": "Perdido y solo, luchas por encontrar el centro."
   },
-  displayImage: 'looping-moon.mp4',
+  displayImage: 'backgrounds/looping-moon.mp4',
   displayImages: {
-    "en-US": "looping-moon.mp4",
-    "es-419": "looping-moon.mp4"
+    "en-US": "backgrounds/looping-moon.mp4",
+    "es-419": "backgrounds/looping-moon.mp4"
   },
   columnIndex: 2,
   slotIndex: 1,
   timecode: 0,
   duration: 10,
   status: NodeStatus.IDLE,
-  audioFile: 'funky-loop.wav',
+  audioFile: 'music/funky-loop.wav',
   audioFiles: {
-    "en-US": "funky-loop.wav",
-    "es-419": "funky-loop.wav"
+    "en-US": "music/funky-loop.wav",
+    "es-419": "music/funky-loop.wav"
   },
   audioFileLength: 10,
   audioFileLengths: {
@@ -2030,20 +2044,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Recovering the legendary elixir.",
     "es-419": "Recuperando el legendario elixir."
   },
-  displayImage: 'suspect.jpg',
+  displayImage: 'backgrounds/suspect.jpg',
   displayImages: {
-    "en-US": "suspect.jpg",
-    "es-419": "suspect.jpg"
+    "en-US": "backgrounds/suspect.jpg",
+    "es-419": "backgrounds/suspect.jpg"
   },
   columnIndex: 0,
   slotIndex: 0,
   timecode: 0,
   duration: 20,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioHold: 10000,
@@ -2065,20 +2079,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "The legendary drink glows with ancient power.",
     "es-419": "La legendaria bebida brilla con un poder antiguo."
   },
-  displayImage: 'ace-card.jpg',
+  displayImage: 'backgrounds/ace-card.jpg',
   displayImages: {
-    "en-US": "ace-card.jpg",
-    "es-419": "ace-card.jpg"
+    "en-US": "backgrounds/ace-card.jpg",
+    "es-419": "backgrounds/ace-card.jpg"
   },
   columnIndex: 1,
   slotIndex: 0,
   timecode: 0,
   duration: 15,
   status: NodeStatus.IDLE,
-  audioFile: 'funky-loop.wav',
+  audioFile: 'music/funky-loop.wav',
   audioFiles: {
-    "en-US": "funky-loop.wav",
-    "es-419": "funky-loop.wav"
+    "en-US": "music/funky-loop.wav",
+    "es-419": "music/funky-loop.wav"
   },
   audioFileLength: 15,
   audioFileLengths: {
@@ -2121,20 +2135,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "A temporary feeling of divinity as the power fills YOU.",
     "es-419": "Una sensación temporal de divinidad mientras el poder TE llena."
   },
-  displayImage: 'think-outside-the-box.jpg',
+  displayImage: 'backgrounds/think-outside-the-box.jpg',
   displayImages: {
-    "en-US": "think-outside-the-box.jpg",
-    "es-419": "think-outside-the-box.jpg"
+    "en-US": "backgrounds/think-outside-the-box.jpg",
+    "es-419": "backgrounds/think-outside-the-box.jpg"
   },
   columnIndex: 2,
   slotIndex: 0,
   timecode: 0,
   duration: 10,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioFileLengths: {
@@ -2159,20 +2173,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "A temporary feeling of divinity as you holding the power for later.",
     "es-419": "Una sensación temporal de divinidad mientras guardas el poder para después."
   },
-  displayImage: 'think-outside-the-box.jpg',
+  displayImage: 'backgrounds/think-outside-the-box.jpg',
   displayImages: {
-    "en-US": "think-outside-the-box.jpg",
-    "es-419": "think-outside-the-box.jpg"
+    "en-US": "backgrounds/think-outside-the-box.jpg",
+    "es-419": "backgrounds/think-outside-the-box.jpg"
   },
   columnIndex: 2,
   slotIndex: 1,
   timecode: 0,
   duration: 10,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioFileLengths: {
@@ -2199,20 +2213,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "The long trek back to the village.",
     "es-419": "El largo camino de regreso al pueblo."
   },
-  displayImage: 'mystery-man.jpg',
+  displayImage: 'backgrounds/mystery-man.jpg',
   displayImages: {
-    "en-US": "mystery-man.jpg",
-    "es-419": "mystery-man.jpg"
+    "en-US": "backgrounds/mystery-man.jpg",
+    "es-419": "backgrounds/mystery-man.jpg"
   },
   columnIndex: 0,
   slotIndex: 0,
   timecode: 0,
   duration: 15,
   status: NodeStatus.IDLE,
-  audioFile: 'dwc-narrator.wav',
+  audioFile: 'vocals/dwc-narrator.wav',
   audioFiles: {
-    "en-US": "dwc-narrator.wav",
-    "es-419": "dwc-narrator-es.wav"
+    "en-US": "vocals/dwc-narrator.wav",
+    "es-419": "vocals/dwc-narrator-es.wav"
   },
   audioFileLength: 11,
   audioHold: 4000,
@@ -2234,20 +2248,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Creatures of the dark tower are chasing you!",
     "es-419": "¡Criaturas de la torre oscura te están persiguiendo!"
   },
-  displayImage: 'looping-lightning.mp4',
+  displayImage: 'backgrounds/looping-lightning.mp4',
   displayImages: {
-    "en-US": "looping-lightning.mp4",
-    "es-419": "looping-lightning.mp4"
+    "en-US": "backgrounds/looping-lightning.mp4",
+    "es-419": "backgrounds/looping-lightning.mp4"
   },
   columnIndex: 1,
   slotIndex: 0,
   timecode: 0,
   duration: 15,
   status: NodeStatus.IDLE,
-  audioFile: 'funky-loop.wav',
+  audioFile: 'music/funky-loop.wav',
   audioFiles: {
-    "en-US": "funky-loop.wav",
-    "es-419": "funky-loop.wav"
+    "en-US": "music/funky-loop.wav",
+    "es-419": "music/funky-loop.wav"
   },
   audioFileLength: 15,
   audioFileLengths: {
@@ -2290,20 +2304,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "The caves provide safety from the pursuers.",
     "es-419": "Las cuevas proporcionan seguridad frente a los perseguidores."
   },
-  displayImage: 'mystery-man.jpg',
+  displayImage: 'backgrounds/mystery-man.jpg',
   displayImages: {
-    "en-US": "mystery-man.jpg",
-    "es-419": "mystery-man.jpg"
+    "en-US": "backgrounds/mystery-man.jpg",
+    "es-419": "backgrounds/mystery-man.jpg"
   },
   columnIndex: 2,
   slotIndex: 0,
   timecode: 0,
   duration: 10,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioFileLengths: {
@@ -2328,20 +2342,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Your agility outpaces the dark creatures.",
     "es-419": "Tu agilidad supera a las criaturas oscuras."
   },
-  displayImage: 'mystery-man.jpg',
+  displayImage: 'backgrounds/mystery-man.jpg',
   displayImages: {
-    "en-US": "mystery-man.jpg",
-    "es-419": "mystery-man.jpg"
+    "en-US": "backgrounds/mystery-man.jpg",
+    "es-419": "backgrounds/mystery-man.jpg"
   },
   columnIndex: 2,
   slotIndex: 1,
   timecode: 0,
   duration: 10,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 10,
   audioFileLengths: {
@@ -2368,20 +2382,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "One last burst of strength.",
     "es-419": "Un último estallido de fuerza."
   },
-  displayImage: 'looping-lightning.mp4',
+  displayImage: 'backgrounds/looping-lightning.mp4',
   displayImages: {
-    "en-US": "looping-lightning.mp4",
-    "es-419": "looping-lightning.mp4"
+    "en-US": "backgrounds/looping-lightning.mp4",
+    "es-419": "backgrounds/looping-lightning.mp4"
   },
   columnIndex: 0,
   slotIndex: 0,
   timecode: 0,
   duration: 15,
   status: NodeStatus.IDLE,
-  audioFile: 'dwc-narrator.wav',
+  audioFile: 'vocals/dwc-narrator.wav',
   audioFiles: {
-    "en-US": "dwc-narrator.wav",
-    "es-419": "dwc-narrator-es.wav"
+    "en-US": "vocals/dwc-narrator.wav",
+    "es-419": "vocals/dwc-narrator-es.wav"
   },
   audioFileLength: 15,
   audioFileLengths: {
@@ -2406,20 +2420,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "A vision of those who came before.",
     "es-419": "Una visión de aquellos que vinieron antes."
   },
-  displayImage: 'book-reading.jpg',
+  displayImage: 'backgrounds/book-reading.jpg',
   displayImages: {
-    "en-US": "book-reading.jpg",
-    "es-419": "book-reading.jpg"
+    "en-US": "backgrounds/book-reading.jpg",
+    "es-419": "backgrounds/book-reading.jpg"
   },
   columnIndex: 1,
   slotIndex: 0,
   timecode: 0,
   duration: 15,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 15,
   audioFileLengths: {
@@ -2462,20 +2476,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Emerging from the visions with a noble heart.",
     "es-419": "Emergiendo de las visiones con un corazón noble."
   },
-  displayImage: 'looping-moon.mp4',
+  displayImage: 'backgrounds/looping-moon.mp4',
   displayImages: {
-    "en-US": "looping-moon.mp4",
-    "es-419": "looping-moon.mp4"
+    "en-US": "backgrounds/looping-moon.mp4",
+    "es-419": "backgrounds/looping-moon.mp4"
   },
   columnIndex: 2,
   slotIndex: 0,
   timecode: 0,
   duration: 12,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 12,
   audioFileLengths: {
@@ -2500,20 +2514,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Emerging from the visions with a commanding presence.",
     "es-419": "Emergiendo de las visiones con una presencia imponente."
   },
-  displayImage: 'looping-moon.mp4',
+  displayImage: 'backgrounds/looping-moon.mp4',
   displayImages: {
-    "en-US": "looping-moon.mp4",
-    "es-419": "looping-moon.mp4"
+    "en-US": "backgrounds/looping-moon.mp4",
+    "es-419": "backgrounds/looping-moon.mp4"
   },
   columnIndex: 2,
   slotIndex: 1,
   timecode: 0,
   duration: 12,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 12,
   audioFileLengths: {
@@ -2540,20 +2554,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Returning to the village as a changed soul.",
     "es-419": "Regresando al pueblo como un alma cambiada."
   },
-  displayImage: 'book-reading.jpg',
+  displayImage: 'backgrounds/book-reading.jpg',
   displayImages: {
-    "en-US": "book-reading.jpg",
-    "es-419": "book-reading.jpg"
+    "en-US": "backgrounds/book-reading.jpg",
+    "es-419": "backgrounds/book-reading.jpg"
   },
   columnIndex: 0,
   slotIndex: 0,
   timecode: 0,
   duration: 15,
   status: NodeStatus.IDLE,
-  audioFile: 'dwc-narrator.wav',
+  audioFile: 'vocals/dwc-narrator.wav',
   audioFiles: {
-    "en-US": "dwc-narrator.wav",
-    "es-419": "dwc-narrator-es.wav"
+    "en-US": "vocals/dwc-narrator.wav",
+    "es-419": "vocals/dwc-narrator-es.wav"
   },
   audioFileLength: 11,
   audioHold: 4000,
@@ -2582,20 +2596,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Friends and family gather around the returning hero.",
     "es-419": "Amigos y familiares se reúnen en torno al héroe que regresa."
   },
-  displayImage: 'mystery-man.jpg',
+  displayImage: 'backgrounds/mystery-man.jpg',
   displayImages: {
-    "en-US": "mystery-man.jpg",
-    "es-419": "mystery-man.jpg"
+    "en-US": "backgrounds/mystery-man.jpg",
+    "es-419": "backgrounds/mystery-man.jpg"
   },
   columnIndex: 1,
   slotIndex: 0,
   timecode: 0,
   duration: 15,
   status: NodeStatus.IDLE,
-  audioFile: 'funky-loop.wav',
+  audioFile: 'music/funky-loop.wav',
   audioFiles: {
-    "en-US": "funky-loop.wav",
-    "es-419": "funky-loop.wav"
+    "en-US": "music/funky-loop.wav",
+    "es-419": "music/funky-loop.wav"
   },
   audioFileLength: 15,
   audioFileLengths: {
@@ -2627,20 +2641,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "How will you be remembered in the histories?",
     "es-419": "¿Cómo serás recordado en las historias?"
   },
-  displayImage: 'book-reading.jpg',
+  displayImage: 'backgrounds/book-reading.jpg',
   displayImages: {
-    "en-US": "book-reading.jpg",
-    "es-419": "book-reading.jpg"
+    "en-US": "backgrounds/book-reading.jpg",
+    "es-419": "backgrounds/book-reading.jpg"
   },
   columnIndex: 2,
   slotIndex: 0,
   timecode: 0,
   duration: 20,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 20,
   audioFileLengths: {
@@ -2693,20 +2707,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Your legend becomes a source of endless learning.",
     "es-419": "Tu leyenda se convierte en una fuente de aprendizaje infinito."
   },
-  displayImage: 'puzzle.jpg',
+  displayImage: 'backgrounds/puzzle.jpg',
   displayImages: {
-    "en-US": "puzzle.jpg",
-    "es-419": "puzzle.jpg"
+    "en-US": "backgrounds/puzzle.jpg",
+    "es-419": "backgrounds/puzzle.jpg"
   },
   columnIndex: 3,
   slotIndex: 0,
   timecode: 0,
   duration: 30,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 30,
   audioFileLengths: {
@@ -2729,20 +2743,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Your legend inspires strength in the face of darkness.",
     "es-419": "Tu leyenda inspira fuerza ante la oscuridad."
   },
-  displayImage: 'puzzle.jpg',
+  displayImage: 'backgrounds/puzzle.jpg',
   displayImages: {
-    "en-US": "puzzle.jpg",
-    "es-419": "puzzle.jpg"
+    "en-US": "backgrounds/puzzle.jpg",
+    "es-419": "backgrounds/puzzle.jpg"
   },
   columnIndex: 3,
   slotIndex: 1,
   timecode: 0,
   duration: 30,
   status: NodeStatus.IDLE,
-  audioFile: 'funky-loop.wav',
+  audioFile: 'music/funky-loop.wav',
   audioFiles: {
-    "en-US": "funky-loop.wav",
-    "es-419": "funky-loop.wav"
+    "en-US": "music/funky-loop.wav",
+    "es-419": "music/funky-loop.wav"
   },
   audioFileLength: 30,
   audioFileLengths: {
@@ -2765,20 +2779,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Your legend brings a thousand years of prosperity.",
     "es-419": "Tu leyenda trae mil años de prosperidad."
   },
-  displayImage: 'puzzle.jpg',
+  displayImage: 'backgrounds/puzzle.jpg',
   displayImages: {
-    "en-US": "puzzle.jpg",
-    "es-419": "puzzle.jpg"
+    "en-US": "backgrounds/puzzle.jpg",
+    "es-419": "backgrounds/puzzle.jpg"
   },
   columnIndex: 3,
   slotIndex: 2,
   timecode: 0,
   duration: 30,
   status: NodeStatus.IDLE,
-  audioFile: 'stratosphere-music.wav',
+  audioFile: 'music/stratosphere-music.wav',
   audioFiles: {
-    "en-US": "stratosphere-music.wav",
-    "es-419": "stratosphere-music.wav"
+    "en-US": "music/stratosphere-music.wav",
+    "es-419": "music/stratosphere-music.wav"
   },
   audioFileLength: 30,
   audioFileLengths: {
@@ -2801,20 +2815,20 @@ const INITIAL_NODES: Node[] = [
     "en-US": "Your legend reminds the world of what truly matters.",
     "es-419": "Tu leyenda le recuerda al mundo lo que realmente importa."
   },
-  displayImage: 'puzzle.jpg',
+  displayImage: 'backgrounds/puzzle.jpg',
   displayImages: {
-    "en-US": "puzzle.jpg",
-    "es-419": "puzzle.jpg"
+    "en-US": "backgrounds/puzzle.jpg",
+    "es-419": "backgrounds/puzzle.jpg"
   },
   columnIndex: 3,
   slotIndex: 3,
   timecode: 0,
   duration: 30,
   status: NodeStatus.IDLE,
-  audioFile: 'dwc-narrator.wav',
+  audioFile: 'vocals/dwc-narrator.wav',
   audioFiles: {
-    "en-US": "dwc-narrator.wav",
-    "es-419": "dwc-narrator-es.wav"
+    "en-US": "vocals/dwc-narrator.wav",
+    "es-419": "vocals/dwc-narrator-es.wav"
   },
   audioFileLength: 30,
   audioFileLengths: {
@@ -5002,7 +5016,7 @@ export default function App() {
       window.addEventListener('mouseup', handleSelectUp);
     }
   };
-  const handleExport = async (targetOrEvent?: 'Production' | 'Test' | 'Local' | any, wipeAndReplace: boolean = false): Promise<{ success: boolean; error?: string }> => {
+  const handleExport = async (targetOrEvent?: 'Production' | 'Test' | 'Local' | any, wipeAndReplace: boolean = false, onProgress?: (msg: string, current: number, total: number) => void): Promise<{ success: boolean; error?: string, warnings?: string[] }> => {
     const target = (typeof targetOrEvent === 'string' && ['Production', 'Test', 'Local'].includes(targetOrEvent)) 
       ? targetOrEvent as 'Production' | 'Test' | 'Local' 
       : 'Local';
@@ -5017,8 +5031,10 @@ export default function App() {
         nodes: nodes.filter(n => n.sceneId === scene.id)
       }))
     }));
+    
+    const exportProjectId = target === 'Test' && projectId ? `${projectId}-test` : projectId;
     const data = {
-      projectId: projectId,
+      projectId: exportProjectId,
       projectName: projectName,
       description: projectDescription,
       accessCode: projectAccessCode,
@@ -5060,19 +5076,29 @@ export default function App() {
     const filenameSuffix = target === 'Test' ? '-test' : '';
     const finalFilename = `${slugName}.${buildVersion}${filenameSuffix}.json`;
     a.download = finalFilename;
-    a.click();
+    if (target === 'Local' || typeof targetOrEvent !== 'string') {
+      a.click();
+    }
     URL.revokeObjectURL(url);
     setVersion(buildVersion);
     setIsUnsaved(false);
 
     if (target === 'Production' || target === 'Test') {
       try {
+        const isLocalDev = typeof window !== 'undefined' && 
+          (window.location.hostname === 'localhost' || 
+           window.location.hostname.endsWith('.run.app') || 
+           window.location.hostname.includes('127.0.0.1'));
+        const apiBase = isLocalDev ? "" : "https://admin.weave.cleveradventure.com";
+
+        if (onProgress) onProgress("Syncing project manifest...", 0, 0);
         console.log("[DEBUG] Sync-manifest payload:", data);
-        const response = await fetch("https://admin.weave.cleveradventure.com/api/desktop/sync-manifest", {
+        const response = await fetch(`${apiBase}/api/desktop/sync-manifest`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${currentUser?.apiKey || ''}`
+            "Authorization": `Bearer ${currentUser?.apiKey || ''}`,
+            "X-Wipe-And-Replace": wipeAndReplace ? "true" : "false"
           },
           body: jsonString
         });
@@ -5096,7 +5122,80 @@ export default function App() {
         
         const resData = await response.json();
         console.log("Publish result:", resData);
-        return { success: true };
+
+        // Upload files
+        if (onProgress) onProgress("Preparing assets...", 0, 0);
+        const mediaFilesToUpload = new Map<string, string>();
+        const addFile = (filename: string | undefined | null, category: string) => {
+          if (filename && filename !== 'None' && filename.trim() !== '' && !filename.startsWith('data:')) {
+            mediaFilesToUpload.set(filename, category);
+          }
+        };
+
+        addFile(data.projectIcon, 'icons');
+        
+        data.acts.forEach((act: any) => {
+          addFile(act.displayImage, 'backgrounds');
+          if (act.displayImages) Object.values(act.displayImages).forEach((f: any) => addFile(f, 'backgrounds'));
+          
+          act.scenes?.forEach((scene: any) => {
+            addFile(scene.displayImage, 'backgrounds');
+            if (scene.displayImages) Object.values(scene.displayImages).forEach((f: any) => addFile(f, 'backgrounds'));
+            addFile(scene.backgroundLoop, 'music');
+            if (scene.backgroundLoops) Object.values(scene.backgroundLoops).forEach((f: any) => addFile(f, 'music'));
+            
+            scene.nodes?.forEach((node: any) => {
+              addFile(node.displayImage, 'backgrounds');
+              if (node.displayImages) Object.values(node.displayImages).forEach((f: any) => addFile(f, 'backgrounds'));
+              addFile(node.audioFile, 'node-audio');
+              if (node.audioFiles) Object.values(node.audioFiles).forEach((f: any) => addFile(f, 'node-audio'));
+              addFile(node.audioVttFile, 'node-cc');
+              if (node.audioVttFiles) Object.values(node.audioVttFiles).forEach((f: any) => addFile(f, 'node-cc'));
+              addFile(node.photoOverlay, 'overlays');
+            });
+          });
+        });
+
+        const uploadArray = Array.from(mediaFilesToUpload.entries());
+        const totalFiles = uploadArray.length;
+        const warnings: string[] = [];
+
+        for (let i = 0; i < totalFiles; i++) {
+          const [filename, category] = uploadArray[i];
+          if (onProgress) onProgress(`Uploading ${filename}...`, i + 1, totalFiles);
+          
+          try {
+            const fileUrl = getMediaUrl(filename, category as any);
+            const fileRes = await fetch(fileUrl);
+            if (!fileRes.ok) {
+              warnings.push(`Could not read file: ${filename} (HTTP ${fileRes.status})`);
+              continue;
+            }
+            const fileBlob = await fileRes.blob();
+            
+            const formData = new FormData();
+            formData.append('projectId', exportProjectId || 'unknown');
+            formData.append('projectName', projectName);
+            formData.append('file', fileBlob, filename);
+            formData.append('clientVersion', '3.1.0');
+            
+            const uploadRes = await fetch(`${apiBase}/api/desktop/upload-file`, {
+              method: "POST",
+              headers: {
+                "Authorization": `Bearer ${currentUser?.apiKey || ''}`
+              },
+              body: formData
+            });
+            
+            if (!uploadRes.ok) {
+              warnings.push(`Failed to upload ${filename} (HTTP ${uploadRes.status})`);
+            }
+          } catch (e: any) {
+            warnings.push(`Error uploading ${filename}: ${e.message}`);
+          }
+        }
+
+        return { success: true, warnings };
       } catch (err: any) {
         console.error("Publish error:", err);
         return { success: false, error: err?.message || "A network error occurred while connecting to the publishing server." };
@@ -5617,7 +5716,8 @@ export default function App() {
       const audioToLoad = projectLanguages.length > 0 ? node.audioFiles?.[previewLanguage] || node.audioFiles?.[defaultLang] || node.audioFile : node.audioFile;
       if (audioToLoad && audioToLoad !== 'None') {
         activeIds.add(node.id);
-        const isVocal = VOCAL_SAMPLE_FILES.some(f => f.name === audioToLoad);
+        const audioName = audioToLoad ? audioToLoad.split('/').pop() : audioToLoad;
+        const isVocal = VOCAL_SAMPLE_FILES.some(f => f.name === audioName);
         const category = isVocal ? 'vocals' : 'music';
         toneManager.loadAudio(node.id, getMediaUrl(audioToLoad, category));
       } else {
@@ -9038,7 +9138,8 @@ export default function App() {
                               </div>
                               <div className="flex-1 min-w-0">
                                 <SmartFilePicker label={t("ui.audio_file")} value={langAudioFile} category="node-audio" isDarkMode={isDarkMode} fileInputRef={audioFileInputRef} accept=".wav,.mp3,.mid" hasError={hasLengthMismatch} errorMessage={t("issue.audio_length_mismatch", { lang: fullName, current: currentLength, default: defaultLength })} onSelect={val => {
-                            const sample = [...VOCAL_SAMPLE_FILES, ...MUSIC_SAMPLE_FILES].find(f => f.name === val);
+                            const valName = val ? val.split('/').pop() : val;
+                            const sample = [...VOCAL_SAMPLE_FILES, ...MUSIC_SAMPLE_FILES].find(f => f.name === valName);
                             const newFiles = {
                               ...(selectedNode.audioFiles || {}),
                               [lang]: val
@@ -9098,7 +9199,8 @@ export default function App() {
                             {/* Audio Preview for this language */}
                             {langAudioFile && langAudioFile !== 'None' && <div dir="ltr" className="audio-player-container mt-1.5 mb-1.5 w-full">
                                 {(() => {
-                          const url = VOCAL_SAMPLE_FILES.some(f => f.name === langAudioFile) ? getMediaUrl(langAudioFile, 'vocals') : getMediaUrl(langAudioFile, 'music');
+                          const langAudioName = langAudioFile ? langAudioFile.split('/').pop() : langAudioFile;
+                          const url = VOCAL_SAMPLE_FILES.some(f => f.name === langAudioName) ? getMediaUrl(langAudioFile, 'vocals') : getMediaUrl(langAudioFile, 'music');
                           return <WaveAudioPlayer src={url} waveWidth="240" waveHeight="40" color={isDarkMode ? "#8039FA" : "#18A6D4"} progressColor={isDarkMode ? "#8039FA" : "#18A6D4"} label={langAudioFile} onLoadError={handleAudioLoadError} onLoadSuccess={handleAudioLoadSuccess} />;
                         })()}
                               </div>}
@@ -9132,7 +9234,8 @@ export default function App() {
                           </div>;
                   }) : <div className="flex flex-col gap-1">
                         <SmartFilePicker label={t("ui.audio_file")} value={selectedNode.audioFile} category="node-audio" isDarkMode={isDarkMode} fileInputRef={audioFileInputRef} accept=".wav,.mp3,.mid" onSelect={val => {
-                      const sample = [...VOCAL_SAMPLE_FILES, ...MUSIC_SAMPLE_FILES].find(f => f.name === val);
+                      const valName = val ? val.split('/').pop() : val;
+                      const sample = [...VOCAL_SAMPLE_FILES, ...MUSIC_SAMPLE_FILES].find(f => f.name === valName);
                       const updates: Partial<Node> = {
                         audioFile: val,
                         audioFileLength: sample ? sample.length : selectedNode.audioFile === 'None' ? 15 : selectedNode.audioFileLength
@@ -9155,7 +9258,8 @@ export default function App() {
                         {/* Audio Preview for single/default language */}
                         {selectedNode.audioFile && selectedNode.audioFile !== 'None' && <div dir="ltr" className="audio-player-container mt-1.5 mb-1.5 w-full">
                             {(() => {
-                        const url = VOCAL_SAMPLE_FILES.some(f => f.name === selectedNode.audioFile) ? getMediaUrl(selectedNode.audioFile, 'vocals') : getMediaUrl(selectedNode.audioFile, 'music');
+                        const selectedAudioName = selectedNode.audioFile ? selectedNode.audioFile.split('/').pop() : selectedNode.audioFile;
+                        const url = VOCAL_SAMPLE_FILES.some(f => f.name === selectedAudioName) ? getMediaUrl(selectedNode.audioFile, 'vocals') : getMediaUrl(selectedNode.audioFile, 'music');
                         return <WaveAudioPlayer src={url} waveWidth="240" waveHeight="40" color={isDarkMode ? "#8039FA" : "#18A6D4"} progressColor={isDarkMode ? "#8039FA" : "#18A6D4"} label={selectedNode.audioFile} onLoadError={handleAudioLoadError} onLoadSuccess={handleAudioLoadSuccess} />;
                       })()}
                           </div>}
@@ -12047,10 +12151,12 @@ function PropertiesModal({
                 {projectLanguages.length > 0 ? projectLanguages.map((lang, idx) => {
               const defaultLang = projectLanguages[0];
               const defaultLoop = sceneData.backgroundLoops?.[defaultLang] || sceneData.backgroundLoop;
-              const defaultSample = MUSIC_SAMPLE_FILES.find(f => f.name === defaultLoop);
+              const defaultLoopName = defaultLoop ? defaultLoop.split('/').pop() : defaultLoop;
+              const defaultSample = MUSIC_SAMPLE_FILES.find(f => f.name === defaultLoopName);
               const defaultLength = defaultSample ? defaultSample.length : sceneData.backgroundLoopLengths?.[defaultLang] || 0;
               const currentLoop = sceneData.backgroundLoops?.[lang];
-              const currentSample = MUSIC_SAMPLE_FILES.find(f => f.name === currentLoop);
+              const currentLoopName = currentLoop ? currentLoop.split('/').pop() : currentLoop;
+              const currentSample = MUSIC_SAMPLE_FILES.find(f => f.name === currentLoopName);
               const currentLength = currentSample ? currentSample.length : sceneData.backgroundLoopLengths?.[lang] || 0;
               const hasLengthMismatch = idx !== 0 && currentLength > 0 && defaultLength > 0 && Math.abs(currentLength - defaultLength) > 0.1;
               const langInfo = SUPPORTED_LANGUAGES.find(l => l.code === lang);
@@ -12063,7 +12169,8 @@ function PropertiesModal({
                         <div className="flex-1 min-w-0">
                           <SmartFilePicker label={t("ui.background_loop")} value={sceneData.backgroundLoops?.[lang] || (idx === 0 ? sceneData.backgroundLoop || 'None' : 'None')} category="music" isDarkMode={isDarkMode} fileInputRef={audioInputRef} accept=".wav,.mp3,.mid" hasError={hasLengthMismatch} errorMessage={t("issue.loop_length_mismatch", { lang: fullName, current: currentLength, default: defaultLength })} onSelect={val => {
                     recordChange(`Update scene`, `[${sceneData.name}] Loop (${lang}) set to ${val}`);
-                    const sample = MUSIC_SAMPLE_FILES.find(f => f.name === val);
+                    const valName = val ? val.split('/').pop() : val;
+                    const sample = MUSIC_SAMPLE_FILES.find(f => f.name === valName);
                     const newLoops = {
                       ...(sceneData.backgroundLoops || {}),
                       [lang]: val
@@ -12838,13 +12945,16 @@ const publishTranslations: Record<string, Record<string, string>> = {
   }
 };
 
-function PublishModal({ isDarkMode, onClose, currentUser, onPublish }: { isDarkMode: boolean; onClose: () => void; currentUser: any; onPublish: (target: 'Production' | 'Test' | 'Local', wipeAndReplace: boolean) => Promise<{ success: boolean; error?: string }> }) {
+function PublishModal({ isDarkMode, onClose, currentUser, onPublish }: { isDarkMode: boolean; onClose: () => void; currentUser: any; onPublish: (target: 'Production' | 'Test' | 'Local', wipeAndReplace: boolean, onProgress?: (msg: string, current: number, total: number) => void) => Promise<{ success: boolean; error?: string, warnings?: string[] }> }) {
   const [publishTarget, setPublishTarget] = useState<'Production' | 'Test' | 'Local'>('Test');
   const [wipeAndReplace, setWipeAndReplace] = useState(false);
   const [hoveredOptionMsg, setHoveredOptionMsg] = useState<string | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
   const [publishSuccess, setPublishSuccess] = useState(false);
+
+  const [publishWarnings, setPublishWarnings] = useState<string[] | null>(null);
+  const [publishProgress, setPublishProgress] = useState<{ msg: string, current: number, total: number } | null>(null);
 
   const { lang } = useTranslation();
   const currentLang = (lang && publishTranslations[lang]) ? lang : 'en';
@@ -12858,7 +12968,15 @@ function PublishModal({ isDarkMode, onClose, currentUser, onPublish }: { isDarkM
         {isPublishing && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 rounded-2xl bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
             <RefreshCw className="size-10 text-primary animate-spin mb-4" />
-            <p className="text-sm font-bold text-white tracking-wide">{local_t('connecting')}</p>
+            <p className="text-sm font-bold text-white tracking-wide">{publishProgress ? publishProgress.msg : local_t('connecting')}</p>
+            {publishProgress && publishProgress.total > 0 && (
+              <div className="w-64 mt-4 bg-gray-700 rounded-full h-1.5 overflow-hidden">
+                <div className="bg-primary h-full transition-all duration-300" style={{ width: `${(publishProgress.current / publishProgress.total) * 100}%` }} />
+              </div>
+            )}
+            {publishProgress && publishProgress.total > 0 && (
+              <p className="text-xs text-gray-300 mt-2 font-mono">{publishProgress.current} / {publishProgress.total}</p>
+            )}
           </div>
         )}
 
@@ -12868,6 +12986,32 @@ function PublishModal({ isDarkMode, onClose, currentUser, onPublish }: { isDarkM
             <CheckCircle2 className="size-12 text-emerald-400 mb-4 animate-bounce" />
             <p className="text-base font-black text-white tracking-wider uppercase mb-2">Publish Success</p>
             <p className="text-xs text-gray-400 max-w-[280px]">{local_t('success')}</p>
+          </div>
+        )}
+
+        {/* Warnings Announcement */}
+        {publishWarnings && publishWarnings.length > 0 && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-8 rounded-2xl bg-[#1C1C1E] border border-yellow-500/30 backdrop-blur-md animate-in fade-in duration-200">
+            <div className="p-4 rounded-full bg-yellow-500/10 text-yellow-500 mb-4">
+              <AlertTriangle className="size-10" />
+            </div>
+            <h3 className="text-lg font-black text-white tracking-widest uppercase mb-2">Published with Warnings</h3>
+            <div className="text-xs text-yellow-400/80 mb-6 max-h-[180px] overflow-y-auto w-full max-w-[480px] text-left custom-scrollbar p-2 rounded-lg bg-black/30 border border-yellow-500/10 whitespace-pre-wrap font-mono">
+              {publishWarnings.map((warning, i) => (
+                <div key={i} className="mb-1 py-1 border-b border-yellow-500/5 last:border-0 last:mb-0">
+                  <span className="opacity-50 mr-2">[{i+1}]</span> {warning}
+                </div>
+              ))}
+            </div>
+            <button
+              onClick={() => {
+                setPublishWarnings(null);
+                onClose();
+              }}
+              className="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest bg-yellow-600 hover:bg-yellow-500 text-white transition-all shadow-md active:scale-95"
+            >
+              Acknowledge & Close
+            </button>
           </div>
         )}
 
@@ -13048,14 +13192,22 @@ function PublishModal({ isDarkMode, onClose, currentUser, onPublish }: { isDarkM
               }
               setIsPublishing(true);
               setPublishError(null);
+              setPublishWarnings(null);
               setPublishSuccess(false);
+              setPublishProgress(null);
               try {
-                const res = await onPublish(publishTarget, wipeAndReplace);
+                const res = await onPublish(publishTarget, wipeAndReplace, (msg, current, total) => {
+                  setPublishProgress({ msg, current, total });
+                });
                 if (res && res.success) {
-                  setPublishSuccess(true);
-                  setTimeout(() => {
-                    onClose();
-                  }, 1500);
+                  if (res.warnings && res.warnings.length > 0) {
+                     setPublishWarnings(res.warnings);
+                  } else {
+                    setPublishSuccess(true);
+                    setTimeout(() => {
+                      onClose();
+                    }, 1500);
+                  }
                 } else {
                   setPublishError(res?.error || local_t('generic_error'));
                 }

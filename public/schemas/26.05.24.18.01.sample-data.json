@@ -117,7 +117,7 @@
                       "es-419": "Comprar Mapa"
                     },
                     "nextNodeId": "3",
-                    "bgHex": "#00E5FF",
+                    "bgHex": "#8039FA",
                     "labelHex": "#000000",
                     "sfx": "confirmation_001.ogg",
                     "variableName": "has_map",
@@ -245,30 +245,29 @@
               "audioFileLength": 10,
               "audioHold": 5000,
               "backgroundVolume": 100,
-              "routingType": "Assign Node",
+              "routingType": "Photo",
               "routingConfig": {
-                "assignedNodeId": "6"
+                "photoUiPreview": "Both Cameras",
+                "photoCapture": "Back Camera",
+                "photoNextNodeId": "6"
               }
             },
             {
               "id": "6",
               "sceneId": "scene-1-1",
               "code": "105",
-              "title": "Boundary Sensor",
+              "title": "Artifact Analysis",
               "titles": {
-                "en-US": "Boundary Sensor",
-                "es-419": "Sensor de Frontera"
+                "en-US": "Artifact Analysis",
+                "es-419": "Análisis de Artefacto"
               },
-              "description": "The automated perimeter grid scans your geolocation details.",
+              "description": "Analyzing the strange artifact you just documented...",
               "descriptions": {
-                "en-US": "The automated perimeter grid scans your geolocation details.",
-                "es-419": "La red de perímetro automatizada escanea tus detalles de geolocalización."
+                "en-US": "Analyzing the strange artifact you just documented...",
+                "es-419": "Analizando el extraño artefacto que acabas de documentar..."
               },
-              "displayImage": "puzzle.jpg",
-              "displayImages": {
-                "en-US": "puzzle.jpg",
-                "es-419": "puzzle.jpg"
-              },
+              "displayRecentNodePhotoId": "5",
+              "photoOverlay": "yellow-poloroid-frame.png",
               "columnIndex": 4,
               "slotIndex": 0,
               "timecode": 0,
@@ -2584,6 +2583,6 @@
   ],
   "projectIBeaconUUID": "E2C56DB5-DFFB-48D2-B060-D0F5A71096E0",
   "schemaVersion": "26.05.24.18.01",
-  "version": "1.129.0",
-  "exportedAt": "2026-05-24T19:17:12.702Z"
+  "version": "1.255.0",
+  "exportedAt": "2026-06-08T01:52:55.622Z"
 }

@@ -128,6 +128,7 @@ const nestedActs = worldStructure.map(act => ({
 
 // Build final object
 const projectData = {
+  projectId: "project-" + Date.now() + "-sample",
   projectName: "Sample Project",
   description: "This sample project charts a narrative journey structure based on the classic template of the hero's journey. It guides travelers from their modest beginnings, through tests, allies, and enemies, to their final transformation. It showcases the core narrative branchings and target routing mechanisms of the engine.",
   accessCode: "ADVENTURE123",
@@ -207,7 +208,7 @@ const projectData = {
     }
   ],
   projectIBeaconUUID: "E2C56DB5-DFFB-48D2-B060-D0F5A71096E0",
-  schemaVersion: "26.05.24.18.01",
+  schemaVersion: "26.06.08.01.47",
   version: version,
   exportedAt: new Date().toISOString()
 };
@@ -218,6 +219,6 @@ fs.writeFileSync(sampleDataPath, JSON.stringify(projectData, null, 2), 'utf8');
 console.log('Successfully wrote public/sample-data.json');
 
 // Write to active schemas directory
-const schemaSamplePath = path.join(rootDir, 'public', 'schemas', '26.05.24.18.01.sample-data.json');
+const schemaSamplePath = path.join(rootDir, 'public', 'schemas', '26.06.08.01.47.sample-data.json');
 fs.writeFileSync(schemaSamplePath, JSON.stringify(projectData, null, 2), 'utf8');
-console.log('Successfully wrote public/schemas/26.05.24.18.01.sample-data.json');
+console.log('Successfully wrote public/schemas/26.06.08.01.47.sample-data.json');
