@@ -374,76 +374,7 @@ export function upgradeProject(data: any, fromVersion: string): ProjectBackup {
 
   // 26.06.06.23.37 -> 26.06.08.01.47 (Add path prefixes to assets)
   if (upgraded.schemaVersion === '26.06.06.23.37') {
-    const prependPath = (val?: string, category?: string) => {
-      if (!val || val === 'None' || val.includes('/') || val.startsWith('data:')) return val;
-      let subDir = category === 'node-cc' ? 'vocals' : category;
-      if (category === 'node-audio') {
-        const IS_VOCAL = val === 'dwc-narrator.wav' || val === 'dwc-narrator-es.wav';
-        subDir = IS_VOCAL ? 'vocals' : 'music';
-      }
-      return `${subDir}/${val}`;
-    };
-
-    if (upgraded.projectIcon) upgraded.projectIcon = prependPath(upgraded.projectIcon, 'icons');
-
-    if (upgraded.acts) {
-      upgraded.acts = upgraded.acts.map((act: any) => {
-        const newAct = { ...act };
-        newAct.displayImage = prependPath(act.displayImage, 'backgrounds');
-        if (newAct.displayImages) {
-          for (const lang of Object.keys(newAct.displayImages)) {
-            newAct.displayImages[lang] = prependPath(newAct.displayImages[lang], 'backgrounds');
-          }
-        }
-        
-        if (newAct.scenes) {
-          newAct.scenes = newAct.scenes.map((scene: any) => {
-            const newScene = { ...scene };
-            newScene.displayImage = prependPath(scene.displayImage, 'backgrounds');
-            if (newScene.displayImages) {
-              for (const lang of Object.keys(newScene.displayImages)) {
-                newScene.displayImages[lang] = prependPath(newScene.displayImages[lang], 'backgrounds');
-              }
-            }
-            newScene.backgroundLoop = prependPath(scene.backgroundLoop, 'music');
-            if (newScene.backgroundLoops) {
-              for (const lang of Object.keys(newScene.backgroundLoops)) {
-                newScene.backgroundLoops[lang] = prependPath(newScene.backgroundLoops[lang], 'music');
-              }
-            }
-            return newScene;
-          });
-        }
-        return newAct;
-      });
-    }
-
-    if (upgraded.nodes) {
-      upgraded.nodes = upgraded.nodes.map((node: any) => {
-        const newNode = { ...node };
-        newNode.displayImage = prependPath(node.displayImage, 'backgrounds');
-        if (newNode.displayImages) {
-          for (const lang of Object.keys(newNode.displayImages)) {
-            newNode.displayImages[lang] = prependPath(newNode.displayImages[lang], 'backgrounds');
-          }
-        }
-        newNode.audioFile = prependPath(node.audioFile, 'node-audio');
-        if (newNode.audioFiles) {
-          for (const lang of Object.keys(newNode.audioFiles)) {
-            newNode.audioFiles[lang] = prependPath(newNode.audioFiles[lang], 'node-audio');
-          }
-        }
-        newNode.audioVttFile = prependPath(node.audioVttFile, 'node-cc');
-        if (newNode.audioVttFiles) {
-          for (const lang of Object.keys(newNode.audioVttFiles)) {
-            newNode.audioVttFiles[lang] = prependPath(newNode.audioVttFiles[lang], 'node-cc');
-          }
-        }
-        newNode.photoOverlay = prependPath(node.photoOverlay, 'overlays');
-        return newNode;
-      });
-    }
-
+    upgraded = normalizeProjectPaths(upgraded);
     upgraded.schemaVersion = '26.06.08.01.47';
   }
 
@@ -451,5 +382,111 @@ export function upgradeProject(data: any, fromVersion: string): ProjectBackup {
     upgraded.projectType = 'Group';
   }
 
-  return upgraded as ProjectBackup;
+  // Always run normalizeProjectPaths as a final pass to ensure everything has paths
+  return normalizeProjectPaths(upgraded) as ProjectBackup;
+}
+
+export function normalizeProjectPaths(data: any): any {
+  if (!data || typeof data !== 'object') return data;
+  const upgraded = { ...data };
+
+  const prependPath = (val?: string, category?: string) => {
+    if (!val || val === 'None' || val.includes('/') || val.startsWith('data:')) return val;
+    let subDir = category === 'node-cc' ? 'vocals' : category;
+    if (category === 'node-audio') {
+      const IS_VOCAL = val === 'dwc-narrator.wav' || val === 'dwc-narrator-es.wav';
+      subDir = IS_VOCAL ? 'vocals' : 'music';
+    }
+    return `${subDir}/${val}`;
+  };
+
+  if (upgraded.projectIcon) {
+    upgraded.projectIcon = prependPath(upgraded.projectIcon, 'icons');
+  }
+
+  if (upgraded.acts) {
+    upgraded.acts = upgraded.acts.map((act: any) => {
+      const newAct = { ...act };
+      newAct.displayImage = prependPath(act.displayImage, 'backgrounds');
+      if (newAct.displayImages) {
+        for (const lang of Object.keys(newAct.displayImages)) {
+          newAct.displayImages[lang] = prependPath(newAct.displayImages[lang], 'backgrounds');
+        }
+      }
+      
+      if (newAct.scenes) {
+        newAct.scenes = newAct.scenes.map((scene: any) => {
+          const newScene = { ...scene };
+          newScene.displayImage = prependPath(scene.displayImage, 'backgrounds');
+          if (newScene.displayImages) {
+            for (const lang of Object.keys(newScene.displayImages)) {
+              newScene.displayImages[lang] = prependPath(newScene.displayImages[lang], 'backgrounds');
+            }
+          }
+          newScene.backgroundLoop = prependPath(scene.backgroundLoop, 'music');
+          if (newScene.backgroundLoops) {
+            for (const lang of Object.keys(newScene.backgroundLoops)) {
+              newScene.backgroundLoops[lang] = prependPath(newScene.backgroundLoops[lang], 'music');
+            }
+          }
+          
+          if (newScene.nodes) {
+            newScene.nodes = newScene.nodes.map((node: any) => {
+              const newNode = { ...node };
+              newNode.displayImage = prependPath(node.displayImage, 'backgrounds');
+              if (newNode.displayImages) {
+                for (const lang of Object.keys(newNode.displayImages)) {
+                  newNode.displayImages[lang] = prependPath(newNode.displayImages[lang], 'backgrounds');
+                }
+              }
+              newNode.audioFile = prependPath(node.audioFile, 'node-audio');
+              if (newNode.audioFiles) {
+                for (const lang of Object.keys(newNode.audioFiles)) {
+                  newNode.audioFiles[lang] = prependPath(newNode.audioFiles[lang], 'node-audio');
+                }
+              }
+              newNode.audioVttFile = prependPath(node.audioVttFile, 'node-cc');
+              if (newNode.audioVttFiles) {
+                for (const lang of Object.keys(newNode.audioVttFiles)) {
+                  newNode.audioVttFiles[lang] = prependPath(newNode.audioVttFiles[lang], 'node-cc');
+                }
+              }
+              newNode.photoOverlay = prependPath(node.photoOverlay, 'overlays');
+              return newNode;
+            });
+          }
+          return newScene;
+        });
+      }
+      return newAct;
+    });
+  }
+
+  if (upgraded.nodes) {
+    upgraded.nodes = upgraded.nodes.map((node: any) => {
+      const newNode = { ...node };
+      newNode.displayImage = prependPath(node.displayImage, 'backgrounds');
+      if (newNode.displayImages) {
+        for (const lang of Object.keys(newNode.displayImages)) {
+          newNode.displayImages[lang] = prependPath(newNode.displayImages[lang], 'backgrounds');
+        }
+      }
+      newNode.audioFile = prependPath(node.audioFile, 'node-audio');
+      if (newNode.audioFiles) {
+        for (const lang of Object.keys(newNode.audioFiles)) {
+          newNode.audioFiles[lang] = prependPath(newNode.audioFiles[lang], 'node-audio');
+        }
+      }
+      newNode.audioVttFile = prependPath(node.audioVttFile, 'node-cc');
+      if (newNode.audioVttFiles) {
+        for (const lang of Object.keys(newNode.audioVttFiles)) {
+          newNode.audioVttFiles[lang] = prependPath(newNode.audioVttFiles[lang], 'node-cc');
+        }
+      }
+      newNode.photoOverlay = prependPath(node.photoOverlay, 'overlays');
+      return newNode;
+    });
+  }
+
+  return upgraded;
 }

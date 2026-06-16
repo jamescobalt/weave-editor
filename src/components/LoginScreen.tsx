@@ -85,7 +85,7 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
       let apiUserPayload: any = null;
       let apiNetworkError: string | null = null;
       try {
-        const response = await fetch('https://admin.weave.cleveradventure.com/api/desktop/authorize', {
+        const response = await fetch('https://admin.cleveradventure.com/api/desktop/authorize', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: email.trim(), password })
@@ -214,7 +214,7 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
       let apiSuccess = false;
       let apiNetworkError: string | null = null;
       try {
-        const response = await fetch('https://admin.weave.cleveradventure.com/api/users/change-password', {
+        const response = await fetch('https://admin.cleveradventure.com/api/users/change-password', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: resetEmail, password, newPassword, oldPassword: password })

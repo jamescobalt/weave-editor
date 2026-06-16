@@ -24,7 +24,7 @@ export default defineConfig(({mode}) => {
       hmr: process.env.DISABLE_HMR !== 'true',
       proxy: {
         '/api/desktop': {
-          target: 'https://admin.weave.cleveradventure.com',
+          target: 'https://admin.cleveradventure.com',
           changeOrigin: true,
           secure: false,
         },

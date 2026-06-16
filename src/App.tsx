@@ -59,7 +59,7 @@ if (WaveAudioPlayerElement && WaveAudioPlayerElement.prototype) {
 import { motion, Reorder, AnimatePresence } from 'motion/react';
 import * as Tone from 'tone';
 import { toneManager } from './lib/tone';
-import { GitBranch, ChevronDown, CheckCircle2, ChevronRight, Settings, ListTree, GripVertical, Trash2, PlusCircle, AlertTriangle, Check, X, Music, Image as ImageIcon, Clock, Plus, Download, Play, Square, AudioWaveform, History, Undo2, Redo2, BookOpen, FileText, HelpCircle, Sun, Moon, Calendar, Copy, Layers, Folder, FolderOpen, RotateCcw, AlertCircle, FileJson, RefreshCw, ArrowRight, ChevronUp, Search, Variable, Paintbrush, Subtitles, MessageSquareText, Quote, Target, Scissors, Lock, Users, User, ArrowUpRight, Octagon, Wrench, Palette, SlidersHorizontal, Video, Camera, UploadCloud, Rocket, Beaker, ExternalLink, LogOut } from 'lucide-react';
+import { GitBranch, ChevronDown, CheckCircle2, ChevronRight, Settings, ListTree, GripVertical, Trash2, PlusCircle, AlertTriangle, Check, X, Music, Image as ImageIcon, Clock, Plus, Download, Play, Square, AudioWaveform, History, Undo2, Redo2, BookOpen, FileText, HelpCircle, Sun, Moon, Calendar, Copy, Layers, Folder, FolderOpen, RotateCcw, AlertCircle, FileJson, RefreshCw, ArrowRight, ChevronUp, Search, Variable, Paintbrush, Subtitles, MessageSquareText, Quote, Target, Scissors, Lock, Users, User, ArrowUpRight, Octagon, Wrench, Palette, SlidersHorizontal, Video, Camera, UploadCloud, Rocket, Beaker, ExternalLink, LogOut, Loader2 } from 'lucide-react';
 import { useTranslation, t } from './i18n';
 import { NodeStatus, Node, Edge, NodeButton, InterfaceColors, Scene, Act, Geofence, IBeacon, Barcode, BarcodeRoute, Character, CurrentUser } from './types';
 import FontPicker from 'react-fontpicker-ts';
@@ -95,7 +95,7 @@ const GoogleFontLoader = ({
   }, [typography]);
   return null;
 };
-import { detectSchemaVersion, upgradeProject, SchemaVersion, CURRENT_SCHEMA_VERSION } from './lib/schemaUtils';
+import { detectSchemaVersion, upgradeProject, normalizeProjectPaths, SchemaVersion, CURRENT_SCHEMA_VERSION } from './lib/schemaUtils';
 const WaveAudioPlayer = React.memo(({
   src,
   waveWidth,
@@ -3701,6 +3701,50 @@ export default function App() {
       localStorage.removeItem('weave_user_session');
     } catch (e) {}
   };
+  const [isAdminLoading, setIsAdminLoading] = useState(false);
+
+  const handleAdminLogin = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (isAdminLoading || !currentUser?.apiKey) {
+      if (!currentUser?.apiKey) {
+         window.open("https://admin.cleveradventure.com", '_blank');
+      }
+      return;
+    }
+    setIsAdminLoading(true);
+    
+    try {
+      const isLocalDev = typeof window !== 'undefined' && 
+        (window.location.hostname === 'localhost' || 
+         window.location.hostname.endsWith('.run.app') || 
+         window.location.hostname.includes('127.0.0.1'));
+      const apiBase = isLocalDev ? "" : "https://admin.cleveradventure.com";
+
+      const response = await fetch(`${apiBase}/api/desktop/generate-login-link`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${currentUser?.apiKey || ''}`
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to generate login link: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      if (data.url) {
+        window.open(data.url, '_blank');
+      } else {
+        throw new Error("Missing url in response");
+      }
+    } catch (err) {
+      console.error("Error launching admin:", err);
+      window.open("https://admin.cleveradventure.com", '_blank');
+    } finally {
+      setIsAdminLoading(false);
+    }
+  };
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const leaveTimeout = useRef<NodeJS.Timeout | null>(null);
   const [avatarLoadError, setAvatarLoadError] = useState(false);
@@ -4503,7 +4547,8 @@ export default function App() {
     reader.readAsText(file);
     e.target.value = '';
   };
-  const loadProjectData = (data: any) => {
+  const loadProjectData = (rawUnnormalizedData: any) => {
+    const data = normalizeProjectPaths(rawUnnormalizedData);
     const importedProjectName = data.projectName || 'Imported Project';
     const importedVersion = data.schemaVersion || data.version || CURRENT_SCHEMA_VERSION;
     let nodesToLoad = data.nodes || [];
@@ -5033,7 +5078,7 @@ export default function App() {
     }));
     
     const exportProjectId = target === 'Test' && projectId ? `${projectId}-test` : projectId;
-    const data = {
+    const data = normalizeProjectPaths({
       projectId: exportProjectId,
       projectName: projectName,
       description: projectDescription,
@@ -5063,7 +5108,7 @@ export default function App() {
       schemaVersion: schemaVersion,
       version: buildVersion,
       exportedAt: new Date().toISOString()
-    };
+    });
     
     const jsonString = JSON.stringify(data, null, 2);
     const blob = new Blob([jsonString], {
@@ -5076,9 +5121,7 @@ export default function App() {
     const filenameSuffix = target === 'Test' ? '-test' : '';
     const finalFilename = `${slugName}.${buildVersion}${filenameSuffix}.json`;
     a.download = finalFilename;
-    if (target === 'Local' || typeof targetOrEvent !== 'string') {
-      a.click();
-    }
+    a.click();
     URL.revokeObjectURL(url);
     setVersion(buildVersion);
     setIsUnsaved(false);
@@ -5089,7 +5132,7 @@ export default function App() {
           (window.location.hostname === 'localhost' || 
            window.location.hostname.endsWith('.run.app') || 
            window.location.hostname.includes('127.0.0.1'));
-        const apiBase = isLocalDev ? "" : "https://admin.weave.cleveradventure.com";
+        const apiBase = isLocalDev ? "" : "https://admin.cleveradventure.com";
 
         if (onProgress) onProgress("Syncing project manifest...", 0, 0);
         console.log("[DEBUG] Sync-manifest payload:", data);
@@ -5171,7 +5214,26 @@ export default function App() {
               warnings.push(`Could not read file: ${filename} (HTTP ${fileRes.status})`);
               continue;
             }
+            
+            const contentType = fileRes.headers.get("content-type") || "";
+            if (contentType.toLowerCase().includes("text/html")) {
+              warnings.push(`Could not read file: ${filename} (Inaccessible or missing - returned HTML fallback)`);
+              continue;
+            }
+
             const fileBlob = await fileRes.blob();
+            if (fileBlob.size > 0 && fileBlob.size < 10000) {
+              try {
+                const textSample = await fileBlob.slice(0, 300).text();
+                const lowerSample = textSample.trim().toLowerCase();
+                if (lowerSample.startsWith("<!doctype html") || lowerSample.includes("<html") || lowerSample.includes("<head")) {
+                  warnings.push(`Could not read file: ${filename} (Inaccessible or missing - returned HTML fallback)`);
+                  continue;
+                }
+              } catch (sliceErr) {
+                console.warn(`Could not verify head content of ${filename}:`, sliceErr);
+              }
+            }
             
             const formData = new FormData();
             formData.append('projectId', exportProjectId || 'unknown');
@@ -8332,19 +8394,20 @@ export default function App() {
 
                       {/* Admin link & logout */}
                       <div className="flex flex-col gap-1">
-                        <a
-                          href="https://admin.weave.cleveradventure.com"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`flex items-center gap-2 px-2.5 py-2 text-[9px] font-black uppercase tracking-widest rounded transition-all ${
+                        <button
+                          onClick={handleAdminLogin}
+                          disabled={isAdminLoading}
+                          className={`w-full flex items-center justify-between px-2.5 py-2 text-[9px] font-black uppercase tracking-widest rounded transition-all text-start ${
                             isDarkMode 
                               ? 'text-gray-300 hover:bg-white/5 hover:text-white' 
                               : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                          }`}
+                          } ${isAdminLoading ? 'opacity-70 cursor-wait' : ''}`}
                         >
-                          <ExternalLink className="size-3" />
-                          {t("ui.admin")}
-                        </a>
+                          <div className="flex items-center gap-2">
+                            {isAdminLoading ? <Loader2 className="size-3 animate-spin" /> : <ExternalLink className="size-3" />}
+                            {t("ui.admin")}
+                          </div>
+                        </button>
                         
                         <button
                           onClick={handleLogout}

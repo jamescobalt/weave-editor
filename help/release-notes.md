@@ -3,7 +3,22 @@ layout: layout.njk
 title: Release Notes
 ---
 
-### Version 1.258.0 (Latest)
+### Version 1.263.0 (Latest)
+- **Centralized Admin Subdomain Migration**: Successfully migrated the application from `admin.weave.cleveradventure.com` to a unified parent domain space at `admin.cleveradventure.com`. Re-pointed all backend service pathways (including SSO magic links, API authentication exchanges, reverse proxy integrations, and upload endpoints) yielding unified support across sister applications.
+
+### Version 1.262.0
+- **Admin SSO Integration**: Replaced the static Admin portal navigation link with a direct single sign-on (SSO) generator. The application now requests a one-time magic login URL from the backend utilizing the user's active session token, allowing seamless traversal into the Clever Adventure admin space without redundant authentication challenges.
+
+### Version 1.261.0
+- **Automatic Dual-Sync (Export to Disk on Web Publish)**: Restored automatic local disk project exports when executing a Web publishing action ("Production" or "Test"). Previously, publishing to the web bypassed the simultaneous creation of the backup JSON file on the local file system. This restoration ensures complete, redundant project security by generating a fresh matching local file backup automatically upon every online synchronization round-trip.
+
+### Version 1.260.0
+- **Unreadable App Asset Intercept & Warning Pipeline**: Integrated proactive text/html content validation inside the streaming media fetch pipeline. During project publishing, if an asset is missing or inaccessible (causing the development server or local server to yield a mock 200 OK HTML fallback page instead of real binary data), the uploader intercepts it, prevents corrupt files from being created on S3, and records a warning of skipped assets to show to the user at the completion of the sync.
+
+### Version 1.259.0
+- **Recursive Nested Asset Path Standardization**: Fixed Weave's schema migrator to correctly traverse and prepend folder paths to media files inside nested scene nodes (such as node display images and audio files). Additionally, integrated an automatic asset path normalizer that cleans and standardizes any un-prefixed values during both project loading/import structures and project packaging/export. This guarantees that all assets (including built-in sample library selections like `ace-card.jpg` and `skyrocket.png`) consistently reference their relative category mappings (e.g., `backgrounds/ace-card.jpg` and `icons/skyrocket.png`) in exported JSON bundles.
+
+### Version 1.258.0
 - **Built-In Reverse Proxy Integration**: Added a server proxy definition to the sandbox development environment (`vite.config.ts`) mapping `/api/desktop/*` requests. Patched `handleExport` endpoints in the application to leverage proxy-relative routing when executing in iframe/sandbox views (such as AI Studio). This fully resolves CORS-related `Failed to fetch` connection blockages during publishing and file upload tasks.
 
 ### Version 1.257.0
