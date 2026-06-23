@@ -3,7 +3,10 @@ layout: layout.njk
 title: Release Notes
 ---
 
-### Version 1.263.0 (Latest)
+### Version 1.264.0 (Latest)
+- **Demo Credentials Panel Removal**: Removed the decorative DEMO CREDENTIALS flow helper card from the Login Screen to finalize the transition to standard active login profiles.
+
+### Version 1.263.0
 - **Centralized Admin Subdomain Migration**: Successfully migrated the application from `admin.weave.cleveradventure.com` to a unified parent domain space at `admin.cleveradventure.com`. Re-pointed all backend service pathways (including SSO magic links, API authentication exchanges, reverse proxy integrations, and upload endpoints) yielding unified support across sister applications.
 
 ### Version 1.262.0

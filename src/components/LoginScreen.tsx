@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Check, X, Lock, Mail, Eye, EyeOff, AlertCircle, Key, ArrowRight, Sparkles } from 'lucide-react';
+import { Check, X, Lock, Mail, Eye, EyeOff, AlertCircle, Key, ArrowRight } from 'lucide-react';
 
 import { CurrentUser } from '../types';
 
@@ -417,37 +417,6 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
             {isSubmitting ? 'Authenticating...' : <>Sign In <ArrowRight className="size-4" /></>}
           </button>
         </form>
-
-        {/* Hint Badge for Evaluation / Demonstration */}
-        <div className={`mt-8 p-4 rounded-xl border text-start w-full leading-relaxed ${
-          isDarkMode ? 'bg-[#121215] border-[#2C2C2E]' : 'bg-slate-50 border-slate-200'
-        }`}>
-          <div className="flex items-center gap-2 mb-2">
-            <Sparkles className="size-4 text-[#8039FA]" />
-            <h4 className={`text-[10px] font-black uppercase tracking-wider ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>
-              DEMO CREDENTIALS Flow
-            </h4>
-          </div>
-          <p className={`text-[11px] mb-2 ${isDarkMode ? 'text-[#AAA]' : 'text-slate-600'}`}>
-            Use one of these options to test the experience:
-          </p>
-          <div className="space-y-1 text-[11px] font-mono leading-tight">
-            <div>
-              <span className="font-bold text-[#8039FA]">Temporary (Triggers Reset):</span>
-              <br />
-              <span className={isDarkMode ? 'text-gray-400' : 'text-slate-600'}>Email:</span> admin@example.com
-              <br />
-              <span className={isDarkMode ? 'text-gray-400' : 'text-slate-600'}>Pass:</span> Temp123!
-            </div>
-            <div className="pt-1.5">
-              <span className="font-bold text-[#18A6D4]">Permanent (Bypasses Reset):</span>
-              <br />
-              <span className={isDarkMode ? 'text-gray-400' : 'text-slate-600'}>Email:</span> tester@example.com
-              <br />
-              <span className={isDarkMode ? 'text-gray-400' : 'text-slate-600'}>Pass:</span> WeaveRules2026!
-            </div>
-          </div>
-        </div>
       </motion.div>
 
       {/* Change Password Modal (Shown over Login) */}
