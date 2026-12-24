@@ -96,6 +96,8 @@ const GoogleFontLoader = ({
   return null;
 };
 import { detectSchemaVersion, upgradeProject, normalizeProjectPaths, SchemaVersion, CURRENT_SCHEMA_VERSION } from './lib/schemaUtils';
+import { newProjectId, projectIdFromFile, projectIdForTarget } from './lib/projectIdentity';
+import { DEFAULT_PHOTO_CONFIG, PhotoConfig, photoConfigFromFile } from './lib/photoConfig';
 const WaveAudioPlayer = React.memo(({
   src,
   waveWidth,
@@ -3993,13 +3995,13 @@ export default function App() {
       const isActive = localStorage.getItem('weave_editor_session_active');
       if (isActive === 'true' && saved) {
         try {
-          return JSON.parse(saved).projectId || `project-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+          return projectIdFromFile(JSON.parse(saved));
         } catch (e) {
-          return `project-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+          return newProjectId();
         }
       }
     }
-    return `project-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+    return newProjectId();
   });
   const [projectDescription, setProjectDescription] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -4353,39 +4355,19 @@ export default function App() {
     }
     return [];
   });
-  const [projectPhotoConfig, setProjectPhotoConfig] = useState<{
-    capturePrioritization: 'Speed' | 'Balanced' | 'Quality';
-    jpegQuality: number;
-    resolutionWidth: number;
-    resolutionHeight: number;
-  }>(() => {
+  const [projectPhotoConfig, setProjectPhotoConfig] = useState<PhotoConfig>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('backup_weave_project');
       const isActive = localStorage.getItem('weave_editor_session_active');
       if (isActive === 'true' && saved) {
         try {
-          return JSON.parse(saved).projectPhotoConfig || {
-            capturePrioritization: 'Speed',
-            jpegQuality: 0.95,
-            resolutionWidth: 1080,
-            resolutionHeight: 1080
-          };
+          return photoConfigFromFile(JSON.parse(saved));
         } catch (e) {
-          return {
-            capturePrioritization: 'Speed',
-            jpegQuality: 0.95,
-            resolutionWidth: 1080,
-            resolutionHeight: 1080
-          };
+          return DEFAULT_PHOTO_CONFIG;
         }
       }
     }
-    return {
-      capturePrioritization: 'Speed',
-      jpegQuality: 0.95,
-      resolutionWidth: 1080,
-      resolutionHeight: 1080
-    };
+    return DEFAULT_PHOTO_CONFIG;
   });
   const [projectIBeaconUUID, setProjectIBeaconUUID] = useState<string>(() => {
     if (typeof window !== 'undefined') {
@@ -4529,9 +4511,12 @@ export default function App() {
           return;
         }
         if (detectedVersion !== CURRENT_SCHEMA_VERSION) {
+          // Upgrade once so the preview shows exactly what gets loaded
+          // (a fresh project id is generated on every upgradeProject call).
           setUpgradeData({
             original: data,
-            version: detectedVersion
+            version: detectedVersion,
+            upgraded: upgradeProject(data, detectedVersion)
           });
           setShowUpgradeModal(true);
           return;
@@ -4621,7 +4606,9 @@ export default function App() {
     setProjectBarcodes(data.projectBarcodes || []);
     setProjectIBeacons(data.projectIBeacons || []);
     setProjectIBeaconUUID(data.projectIBeaconUUID || '');
+    setProjectPhotoConfig(photoConfigFromFile(data));
     setLocalProjectDirectory(data.localProjectDirectory || '');
+    setProjectId(projectIdFromFile(data));
     setProjectName(importedProjectName);
     setVersion(importedVersion);
     const allImportedNodes = data.acts ? data.acts.flatMap((a: any) => a.scenes.flatMap((s: any) => s.nodes || [])) : data.nodes || [];
@@ -4636,8 +4623,7 @@ export default function App() {
   };
   const handleUpgradeProject = () => {
     if (!upgradeData) return;
-    const upgraded = upgradeProject(upgradeData.original, upgradeData.version);
-    loadProjectData(upgraded);
+    loadProjectData(upgradeData.upgraded);
     setShowUpgradeModal(false);
     setUpgradeData(null);
   };
@@ -4694,6 +4680,7 @@ export default function App() {
   const [upgradeData, setUpgradeData] = useState<{
     original: any;
     version: SchemaVersion;
+    upgraded: any;
   } | null>(null);
   const [showSchemaPreview, setShowSchemaPreview] = useState(false);
   const [invalidFileContent, setInvalidFileContent] = useState<string | null>(null);
@@ -5077,7 +5064,7 @@ export default function App() {
       }))
     }));
     
-    const exportProjectId = target === 'Test' && projectId ? `${projectId}-test` : projectId;
+    const exportProjectId = projectIdForTarget(projectId, target);
     const data = normalizeProjectPaths({
       projectId: exportProjectId,
       projectName: projectName,
@@ -5105,6 +5092,7 @@ export default function App() {
       projectBarcodes,
       projectIBeacons,
       projectIBeaconUUID,
+      projectPhotoConfig,
       schemaVersion: schemaVersion,
       version: buildVersion,
       exportedAt: new Date().toISOString()
@@ -5361,6 +5349,7 @@ export default function App() {
     }
     setCurrentActId(targetActId);
     setCurrentSceneId(targetSceneId);
+    setProjectId(projectIdFromFile(data));
     if (data.projectName) setProjectName(data.projectName);
     if (data.projectType) setProjectType(data.projectType);
     if (data.projectDescription) setProjectDescription(data.projectDescription);
@@ -5389,6 +5378,7 @@ export default function App() {
     if (data.projectBarcodes) setProjectBarcodes(data.projectBarcodes);
     if (data.projectIBeacons) setProjectIBeacons(data.projectIBeacons);
     if (data.projectIBeaconUUID) setProjectIBeaconUUID(data.projectIBeaconUUID);
+    setProjectPhotoConfig(photoConfigFromFile(data));
     if (data.localProjectDirectory) setLocalProjectDirectory(data.localProjectDirectory);
     if (data.version) setVersion(data.version);
 
@@ -7325,6 +7315,7 @@ export default function App() {
         name: 'New Scene'
       }]
     }]);
+    setProjectId(newProjectId());
     setProjectName("Untitled Project");
     setProjectDescription("");
     setProjectAccessCode("");
@@ -7359,6 +7350,7 @@ export default function App() {
     setProjectBarcodes([]);
     setProjectIBeacons([]);
     setProjectIBeaconUUID('');
+    setProjectPhotoConfig(DEFAULT_PHOTO_CONFIG);
     setLocalProjectDirectory('');
     setCurrentActId('act-1');
     setCurrentSceneId('scene-1-1');
@@ -7371,6 +7363,7 @@ export default function App() {
     setProjectType('Group');
     setNodes(INITIAL_NODES);
     setWorldStructure(INITIAL_WORLD_STRUCTURE);
+    setProjectId(newProjectId());
     setProjectName("Sample Project");
     setProjectDescription("This sample project charts a narrative journey structure based on the classic template of the hero's journey. It guides travelers from their modest beginnings, through tests, allies, and enemies, to their final transformation. It showcases the core narrative branchings and target routing mechanisms of the engine.");
     setProjectAccessCode("ADVENTURE123");
@@ -7429,6 +7422,7 @@ export default function App() {
       name: 'Market Beacon'
     }]);
     setProjectIBeaconUUID('E2C56DB5-DFFB-48D2-B060-D0F5A71096E0');
+    setProjectPhotoConfig(DEFAULT_PHOTO_CONFIG);
     setLocalProjectDirectory('');
     setCurrentActId('act-1');
     setCurrentSceneId('scene-1-1');
@@ -7445,6 +7439,7 @@ export default function App() {
     // Clear project data
     setNodes([]);
     setWorldStructure([]); // Important: clearing both prevents overwriting the valid backup
+    setProjectId(newProjectId());
     setProjectName("Untitled Project");
     setProjectDescription("");
     setProjectAccessCode("");
@@ -7486,6 +7481,7 @@ export default function App() {
     setProjectBarcodes([]);
     setProjectIBeacons([]);
     setProjectIBeaconUUID('');
+    setProjectPhotoConfig(DEFAULT_PHOTO_CONFIG);
     setLocalProjectDirectory('');
     setCurrentActId('');
     setCurrentSceneId('');
@@ -7878,7 +7874,7 @@ export default function App() {
                     </div>
                     <div className={`p-4 rounded-lg font-mono text-[9px] h-48 overflow-auto border ${isDarkMode ? 'bg-[#8039FA]/5 border-[#8039FA]/10 text-[#8039FA]/70' : 'bg-gray-100 border-gray-200 text-[#18A6D4]'}`}>
                       <div className="mb-2 pb-2 border-b border-white/5 opacity-50 uppercase tracking-tighter">{t("ui.upgrade_preview_v")}{CURRENT_SCHEMA_VERSION})</div>
-                      <pre>{JSON.stringify(upgradeProject(upgradeData.original, upgradeData.version), (key, value) => {
+                      <pre>{JSON.stringify(upgradeData.upgraded, (key, value) => {
                     if (Array.isArray(value) && value.length > 2) return [value[0], `... (${value.length - 1} more items)`];
                     return value;
                   }, 2)}</pre>
@@ -12671,18 +12667,8 @@ function TargetRoutingModal({
   setProjectIBeacons: React.Dispatch<React.SetStateAction<IBeacon[]>>;
   projectIBeaconUUID: string;
   setProjectIBeaconUUID: React.Dispatch<React.SetStateAction<string>>;
-  projectPhotoConfig: {
-    capturePrioritization: 'Speed' | 'Balanced' | 'Quality';
-    jpegQuality: number;
-    resolutionWidth: number;
-    resolutionHeight: number;
-  };
-  setProjectPhotoConfig: React.Dispatch<React.SetStateAction<{
-    capturePrioritization: 'Speed' | 'Balanced' | 'Quality';
-    jpegQuality: number;
-    resolutionWidth: number;
-    resolutionHeight: number;
-  }>>;
+  projectPhotoConfig: PhotoConfig;
+  setProjectPhotoConfig: React.Dispatch<React.SetStateAction<PhotoConfig>>;
   isDarkMode: boolean;
   onClose: () => void;
   highlightedField?: string | null;

@@ -3,7 +3,40 @@ layout: layout.njk
 title: Release Notes
 ---
 
-### Version 1.264.0 (Latest)
+### Version 1.269.0 (Latest)
+- **Photo Settings Are Saved With the Project**: Capture prioritization, JPEG quality and photo resolution from the Target Routing setup are now written to exported and published files as `projectPhotoConfig`, and read back when a file is opened. Previously they were kept only in the browser's automatic backup, so they never reached a file, and opening a project kept the settings of whatever was open before.
+  - **Restore**: Restoring the automatic backup now restores its photo settings.
+  - **New and sample projects**: Starting a new project, loading the sample project, and returning to the welcome screen now reset photo settings to the defaults (Speed, 0.95, 1080 x 1080).
+  - **Older files**: Files exported before this version contain no photo settings and open with the defaults. A setting that is missing or unusable falls back to its default on its own, without affecting the others.
+  - No project schema change; `projectPhotoConfig` has been part of the schema since `26.05.26.05.05`.
+
+### Version 1.268.0
+- **Schema v26.12.24.06.19: Project ID and Asset Path Rules Enforced**: Published a new project schema that enforces two rules the previous version only described. `projectId` must contain at least one non-whitespace character, and every asset reference (project icon, act, scene and node images, background loops, node audio, captions and photo overlays, including their per-language maps) must be empty, `None`, a `data:` URI, or a path that includes its category folder. A bare filename such as `star.png` is now rejected. Node `displayImage`, which the editor has always exported, is now declared in the schema. No properties were added, removed or renamed.
+  - **Upgrade path**: Projects saved with schema `26.06.08.01.47` now show the upgrade dialog when opened. The upgrade assigns a new project ID when the stored one is blank and prefixes any bare asset filenames; a project that already follows both rules only has its schema version changed.
+  - **Sample project and docs**: `sample-data.json` and a new `26.12.24.06.19` snapshot carry the new schema version, and the JSON Schemas help page documents the asset path rule and the new version.
+  - **Tests**: The two schema checks left open in 1.266.0 now pass, with added checks for each asset field, the per-language maps, and that the schema accepts exactly the paths the editor exports unchanged.
+  - **Note for services that read project files**: Exports now carry `schemaVersion` `26.12.24.06.19`.
+
+### Version 1.267.0
+- **Project ID Is Kept When a Project Is Opened**: The editor now uses the project ID stored in a file. Previously the ID was never read from an opened or upgraded file, so the editor kept whatever ID the session started with, and publishing an opened project went out under an unrelated ID.
+  - **Open and restore**: Opening a file, upgrading an older file, and restoring the automatic backup all keep that project's ID. A file with no ID, or a blank one, is given a new ID.
+  - **Test exports**: A file exported to the Test target carries the `-test` suffix on its ID. Opening such a file now restores the production ID, so publishing it to Test again reaches the same test project instead of one ending in `-test-test`, and publishing it to Production reaches the production project.
+  - **New and sample projects**: Starting a new project, loading the sample project, and returning to the welcome screen now each assign a new project ID. Previously these reused the ID of whatever project was open before.
+  - No project schema change in this version.
+
+### Version 1.266.0
+- **Migration, Sample Data and Translation Fixes**: Fixed the defects documented by the test suite added in 1.265.0.
+  - **Project upgrades**: Legacy projects (1.0.0 to 1.2.0) tagged through `schemaVersion` are now upgraded instead of being returned unchanged, and a 0.8.0 project without a node list no longer crashes the upgrader. A file tagged with a schema version newer than the app is reported as unrecognized instead of being run through the oldest migrations. `upgradeProject` and `normalizeProjectPaths` no longer modify the project they are given, which previously rewrote per-language asset maps inside live editor state on export.
+  - **Upgrade preview**: The upgrade dialog now upgrades a file once and loads exactly what the preview shows. Previously the preview and the loaded project were produced by separate upgrade runs and showed different generated project IDs. A file that cannot be upgraded now opens the invalid-file dialog.
+  - **Sample project**: `sample-data.json` and its `26.06.08.01.47` snapshot now store the project icon and photo overlay under their category folders and include the project type, timezone, closed captioning, characters, feedback, photo and local directory settings.
+  - **Historical snapshots**: The `26.05.23.07.54` snapshot was a copy of the previous version; it now declares its own schema version and includes the Prelude act. The `26.05.24.18.01` snapshot contained a Photo node, a routing type introduced one version later; that node now uses Assign Node routing. Both snapshots now validate against their own schemas.
+  - **Translations**: Added the nine feedback and photo overlay strings missing from Arabic, and translated the feedback strings and the Project ID label in Spanish, Turkish, Hindi, French, Bengali, Portuguese, German, Japanese and Arabic, where they previously appeared in English. The locale JSON files and key list were resynced with the dictionary the app loads.
+  - No project schema change. Two schema checks remain open because closing them requires a new schema version: the schema still accepts an empty `projectId` and asset paths without a category folder.
+
+### Version 1.265.0
+- **Automated Test Suite for Migrations and Translations**: Added Vitest and 142 automated tests that run with `npm test` alongside the existing schema and locale checks. The tests exercise the project migration code (`detectSchemaVersion`, `upgradeProject`, `normalizeProjectPaths`), upgrade every published sample snapshot and validate the result against the current schema, and check the translation dictionary the app actually loads. Fifteen tests are marked as known defects (`it.fails`) and document existing problems without failing the run: legacy projects tagged through `schemaVersion` are not upgraded, a 0.8.0 project without a node list crashes the upgrader, the migration functions modify their input, Arabic is missing nine interface strings, several feedback strings are untranslated, the locale JSON files have drifted from `src/i18n.ts`, two historical snapshots do not match their own schemas, and the sample project still contains two unprefixed asset paths. No application behavior or project schema changed; the package lockfile was also brought back in sync so `npm ci` works on a clean checkout.
+
+### Version 1.264.0
 - **Demo Credentials Panel Removal**: Removed the decorative DEMO CREDENTIALS flow helper card from the Login Screen to finalize the transition to standard active login profiles.
 
 ### Version 1.263.0

@@ -245,11 +245,9 @@
               "audioFileLength": 10,
               "audioHold": 5000,
               "backgroundVolume": 100,
-              "routingType": "Photo",
+              "routingType": "Assign Node",
               "routingConfig": {
-                "photoUiPreview": "Both Cameras",
-                "photoCapture": "Back Camera",
-                "photoNextNodeId": "6"
+                "assignedNodeId": "6"
               }
             },
             {

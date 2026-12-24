@@ -4,6 +4,7 @@
   "description": "This sample project charts a narrative journey structure based on the classic template of the hero's journey. It guides travelers from their modest beginnings, through tests, allies, and enemies, to their final transformation. It showcases the core narrative branchings and target routing mechanisms of the engine.",
   "accessCode": "ADVENTURE123",
   "authors": "Jane Doe, John Smith, Alice Johnson. Audio Licenses: CC-BY-SA 4.0 (Ambient Soundscapes), VFX Licenses: Royalty-Free Standard Commercial License.",
+  "projectType": "Group",
   "acts": [
     {
       "id": "prelude",
@@ -268,7 +269,7 @@
                 "es-419": "Analizando el extraño artefacto que acabas de documentar..."
               },
               "displayRecentNodePhotoId": "5",
-              "photoOverlay": "yellow-poloroid-frame.png",
+              "photoOverlay": "overlays/yellow-poloroid-frame.png",
               "columnIndex": 4,
               "slotIndex": 0,
               "timecode": 0,
@@ -2516,12 +2517,24 @@
   ],
   "selectedActId": "act-1",
   "projectScheduleType": "User initiated",
+  "projectTimezone": "America/New_York",
   "projectSpecifiedTimes": [],
   "projectRecurringConfig": [],
   "projectLanguages": [
     "en-US",
     "es-419"
   ],
+  "projectCCEnabled": false,
+  "projectCharactersEnabled": true,
+  "projectCharacters": [
+    {
+      "id": "char_bot",
+      "name": "Bot",
+      "directory": "/public/characters/bot/"
+    }
+  ],
+  "projectSurveyUrl": "https://CleverAdventure.com/sample-survey",
+  "projectEnableVideoFeedback": true,
   "projectButtonStyling": {
     "bgHex": "#333333",
     "labelHex": "#FFFFFF",
@@ -2534,7 +2547,7 @@
     "fontSize": "14px",
     "textDecoration": "none"
   },
-  "projectIcon": "star.png",
+  "projectIcon": "icons/star.png",
   "interfaceColors": {
     "background": "#09090b",
     "highlights": "#00E5FF",
@@ -2583,6 +2596,13 @@
     }
   ],
   "projectIBeaconUUID": "E2C56DB5-DFFB-48D2-B060-D0F5A71096E0",
+  "projectPhotoConfig": {
+    "capturePrioritization": "Speed",
+    "jpegQuality": 0.95,
+    "resolutionWidth": 1080,
+    "resolutionHeight": 1080
+  },
+  "localProjectDirectory": "",
   "schemaVersion": "26.06.08.01.47",
   "version": "1.256.0",
   "exportedAt": "2026-06-08T01:56:05.950Z"

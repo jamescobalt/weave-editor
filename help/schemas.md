@@ -11,7 +11,7 @@ The root object of the exported JSON file.
 
 | Property | Type | Description |
 | :--- | :--- | :--- |
-| `projectId` | `string` | The immutable unique identifier for the project, used for publication sync. |
+| `projectId` | `string` | The immutable unique identifier for the project, used for publication sync. Must not be empty or blank. |
 | `projectName` | `string` | The name of the project. |
 | `description` | `string` | A brief synopsis of the experience. |
 | `accessCode` | `string` | Optional password/code for project access. |
@@ -26,6 +26,7 @@ The root object of the exported JSON file.
 | `projectCharacters` | `Character[]` | Configuration definitions for character identifiers, directories, and names. |
 | `projectSurveyUrl` | `string` | URL to a webview survey surface. |
 | `projectEnableVideoFeedback` | `boolean` | Flag to enable recording of post-experience video testimonials. |
+| `projectPhotoConfig` | `object` | Photo capture settings: `capturePrioritization` ('Speed', 'Balanced' or 'Quality'), `jpegQuality` (0 to 1), `resolutionWidth` and `resolutionHeight` in pixels. |
 | `interfaceColors` | `object` | Global theme configuration for the player UI. |
 | `localProjectDirectory` | `string` | OS path where the project files are stored locally. |
 | `projectTypography` | `object` | Default font families and weights for the project. |
@@ -40,7 +41,7 @@ Acts are the top-level narrative segments.
 | :--- | :--- | :--- |
 | `id` | `uuid` | Unique identifier for the act. |
 | `name` | `string` | Display name of the act. |
-| `displayImage` | `string` | Background image for act transitions. |
+| `displayImage` | `string` | Background image for act transitions. An asset path (see Asset Paths). |
 | `scenes` | `Scene[]` | Interactive scenes contained within this act. |
 
 ### Scene Schema
@@ -51,8 +52,8 @@ Scenes organize groups of narrative nodes and define the environmental context.
 | :--- | :--- | :--- |
 | `id` | `uuid` | Unique identifier for the scene. |
 | `name` | `string` | Display name of the scene. |
-| `displayImage` | `string` | Default background media (image/video). |
-| `backgroundLoop` | `string` | Ambient audio track for the scene. |
+| `displayImage` | `string` | Default background media (image/video). An asset path (see Asset Paths). |
+| `backgroundLoop` | `string` | Ambient audio track for the scene. An asset path (see Asset Paths). |
 | `fadeInEnabled` | `boolean` | Whether to fade in when entering the scene. |
 | `fadeOutEnabled` | `boolean` | Whether to fade out when leaving the scene. |
 | `nodes` | `Node[]` | The narrative steps within this scene. |
@@ -68,14 +69,26 @@ The fundamental narrative units that play audio and handle routing.
 | `code` | `string` | Short reference code (e.g., A1-01). |
 | `description` | `string` | Director's notes or scene description. |
 | `duration` | `number` | Total duration of the node in seconds. |
-| `audioFile` | `string` | Path to the default audio file. |
+| `audioFile` | `string` | Path to the default audio file. An asset path (see Asset Paths). |
 | `audioFileLength` | `number` | Length of the audio file in seconds. |
 | `audioHold` | `number` | Delay in ms after audio ends before routing. |
 | `backgroundVolume` | `number` | 0-100 scaling for background audio. |
 | `routingType` | `string` | 'Assign Node', 'Buttons', or 'Variable'. |
 | `routingConfig` | `object` | Type-specific configuration (e.g., button list). |
-| `audioFiles` | `object` | Localized audio file overrides (locale-key: path). |
-| `displayImages`| `object` | Localized image overrides. |
+| `audioFiles` | `object` | Localized audio file overrides (locale-key: asset path). |
+| `displayImage` | `string` | Default background media for the node. An asset path (see Asset Paths). |
+| `displayImages`| `object` | Localized image overrides (locale-key: asset path). |
+| `photoOverlay` | `string` | Graphic layered above the node's image or captured photo. An asset path (see Asset Paths). |
+
+### Asset Paths
+
+Every asset reference (`projectIcon`; `displayImage` and `displayImages` on acts, scenes and nodes; `backgroundLoop` and `backgroundLoops` on scenes; `audioFile`, `audioFiles`, `audioVttFile`, `audioVttFiles` and `photoOverlay` on nodes) must be one of the following. A bare filename such as `star.png` is rejected.
+
+| Value | Meaning |
+| :--- | :--- |
+| `""` or `"None"` | No asset. |
+| `folder/file` | A path that includes its category folder (e.g., `backgrounds/harbor.jpg`, `music/loop.wav`, `vocals/narrator.wav`, `icons/star.png`, `overlays/frame.png`). |
+| `data:...` | An inline data URI. |
 
 ### Interface Colors
 
@@ -106,7 +119,17 @@ Shared styles for all choice buttons in the experience.
 
 <details open>
 <summary>
-    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.06.08.01.47')">Schema v26.06.08.01.47 (Latest)</span>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.12.24.06.19')">Schema v26.12.24.06.19 (Latest)</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.12.24.06.19')" title="Preview JSON Schema">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+Tightened two rules the previous version described but did not enforce. `projectId` must contain at least one non-whitespace character, and every asset reference must be empty, `None`, a `data:` URI, or a path that includes its category folder; bare filenames are rejected. Node `displayImage`, which the editor has always exported, is now declared. No properties were added, removed or renamed. Upgrading assigns a new `projectId` to a project whose id is blank and prefixes any remaining bare filenames.
+</details>
+
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.06.08.01.47')">Schema v26.06.08.01.47</span>
     <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.06.08.01.47')" title="Preview JSON Schema">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>

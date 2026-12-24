@@ -1,8 +1,9 @@
 import { Node, NodeButton, InterfaceColors } from '../types';
+import { isUsableProjectId, newProjectId } from './projectIdentity';
 
-export type SchemaVersion = '26.06.08.01.47' | '26.06.06.23.37' | '26.06.03.05.15' | '26.06.03.02.50' | '26.05.29.23.56' | '26.05.28.04.15' | '26.05.26.11.17' | '26.05.26.05.05' | '26.05.24.18.01' | '26.05.23.07.54' | '26.05.22.04.10' | '26.05.20.05.26' | '26.05.20.05.15' | '26.05.20.03.34' | '26.05.19.05.15' | '26.05.19.03.45' | '26.05.18.05.42' | '2026.05.21' | '2026.05.19' | '2026.05.18' | '1.2.0' | '1.1.0' | '1.0.0' | '0.8.0' | 'unknown';
+export type SchemaVersion = '26.12.24.06.19' | '26.06.08.01.47' | '26.06.06.23.37' | '26.06.03.05.15' | '26.06.03.02.50' | '26.05.29.23.56' | '26.05.28.04.15' | '26.05.26.11.17' | '26.05.26.05.05' | '26.05.24.18.01' | '26.05.23.07.54' | '26.05.22.04.10' | '26.05.20.05.26' | '26.05.20.05.15' | '26.05.20.03.34' | '26.05.19.05.15' | '26.05.19.03.45' | '26.05.18.05.42' | '2026.05.21' | '2026.05.19' | '2026.05.18' | '1.2.0' | '1.1.0' | '1.0.0' | '0.8.0' | 'unknown';
 
-export const CURRENT_SCHEMA_VERSION: SchemaVersion = '26.06.08.01.47';
+export const CURRENT_SCHEMA_VERSION: SchemaVersion = '26.12.24.06.19';
 
 export interface ProjectBackup {
   projectId?: string;
@@ -47,6 +48,7 @@ export function detectSchemaVersion(data: any): SchemaVersion {
   
   const version = data.schemaVersion || data.version;
   
+  if (version === '26.12.24.06.19') return '26.12.24.06.19';
   if (version === '26.06.08.01.47') return '26.06.08.01.47';
   if (version === '26.06.06.23.37') return '26.06.06.23.37';
   if (version === '26.06.03.05.15') return '26.06.03.05.15';
@@ -71,6 +73,11 @@ export function detectSchemaVersion(data: any): SchemaVersion {
   if (version === '1.0.0') return '1.0.0';
   if (version === '0.8.0') return '0.8.0';
 
+  // A schemaVersion this app does not recognize means the file is newer than
+  // the app. Guessing a legacy version would run the oldest migrations over it.
+  // `version` is not checked: it also carries build stamps on untagged files.
+  if (data.schemaVersion) return 'unknown';
+
   // Heuristics for older versions if version tag is missing
   if (data.nodes && Array.isArray(data.nodes)) {
     const firstNode = data.nodes[0];
@@ -85,10 +92,16 @@ export function detectSchemaVersion(data: any): SchemaVersion {
 }
 
 export function upgradeProject(data: any, fromVersion: string): ProjectBackup {
-  let upgraded = { ...data };
+  // Work on a deep copy: the caller keeps the original file to show beside
+  // the upgrade preview, and several steps below write onto nested objects.
+  let upgraded = structuredClone(data);
+
+  // Tags up to 1.2.0 were written to either `version` or `schemaVersion`, so
+  // the legacy steps follow the detected version instead of reading one field.
+  let legacyVersion = fromVersion;
 
   // v0.x -> v0.8.0 (Ensure routingType exists)
-  if (fromVersion.startsWith('0.')) {
+  if (legacyVersion.startsWith('0.') && Array.isArray(upgraded.nodes)) {
      upgraded.nodes = upgraded.nodes.map((n: any) => ({
        ...n,
        routingType: n.routingType || 'Assign Node',
@@ -97,30 +110,30 @@ export function upgradeProject(data: any, fromVersion: string): ProjectBackup {
   }
 
   // v0.8.0 -> v1.0.0 (Add UI styling defaults)
-  if (fromVersion === '0.8.0' || fromVersion.startsWith('0.')) {
+  if (legacyVersion.startsWith('0.')) {
     upgraded.projectButtonStyling = upgraded.projectButtonStyling || {
       bgHex: '#00E5FF',
       labelHex: '#000000',
       borderRadius: 12,
       padding: '16px 24px'
     };
-    upgraded.version = '1.0.0';
+    legacyVersion = upgraded.version = '1.0.0';
   }
 
   // v1.0.0 -> v1.1.0 (Add interface colors and metadata persistence)
-  if (upgraded.version === '1.0.0') {
+  if (legacyVersion === '1.0.0') {
     upgraded.interfaceColors = upgraded.interfaceColors || {
       background: "#09090b",
       highlights: "#00E5FF",
       headings: "#FFFFFF",
       text: "#A1A1AA"
     };
-    upgraded.version = '1.1.0';
+    legacyVersion = upgraded.version = '1.1.0';
   }
 
   // v1.1.0 -> v1.2.0 (Localized Display Media and Button Labels)
-  if (upgraded.version === '1.1.0') {
-    upgraded.nodes = upgraded.nodes.map((n: any) => {
+  if (legacyVersion === '1.1.0') {
+    upgraded.nodes = (upgraded.nodes || []).map((n: any) => {
       const newNode = { ...n };
       // Initialize localized texts if they don't exist
       if (!newNode.titles) newNode.titles = { "en-US": n.title || "" };
@@ -138,11 +151,11 @@ export function upgradeProject(data: any, fromVersion: string): ProjectBackup {
       }
       return newNode;
     });
-    upgraded.version = '1.2.0';
+    legacyVersion = upgraded.version = '1.2.0';
   }
 
   // v1.2.0 -> 2026.05.18 (Nested structure: Nodes inside Scenes inside Acts)
-  if (upgraded.schemaVersion === '1.2.0' || upgraded.version === '1.2.0') {
+  if (legacyVersion === '1.2.0') {
     if (upgraded.nodes && upgraded.acts) {
       const flatNodes = [...upgraded.nodes];
       upgraded.acts = upgraded.acts.map((act: any) => ({
@@ -367,7 +380,7 @@ export function upgradeProject(data: any, fromVersion: string): ProjectBackup {
   // 26.06.03.05.15 -> 26.06.06.23.37 (Added projectId)
   if (upgraded.schemaVersion === '26.06.03.05.15') {
     if (!upgraded.projectId) {
-      upgraded.projectId = `project-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+      upgraded.projectId = newProjectId();
     }
     upgraded.schemaVersion = '26.06.06.23.37';
   }
@@ -378,6 +391,15 @@ export function upgradeProject(data: any, fromVersion: string): ProjectBackup {
     upgraded.schemaVersion = '26.06.08.01.47';
   }
 
+  // 26.06.08.01.47 -> 26.12.24.06.19 (Blank projectId and bare asset filenames are no longer valid)
+  if (upgraded.schemaVersion === '26.06.08.01.47') {
+    if (!isUsableProjectId(upgraded.projectId)) {
+      upgraded.projectId = newProjectId();
+    }
+    upgraded = normalizeProjectPaths(upgraded);
+    upgraded.schemaVersion = '26.12.24.06.19';
+  }
+
   if (upgraded.projectType === undefined) {
     upgraded.projectType = 'Group';
   }
@@ -386,106 +408,72 @@ export function upgradeProject(data: any, fromVersion: string): ProjectBackup {
   return normalizeProjectPaths(upgraded) as ProjectBackup;
 }
 
+const NARRATOR_RECORDINGS = ['dwc-narrator.wav', 'dwc-narrator-es.wav'];
+
+function prependPath(val: any, category: string) {
+  if (typeof val !== 'string') return val;
+  if (!val || val === 'None' || val.includes('/') || val.startsWith('data:')) return val;
+  let subDir = category === 'node-cc' ? 'vocals' : category;
+  if (category === 'node-audio') {
+    subDir = NARRATOR_RECORDINGS.includes(val) ? 'vocals' : 'music';
+  }
+  return `${subDir}/${val}`;
+}
+
+/** Prefixes every value of a per-language map, returning a new map. */
+function prependPaths(byLanguage: Record<string, string>, category: string) {
+  return Object.fromEntries(
+    Object.entries(byLanguage).map(([lang, val]) => [lang, prependPath(val, category)])
+  );
+}
+
+function normalizeNodePaths(node: any) {
+  const newNode = { ...node };
+  newNode.displayImage = prependPath(node.displayImage, 'backgrounds');
+  if (node.displayImages) newNode.displayImages = prependPaths(node.displayImages, 'backgrounds');
+  newNode.audioFile = prependPath(node.audioFile, 'node-audio');
+  if (node.audioFiles) newNode.audioFiles = prependPaths(node.audioFiles, 'node-audio');
+  newNode.audioVttFile = prependPath(node.audioVttFile, 'node-cc');
+  if (node.audioVttFiles) newNode.audioVttFiles = prependPaths(node.audioVttFiles, 'node-cc');
+  newNode.photoOverlay = prependPath(node.photoOverlay, 'overlays');
+  return newNode;
+}
+
+function normalizeScenePaths(scene: any) {
+  const newScene = { ...scene };
+  newScene.displayImage = prependPath(scene.displayImage, 'backgrounds');
+  if (scene.displayImages) newScene.displayImages = prependPaths(scene.displayImages, 'backgrounds');
+  newScene.backgroundLoop = prependPath(scene.backgroundLoop, 'music');
+  if (scene.backgroundLoops) newScene.backgroundLoops = prependPaths(scene.backgroundLoops, 'music');
+  if (scene.nodes) newScene.nodes = scene.nodes.map(normalizeNodePaths);
+  return newScene;
+}
+
+function normalizeActPaths(act: any) {
+  const newAct = { ...act };
+  newAct.displayImage = prependPath(act.displayImage, 'backgrounds');
+  if (act.displayImages) newAct.displayImages = prependPaths(act.displayImages, 'backgrounds');
+  if (act.scenes) newAct.scenes = act.scenes.map(normalizeScenePaths);
+  return newAct;
+}
+
+/**
+ * Returns a copy of the project with every bare asset filename prefixed by its
+ * category folder. The project passed in is not modified, so it is safe to call
+ * on live editor state.
+ */
 export function normalizeProjectPaths(data: any): any {
   if (!data || typeof data !== 'object') return data;
   const upgraded = { ...data };
 
-  const prependPath = (val?: string, category?: string) => {
-    if (!val || val === 'None' || val.includes('/') || val.startsWith('data:')) return val;
-    let subDir = category === 'node-cc' ? 'vocals' : category;
-    if (category === 'node-audio') {
-      const IS_VOCAL = val === 'dwc-narrator.wav' || val === 'dwc-narrator-es.wav';
-      subDir = IS_VOCAL ? 'vocals' : 'music';
-    }
-    return `${subDir}/${val}`;
-  };
-
   if (upgraded.projectIcon) {
     upgraded.projectIcon = prependPath(upgraded.projectIcon, 'icons');
   }
-
   if (upgraded.acts) {
-    upgraded.acts = upgraded.acts.map((act: any) => {
-      const newAct = { ...act };
-      newAct.displayImage = prependPath(act.displayImage, 'backgrounds');
-      if (newAct.displayImages) {
-        for (const lang of Object.keys(newAct.displayImages)) {
-          newAct.displayImages[lang] = prependPath(newAct.displayImages[lang], 'backgrounds');
-        }
-      }
-      
-      if (newAct.scenes) {
-        newAct.scenes = newAct.scenes.map((scene: any) => {
-          const newScene = { ...scene };
-          newScene.displayImage = prependPath(scene.displayImage, 'backgrounds');
-          if (newScene.displayImages) {
-            for (const lang of Object.keys(newScene.displayImages)) {
-              newScene.displayImages[lang] = prependPath(newScene.displayImages[lang], 'backgrounds');
-            }
-          }
-          newScene.backgroundLoop = prependPath(scene.backgroundLoop, 'music');
-          if (newScene.backgroundLoops) {
-            for (const lang of Object.keys(newScene.backgroundLoops)) {
-              newScene.backgroundLoops[lang] = prependPath(newScene.backgroundLoops[lang], 'music');
-            }
-          }
-          
-          if (newScene.nodes) {
-            newScene.nodes = newScene.nodes.map((node: any) => {
-              const newNode = { ...node };
-              newNode.displayImage = prependPath(node.displayImage, 'backgrounds');
-              if (newNode.displayImages) {
-                for (const lang of Object.keys(newNode.displayImages)) {
-                  newNode.displayImages[lang] = prependPath(newNode.displayImages[lang], 'backgrounds');
-                }
-              }
-              newNode.audioFile = prependPath(node.audioFile, 'node-audio');
-              if (newNode.audioFiles) {
-                for (const lang of Object.keys(newNode.audioFiles)) {
-                  newNode.audioFiles[lang] = prependPath(newNode.audioFiles[lang], 'node-audio');
-                }
-              }
-              newNode.audioVttFile = prependPath(node.audioVttFile, 'node-cc');
-              if (newNode.audioVttFiles) {
-                for (const lang of Object.keys(newNode.audioVttFiles)) {
-                  newNode.audioVttFiles[lang] = prependPath(newNode.audioVttFiles[lang], 'node-cc');
-                }
-              }
-              newNode.photoOverlay = prependPath(node.photoOverlay, 'overlays');
-              return newNode;
-            });
-          }
-          return newScene;
-        });
-      }
-      return newAct;
-    });
+    upgraded.acts = upgraded.acts.map(normalizeActPaths);
   }
-
   if (upgraded.nodes) {
-    upgraded.nodes = upgraded.nodes.map((node: any) => {
-      const newNode = { ...node };
-      newNode.displayImage = prependPath(node.displayImage, 'backgrounds');
-      if (newNode.displayImages) {
-        for (const lang of Object.keys(newNode.displayImages)) {
-          newNode.displayImages[lang] = prependPath(newNode.displayImages[lang], 'backgrounds');
-        }
-      }
-      newNode.audioFile = prependPath(node.audioFile, 'node-audio');
-      if (newNode.audioFiles) {
-        for (const lang of Object.keys(newNode.audioFiles)) {
-          newNode.audioFiles[lang] = prependPath(newNode.audioFiles[lang], 'node-audio');
-        }
-      }
-      newNode.audioVttFile = prependPath(node.audioVttFile, 'node-cc');
-      if (newNode.audioVttFiles) {
-        for (const lang of Object.keys(newNode.audioVttFiles)) {
-          newNode.audioVttFiles[lang] = prependPath(newNode.audioVttFiles[lang], 'node-cc');
-        }
-      }
-      newNode.photoOverlay = prependPath(node.photoOverlay, 'overlays');
-      return newNode;
-    });
+    upgraded.nodes = upgraded.nodes.map(normalizeNodePaths);
   }
 
   return upgraded;

@@ -22,6 +22,8 @@
   "settings.language",
   "settings.cloud",
   "settings.close",
+  "ui.admin",
+  "ui.logout",
   "ui.clear",
   "ui.custom_file_local",
   "ui.none",
