@@ -5,6 +5,17 @@
   "authors": "Jane Doe, John Smith, Alice Johnson. Audio Licenses: CC-BY-SA 4.0 (Ambient Soundscapes), VFX Licenses: Royalty-Free Standard Commercial License.",
   "acts": [
     {
+      "id": "prelude",
+      "name": "Prelude",
+      "scenes": [
+        {
+          "id": "scene-prelude-1",
+          "name": "Waiting Sequence",
+          "nodes": []
+        }
+      ]
+    },
+    {
       "id": "act-1",
       "name": "The Departure",
       "displayImage": "new-chapter.jpg",
@@ -758,7 +769,7 @@
     "subtitles": { "family": "Inter", "weight": "500" },
     "buttons": { "family": "Inter", "weight": "600" }
   },
-  "schemaVersion": "26.05.22.04.10",
+  "schemaVersion": "26.05.23.07.54",
   "version": "1.77.0",
   "exportedAt": "2026-05-20T05:26:00Z"
 }

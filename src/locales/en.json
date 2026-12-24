@@ -22,6 +22,8 @@
   "settings.language": "Interface Language",
   "settings.cloud": "Cloud Storage Settings (Coming Soon)",
   "settings.close": "Close",
+  "ui.admin": "Admin",
+  "ui.logout": "Logout",
   "ui.clear": "Clear",
   "ui.custom_file_local": "Custom File (Local)",
   "ui.none": "None",

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 
 export type Language = 'en' | 'es' | 'tr' | 'hi' | 'fr' | 'bn' | 'pt' | 'de' | 'ja' | 'ar';
 
-const translations: Record<Language, Record<string, string>> = {
+export const translations: Record<Language, Record<string, string>> = {
   en: {
   "welcome.sample": "Sample",
   "welcome.sample.desc": "Learn by experimenting with the Sample Project",
@@ -551,14 +551,14 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.run_workflow": "Ejecutar flujo de trabajo",
   "ui.end_of_workflow": "Fin del flujo de trabajo",
 
-  "ui.post_experience_feedback": "Post Experience Feedback",
-  "ui.survey_location": "Survey Location",
-  "ui.enable_video_feedback": "Enable Video Feedback",
-  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
-  "ui.please_share_thoughts": "Please share your thoughts!",
-  "ui.survey_btn": "Survey",
-  "ui.or": "or",
-  "ui.video_testimonial_btn": "Video Testimonial"
+  "ui.post_experience_feedback": "Comentarios posteriores a la experiencia",
+  "ui.survey_location": "Ubicación de la encuesta",
+  "ui.enable_video_feedback": "Habilitar comentarios en video",
+  "ui.please_share_thoughts_video": "Comparta su opinión sobre su experiencia en un video de 20 segundos.",
+  "ui.please_share_thoughts": "¡Comparta su opinión!",
+  "ui.survey_btn": "Encuesta",
+  "ui.or": "o",
+  "ui.video_testimonial_btn": "Testimonio en video"
 ,
   "ui.jump_outside_scene": "Saltar fuera de la escena",
   "ui.node": "Nodo:",
@@ -611,7 +611,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.background_volume": "Volumen de fondo",
   "ui.display_media": "Mostrar multimedia",
 
-  "ui.photo_overlay": "Photo Overlay"
+  "ui.photo_overlay": "Superposición de foto"
 ,
   "ui.fixed_assets": "Recursos fijos",
   "ui.recently_captured": "Capturado recientemente",
@@ -700,7 +700,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.unsaved_changes": "Cambios sin guardar",
   "ui.proceed_anyway": "Proceder de todos modos",
   "ui.project_name": "Nombre del proyecto",
-  "ui.project_id_immutable": "Project ID (Immutable)",
+  "ui.project_id_immutable": "ID del proyecto (inmutable)",
   "ui.enter_project_name": "Ingresar nombre...",
   "ui.access_code": "Código de acceso",
   "ui.required_code": "Código requerido...",
@@ -1002,14 +1002,14 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.run_workflow": "İş Akışını Çalıştır",
   "ui.end_of_workflow": "İş Akışının Sonu",
 
-  "ui.post_experience_feedback": "Post Experience Feedback",
-  "ui.survey_location": "Survey Location",
-  "ui.enable_video_feedback": "Enable Video Feedback",
-  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
-  "ui.please_share_thoughts": "Please share your thoughts!",
-  "ui.survey_btn": "Survey",
-  "ui.or": "or",
-  "ui.video_testimonial_btn": "Video Testimonial",
+  "ui.post_experience_feedback": "Deneyim Sonrası Geri Bildirim",
+  "ui.survey_location": "Anket Konumu",
+  "ui.enable_video_feedback": "Video Geri Bildirimini Etkinleştir",
+  "ui.please_share_thoughts_video": "Lütfen deneyiminizle ilgili düşüncelerinizi 20 saniyelik bir videoda paylaşın.",
+  "ui.please_share_thoughts": "Lütfen düşüncelerinizi paylaşın!",
+  "ui.survey_btn": "Anket",
+  "ui.or": "veya",
+  "ui.video_testimonial_btn": "Video Yorumu",
   "ui.jump_outside_scene": "Sahne Dışına Atla",
   "ui.node": "Düğüm:",
   "ui.starts_from_first_no": "İlk düğümden başlar",
@@ -1061,7 +1061,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.background_volume": "Arka Plan Ses Seviyesi",
   "ui.display_media": "Medya Görüntüle",
 
-  "ui.photo_overlay": "Photo Overlay",
+  "ui.photo_overlay": "Fotoğraf Kaplaması",
   "ui.fixed_assets": "Sabit Kaynaklar",
   "ui.recently_captured": "Son Yakalananlar",
   "ui.select_prior_photo_n": "Önceki Fotoğraf Düğümünü Seç",
@@ -1150,7 +1150,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.unsaved_changes": "Kaydedilmemiş Değişiklikler",
   "ui.proceed_anyway": "Yine de devam et",
   "ui.project_name": "Proje Adı",
-  "ui.project_id_immutable": "Project ID (Immutable)",
+  "ui.project_id_immutable": "Proje Kimliği (Değiştirilemez)",
   "ui.enter_project_name": "Proje adını girin...",
   "ui.access_code": "Erişim Kodu",
   "ui.required_code": "Gerekli kod...",
@@ -1451,14 +1451,14 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.run_workflow": "वर्कफ़्लो चलाएँ",
   "ui.end_of_workflow": "वर्कफ़्लो का अंत",
 
-  "ui.post_experience_feedback": "Post Experience Feedback",
-  "ui.survey_location": "Survey Location",
-  "ui.enable_video_feedback": "Enable Video Feedback",
-  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
-  "ui.please_share_thoughts": "Please share your thoughts!",
-  "ui.survey_btn": "Survey",
-  "ui.or": "or",
-  "ui.video_testimonial_btn": "Video Testimonial"
+  "ui.post_experience_feedback": "अनुभव के बाद की प्रतिक्रिया",
+  "ui.survey_location": "सर्वेक्षण का स्थान",
+  "ui.enable_video_feedback": "वीडियो प्रतिक्रिया सक्षम करें",
+  "ui.please_share_thoughts_video": "कृपया 20 सेकंड के वीडियो में अपने अनुभव के बारे में अपने विचार साझा करें।",
+  "ui.please_share_thoughts": "कृपया अपने विचार साझा करें!",
+  "ui.survey_btn": "सर्वेक्षण",
+  "ui.or": "या",
+  "ui.video_testimonial_btn": "वीडियो प्रशंसापत्र"
 ,
   "ui.jump_outside_scene": "दृश्य के बाहर कूदें",
   "ui.node": "नोड:",
@@ -1511,7 +1511,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.background_volume": "पृष्ठभूमि की आवाज़",
   "ui.display_media": "मीडिया दिखाएं",
 
-  "ui.photo_overlay": "Photo Overlay"
+  "ui.photo_overlay": "फ़ोटो ओवरले"
 ,
   "ui.fixed_assets": "स्थिर संपत्ति",
   "ui.recently_captured": "हाल ही में कैप्चर किए गए",
@@ -1601,7 +1601,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.unsaved_changes": "असंरक्षित परिवर्तन",
   "ui.proceed_anyway": "वैसे भी आगे बढ़ें",
   "ui.project_name": "प्रोजेक्ट का नाम",
-  "ui.project_id_immutable": "Project ID (Immutable)",
+  "ui.project_id_immutable": "प्रोजेक्ट आईडी (अपरिवर्तनीय)",
   "ui.enter_project_name": "प्रोजेक्ट का नाम दर्ज करें...",
   "ui.access_code": "पहुंच कोड",
   "ui.required_code": "आवश्यक कोड...",
@@ -1902,14 +1902,14 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.run_workflow": "Exécuter le flux de travail",
   "ui.end_of_workflow": "Fin du flux de travail",
 
-  "ui.post_experience_feedback": "Post Experience Feedback",
-  "ui.survey_location": "Survey Location",
-  "ui.enable_video_feedback": "Enable Video Feedback",
-  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
-  "ui.please_share_thoughts": "Please share your thoughts!",
-  "ui.survey_btn": "Survey",
-  "ui.or": "or",
-  "ui.video_testimonial_btn": "Video Testimonial"
+  "ui.post_experience_feedback": "Commentaires après l'expérience",
+  "ui.survey_location": "Emplacement du sondage",
+  "ui.enable_video_feedback": "Activer les commentaires vidéo",
+  "ui.please_share_thoughts_video": "Partagez vos impressions sur votre expérience dans une vidéo de 20 secondes.",
+  "ui.please_share_thoughts": "Partagez vos impressions !",
+  "ui.survey_btn": "Sondage",
+  "ui.or": "ou",
+  "ui.video_testimonial_btn": "Témoignage vidéo"
 ,
   "ui.jump_outside_scene": "Sortir de la scène",
   "ui.node": "Nœud :",
@@ -1962,7 +1962,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.background_volume": "Volume de fond",
   "ui.display_media": "Afficher les médias",
 
-  "ui.photo_overlay": "Photo Overlay"
+  "ui.photo_overlay": "Superposition photo"
 ,
   "ui.fixed_assets": "Actifs fixes",
   "ui.recently_captured": "Récemment capturé",
@@ -2052,7 +2052,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.unsaved_changes": "Modifications non enregistrées",
   "ui.proceed_anyway": "Continuer quand même",
   "ui.project_name": "Nom du projet",
-  "ui.project_id_immutable": "Project ID (Immutable)",
+  "ui.project_id_immutable": "ID du projet (immuable)",
   "ui.enter_project_name": "Entrez le nom du projet...",
   "ui.access_code": "Code d'accès",
   "ui.required_code": "Code requis...",
@@ -2353,14 +2353,14 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.run_workflow": "ওয়ার্কফ্লো চালান",
   "ui.end_of_workflow": "ওয়ার্কফ্লোর সমাপ্তি",
 
-  "ui.post_experience_feedback": "Post Experience Feedback",
-  "ui.survey_location": "Survey Location",
-  "ui.enable_video_feedback": "Enable Video Feedback",
-  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
-  "ui.please_share_thoughts": "Please share your thoughts!",
-  "ui.survey_btn": "Survey",
-  "ui.or": "or",
-  "ui.video_testimonial_btn": "Video Testimonial"
+  "ui.post_experience_feedback": "অভিজ্ঞতা-পরবর্তী মতামত",
+  "ui.survey_location": "সমীক্ষার অবস্থান",
+  "ui.enable_video_feedback": "ভিডিও মতামত সক্ষম করুন",
+  "ui.please_share_thoughts_video": "অনুগ্রহ করে 20 সেকেন্ডের একটি ভিডিওতে আপনার অভিজ্ঞতা সম্পর্কে আপনার মতামত জানান।",
+  "ui.please_share_thoughts": "অনুগ্রহ করে আপনার মতামত জানান!",
+  "ui.survey_btn": "সমীক্ষা",
+  "ui.or": "অথবা",
+  "ui.video_testimonial_btn": "ভিডিও প্রশংসাপত্র"
 ,
   "ui.jump_outside_scene": "দৃশ্যের বাইরে যান",
   "ui.node": "নোড:",
@@ -2413,7 +2413,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.background_volume": "ব্যাকগ্রাউন্ড ভলিউম",
   "ui.display_media": "ডিসপ্লে মিডিয়া",
 
-  "ui.photo_overlay": "Photo Overlay"
+  "ui.photo_overlay": "ফটো ওভারলে"
 ,
   "ui.fixed_assets": "ফিক্সড অ্যাসেট",
   "ui.recently_captured": "সম্প্রতি ক্যাপচার করা",
@@ -2503,7 +2503,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.unsaved_changes": "অসংরক্ষিত পরিবর্তন",
   "ui.proceed_anyway": "তবুও এগিয়ে যান",
   "ui.project_name": "প্রজেক্টের নাম",
-  "ui.project_id_immutable": "Project ID (Immutable)",
+  "ui.project_id_immutable": "প্রজেক্ট আইডি (অপরিবর্তনীয়)",
   "ui.enter_project_name": "প্রজেক্টের নাম লিখুন...",
   "ui.access_code": "অ্যাক্সেস কোড",
   "ui.required_code": "প্রয়োজনীয় কোড...",
@@ -2804,14 +2804,14 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.run_workflow": "Executar Fluxo de Trabalho",
   "ui.end_of_workflow": "Fim do Fluxo de Trabalho",
 
-  "ui.post_experience_feedback": "Post Experience Feedback",
-  "ui.survey_location": "Survey Location",
-  "ui.enable_video_feedback": "Enable Video Feedback",
-  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
-  "ui.please_share_thoughts": "Please share your thoughts!",
-  "ui.survey_btn": "Survey",
-  "ui.or": "or",
-  "ui.video_testimonial_btn": "Video Testimonial"
+  "ui.post_experience_feedback": "Feedback pós-experiência",
+  "ui.survey_location": "Local da pesquisa",
+  "ui.enable_video_feedback": "Ativar feedback em vídeo",
+  "ui.please_share_thoughts_video": "Compartilhe sua opinião sobre a sua experiência em um vídeo de 20 segundos.",
+  "ui.please_share_thoughts": "Compartilhe sua opinião!",
+  "ui.survey_btn": "Pesquisa",
+  "ui.or": "ou",
+  "ui.video_testimonial_btn": "Depoimento em vídeo"
 ,
   "ui.jump_outside_scene": "Pular para Fora da Cena",
   "ui.node": "Nó:",
@@ -2864,7 +2864,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.background_volume": "Volume de Fundo",
   "ui.display_media": "Exibir Mídia",
 
-  "ui.photo_overlay": "Photo Overlay"
+  "ui.photo_overlay": "Sobreposição de foto"
 ,
   "ui.fixed_assets": "Ativos Fixos",
   "ui.recently_captured": "Capturado Recentemente",
@@ -2954,7 +2954,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.unsaved_changes": "Alterações Não Salvas",
   "ui.proceed_anyway": "Continuar mesmo assim",
   "ui.project_name": "Nome do Projeto",
-  "ui.project_id_immutable": "Project ID (Immutable)",
+  "ui.project_id_immutable": "ID do projeto (imutável)",
   "ui.enter_project_name": "Digite o nome do projeto...",
   "ui.access_code": "Código de Acesso",
   "ui.required_code": "Código necessário...",
@@ -3255,14 +3255,14 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.run_workflow": "Workflow ausführen",
   "ui.end_of_workflow": "Ende des Workflows",
 
-  "ui.post_experience_feedback": "Post Experience Feedback",
-  "ui.survey_location": "Survey Location",
-  "ui.enable_video_feedback": "Enable Video Feedback",
-  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
-  "ui.please_share_thoughts": "Please share your thoughts!",
-  "ui.survey_btn": "Survey",
-  "ui.or": "or",
-  "ui.video_testimonial_btn": "Video Testimonial"
+  "ui.post_experience_feedback": "Feedback nach dem Erlebnis",
+  "ui.survey_location": "Adresse der Umfrage",
+  "ui.enable_video_feedback": "Video-Feedback aktivieren",
+  "ui.please_share_thoughts_video": "Teilen Sie Ihre Eindrücke von Ihrem Erlebnis in einem 20-sekündigen Video.",
+  "ui.please_share_thoughts": "Teilen Sie Ihre Eindrücke!",
+  "ui.survey_btn": "Umfrage",
+  "ui.or": "oder",
+  "ui.video_testimonial_btn": "Video-Erfahrungsbericht"
 ,
   "ui.jump_outside_scene": "Außerhalb der Szene springen",
   "ui.node": "Knoten:",
@@ -3315,7 +3315,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.background_volume": "Hintergrundlautstärke",
   "ui.display_media": "Anzeigemedien",
 
-  "ui.photo_overlay": "Photo Overlay"
+  "ui.photo_overlay": "Foto-Overlay"
 ,
   "ui.fixed_assets": "Feste Assets",
   "ui.recently_captured": "Kürzlich aufgenommen",
@@ -3405,7 +3405,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.unsaved_changes": "Ungespeicherte Änderungen",
   "ui.proceed_anyway": "Trotzdem fortfahren",
   "ui.project_name": "Projektname",
-  "ui.project_id_immutable": "Project ID (Immutable)",
+  "ui.project_id_immutable": "Projekt-ID (unveränderlich)",
   "ui.enter_project_name": "Projektname eingeben...",
   "ui.access_code": "Zugangscode",
   "ui.required_code": "Erforderlicher Code...",
@@ -3706,14 +3706,14 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.run_workflow": "ワークフローを実行",
   "ui.end_of_workflow": "ワークフロー終了",
 
-  "ui.post_experience_feedback": "Post Experience Feedback",
-  "ui.survey_location": "Survey Location",
-  "ui.enable_video_feedback": "Enable Video Feedback",
-  "ui.please_share_thoughts_video": "Please share your thoughts on your experience in a 20 second video.",
-  "ui.please_share_thoughts": "Please share your thoughts!",
-  "ui.survey_btn": "Survey",
-  "ui.or": "or",
-  "ui.video_testimonial_btn": "Video Testimonial"
+  "ui.post_experience_feedback": "体験後のフィードバック",
+  "ui.survey_location": "アンケートの場所",
+  "ui.enable_video_feedback": "動画フィードバックを有効にする",
+  "ui.please_share_thoughts_video": "20秒の動画で体験のご感想をお聞かせください。",
+  "ui.please_share_thoughts": "ご感想をお聞かせください！",
+  "ui.survey_btn": "アンケート",
+  "ui.or": "または",
+  "ui.video_testimonial_btn": "動画での感想"
 ,
   "ui.jump_outside_scene": "シーン外へジャンプ",
   "ui.node": "ノード:",
@@ -3766,7 +3766,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.background_volume": "背景音量",
   "ui.display_media": "表示メディア",
 
-  "ui.photo_overlay": "Photo Overlay"
+  "ui.photo_overlay": "写真オーバーレイ"
 ,
   "ui.fixed_assets": "固定アセット",
   "ui.recently_captured": "最近撮影したもの",
@@ -3856,7 +3856,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.unsaved_changes": "未保存の変更",
   "ui.proceed_anyway": "とにかく続行",
   "ui.project_name": "プロジェクト名",
-  "ui.project_id_immutable": "Project ID (Immutable)",
+  "ui.project_id_immutable": "プロジェクトID（変更不可）",
   "ui.enter_project_name": "プロジェクト名を入力...",
   "ui.access_code": "アクセスコード",
   "ui.required_code": "必須コード...",
@@ -4156,6 +4156,14 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.paste_node": "لصق عقدة",
   "ui.run_workflow": "تشغيل سير العمل",
   "ui.end_of_workflow": "نهاية",
+  "ui.post_experience_feedback": "ملاحظات ما بعد التجربة",
+  "ui.survey_location": "موقع الاستبيان",
+  "ui.enable_video_feedback": "تفعيل ملاحظات الفيديو",
+  "ui.please_share_thoughts_video": "يرجى مشاركة رأيك في تجربتك في فيديو مدته 20 ثانية.",
+  "ui.please_share_thoughts": "يرجى مشاركة رأيك!",
+  "ui.survey_btn": "استبيان",
+  "ui.or": "أو",
+  "ui.video_testimonial_btn": "شهادة بالفيديو",
   "ui.jump_outside_scene": "القفز خارج المشهد",
   "ui.node": "عقدة",
   "ui.starts_from_first_no": "يبدأ من العقدة الأولى",
@@ -4206,6 +4214,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.pause_after_ms": "إيقاف مؤقت بعد (ملي ثانية)",
   "ui.background_volume": "مستوى صوت الخلفية",
   "ui.display_media": "عرض الوسائط",
+  "ui.photo_overlay": "تراكب الصورة",
   "ui.fixed_assets": "أصول ثابتة",
   "ui.recently_captured": "ملتقطة مؤخراً",
   "ui.select_prior_photo_n": "اختر عقدة الصورة السابقة",
@@ -4294,7 +4303,7 @@ const translations: Record<Language, Record<string, string>> = {
   "ui.unsaved_changes": "تغييرات غير محفوظة",
   "ui.proceed_anyway": "المتابعة على أي حال",
   "ui.project_name": "اسم المشروع",
-  "ui.project_id_immutable": "Project ID (Immutable)",
+  "ui.project_id_immutable": "معرّف المشروع (غير قابل للتغيير)",
   "ui.enter_project_name": "أدخل اسم المشروع...",
   "ui.access_code": "رمز الوصول",
   "ui.required_code": "الرمز المطلوب...",

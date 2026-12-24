@@ -1,7 +1,7 @@
 {
   "name": "react-example",
   "private": true,
-  "version": "1.264.0",
+  "version": "1.269.0",
   "type": "module",
   "scripts": {
     "dev": "eleventy --watch & vite --port=3000 --host=0.0.0.0",
@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "test": "node scripts/test-schema.js"
+    "test": "node scripts/test-schema.js && vitest run"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.1.5",
@@ -44,6 +44,7 @@
     "ts-morph": "^28.0.0",
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
-    "vite": "^6.2.3"
+    "vite": "^6.2.3",
+    "vitest": "^5.1.2"
   }
 }
