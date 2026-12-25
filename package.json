@@ -1,7 +1,7 @@
 {
   "name": "react-example",
   "private": true,
-  "version": "1.269.0",
+  "version": "1.270.0",
   "type": "module",
   "scripts": {
     "dev": "eleventy --watch & vite --port=3000 --host=0.0.0.0",

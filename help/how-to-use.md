@@ -56,6 +56,11 @@ Nodes are the fundamental interactive moments of your shared adventure.
 - **Possibilities**: Upload and assign audio tracks to nodes. Utilize varying layers (voice-over, environment, effects) that build tension and guide guests’ attention to specific physical objects or each other.
 - **Limitations**: Weave optimizes audio delivery, but ensure your files are cleanly edited and volume-balanced before importing for best results in field tests.
 
+#### Using Your Own Media
+- **Why it exists**: Browsers do not tell the editor where a file on your computer is stored, so it can only read your media from a folder you choose.
+- **Possibilities**: Choose the folder under **Project Settings → Media Folder**, or directly in any file field. Its audio, images, videos and captions, including those in subfolders, then appear in the file lists, play in the preview and are uploaded when you publish. Audio lengths are measured for you.
+- **Limitations**: The folder is chosen once per project and browser. Your browser may ask you to allow access again after a restart, and Firefox and Safari ask you to choose the folder again after every reload.
+
 ### 4. Dynamic Interaction: Routing and Variables
 
 Engagement requires agency. You can craft paths that react to guests' choices.
@@ -83,6 +88,11 @@ Engagement requires agency. You can craft paths that react to guests' choices.
 - **Why it exists**: Experiences must be felt to be understood.
 - **Possibilities**: Use the built-in preview to rehearse the narrative flow, test variable conditions, and confirm audio timing.
 - **Limitations**: The desktop preview simulates the flow. Always run a dress rehearsal in the actual physical venue to verify timing, walking distances, and audio clarity.
+
+#### Publishing
+- **Why it exists**: Sends your project and its media to the Production or Test platform.
+- **Possibilities**: Uploads are retried when the connection drops. If some files still do not arrive, they are listed and you can send just those again.
+- **Limitations**: **Wipe & Replace** clears all files in the bucket before uploading. The editor asks you to confirm, and tells you first if any of your files can't be read.
 
 ### Keyboard Shortcuts Reference
 

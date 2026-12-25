@@ -316,6 +316,11 @@
 </thead>
 <tbody>
 <tr>
+<td style="text-align:left"><code>projectId</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">The immutable unique identifier for the project, used for publication sync. Must not be empty or blank.</td>
+</tr>
+<tr>
 <td style="text-align:left"><code>projectName</code></td>
 <td style="text-align:left"><code>string</code></td>
 <td style="text-align:left">The name of the project.</td>
@@ -376,6 +381,21 @@
 <td style="text-align:left">Configuration definitions for character identifiers, directories, and names.</td>
 </tr>
 <tr>
+<td style="text-align:left"><code>projectSurveyUrl</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">URL to a webview survey surface.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>projectEnableVideoFeedback</code></td>
+<td style="text-align:left"><code>boolean</code></td>
+<td style="text-align:left">Flag to enable recording of post-experience video testimonials.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>projectPhotoConfig</code></td>
+<td style="text-align:left"><code>object</code></td>
+<td style="text-align:left">Photo capture settings: <code>capturePrioritization</code> ('Speed', 'Balanced' or 'Quality'), <code>jpegQuality</code> (0 to 1), <code>resolutionWidth</code> and <code>resolutionHeight</code> in pixels.</td>
+</tr>
+<tr>
 <td style="text-align:left"><code>interfaceColors</code></td>
 <td style="text-align:left"><code>object</code></td>
 <td style="text-align:left">Global theme configuration for the player UI.</td>
@@ -426,7 +446,7 @@
 <tr>
 <td style="text-align:left"><code>displayImage</code></td>
 <td style="text-align:left"><code>string</code></td>
-<td style="text-align:left">Background image for act transitions.</td>
+<td style="text-align:left">Background image for act transitions. An asset path (see Asset Paths).</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>scenes</code></td>
@@ -459,12 +479,12 @@
 <tr>
 <td style="text-align:left"><code>displayImage</code></td>
 <td style="text-align:left"><code>string</code></td>
-<td style="text-align:left">Default background media (image/video).</td>
+<td style="text-align:left">Default background media (image/video). An asset path (see Asset Paths).</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>backgroundLoop</code></td>
 <td style="text-align:left"><code>string</code></td>
-<td style="text-align:left">Ambient audio track for the scene.</td>
+<td style="text-align:left">Ambient audio track for the scene. An asset path (see Asset Paths).</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>fadeInEnabled</code></td>
@@ -522,7 +542,7 @@
 <tr>
 <td style="text-align:left"><code>audioFile</code></td>
 <td style="text-align:left"><code>string</code></td>
-<td style="text-align:left">Path to the default audio file.</td>
+<td style="text-align:left">Path to the default audio file. An asset path (see Asset Paths).</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>audioFileLength</code></td>
@@ -552,12 +572,46 @@
 <tr>
 <td style="text-align:left"><code>audioFiles</code></td>
 <td style="text-align:left"><code>object</code></td>
-<td style="text-align:left">Localized audio file overrides (locale-key: path).</td>
+<td style="text-align:left">Localized audio file overrides (locale-key: asset path).</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>displayImage</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">Default background media for the node. An asset path (see Asset Paths).</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>displayImages</code></td>
 <td style="text-align:left"><code>object</code></td>
-<td style="text-align:left">Localized image overrides.</td>
+<td style="text-align:left">Localized image overrides (locale-key: asset path).</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>photoOverlay</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">Graphic layered above the node's image or captured photo. An asset path (see Asset Paths).</td>
+</tr>
+</tbody>
+</table>
+<h3>Asset Paths</h3>
+<p>Every asset reference (<code>projectIcon</code>; <code>displayImage</code> and <code>displayImages</code> on acts, scenes and nodes; <code>backgroundLoop</code> and <code>backgroundLoops</code> on scenes; <code>audioFile</code>, <code>audioFiles</code>, <code>audioVttFile</code>, <code>audioVttFiles</code> and <code>photoOverlay</code> on nodes) must be one of the following. A bare filename such as <code>star.png</code> is rejected.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Value</th>
+<th style="text-align:left">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>&quot;&quot;</code> or <code>&quot;None&quot;</code></td>
+<td style="text-align:left">No asset.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>folder/file</code></td>
+<td style="text-align:left">A path that includes its category folder (e.g., <code>backgrounds/harbor.jpg</code>, <code>music/loop.wav</code>, <code>vocals/narrator.wav</code>, <code>icons/star.png</code>, <code>overlays/frame.png</code>).</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>data:...</code></td>
+<td style="text-align:left">An inline data URI.</td>
 </tr>
 </tbody>
 </table>
@@ -645,7 +699,61 @@
 <h3>Version History</h3>
 <details open>
 <summary>
-    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.28.04.15')">Schema v26.05.28.04.15 (Latest)</span>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.12.24.06.19')">Schema v26.12.24.06.19 (Latest)</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.12.24.06.19')" title="Preview JSON Schema">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+Tightened two rules the previous version described but did not enforce. `projectId` must contain at least one non-whitespace character, and every asset reference must be empty, `None`, a `data:` URI, or a path that includes its category folder; bare filenames are rejected. Node `displayImage`, which the editor has always exported, is now declared. No properties were added, removed or renamed. Upgrading assigns a new `projectId` to a project whose id is blank and prefixes any remaining bare filenames.
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.06.08.01.47')">Schema v26.06.08.01.47</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.06.08.01.47')" title="Preview JSON Schema">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+Standardized all asset references with category-prefixed relative paths. Both built-in assets and local custom files now carry their folder mappings (e.g., `music/`, `backgrounds/`) directly in their path properties to ensure safe recursive multipart directory resolution on the server.
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.06.06.23.37')">Schema v26.06.06.23.37</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.06.06.23.37')" title="Preview JSON Schema">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+Introduced `projectId` key to uniquely and immutably identify projects for reliable network synchronization.
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.06.03.05.15')">Schema v26.06.03.05.15</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.06.03.05.15')" title="Preview JSON Schema">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+Introduced `photoOverlay` configuration option under Node `displayImage` capabilities. It allows placing a graphical semi-transparent mask (e.g., photo frame or visual graphic like polaroids) layered directly above dynamically previewed background mediums or Recently Captured photo surfaces.
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.06.03.02.50')">Schema v26.06.03.02.50</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.06.03.02.50')" title="Preview JSON Schema">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+Introduced `projectSurveyUrl` and `projectEnableVideoFeedback` attributes to standardize Post Experience Feedback.
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.29.23.56')">Schema v26.05.29.23.56</span>
+    <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.05.29.23.56')" title="Preview JSON Schema">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+</summary>
+Introduced `projectCharactersEnabled` and `projectCharacters` to define cast assets for VTT cue visual display.
+</details>
+<details>
+<summary>
+    <span style="cursor: pointer;" onclick="event.stopPropagation(); showPreview('26.05.28.04.15')">Schema v26.05.28.04.15</span>
     <button class="preview-trigger" onclick="event.stopPropagation(); event.preventDefault(); showPreview('26.05.28.04.15')" title="Preview JSON Schema">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>

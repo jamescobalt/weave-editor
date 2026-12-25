@@ -303,7 +303,209 @@
 
     <main>
         <h1>Release Notes</h1>
-        <h3>Version 1.230.0 (Latest)</h3>
+        <h3>Version 1.270.0 (Latest)</h3>
+<ul>
+<li><strong>Your Work Is Kept</strong>: Fixed several ways in which edits could be lost or changed without being noticed.
+<ul>
+<li><strong>Moving nodes</strong>: Dragging a node, or cutting and pasting it, no longer resets the routing of other nodes. Only routes that the move really breaks are cleared, and buttons keep their labels, colors and sounds. Deleting a node, scene or act also clears the routes that led to it.</li>
+<li><strong>Undo</strong>: Undo and redo now cover the whole project, including project settings, appearance, target routing, and acts and scenes. An edit that ends with a click on the canvas can be undone, undo while typing no longer reverts unrelated changes, and undo no longer brings back a project that was open before.</li>
+<li><strong>Restore</strong>: Nodes added after a restore or a reload get their own IDs. Previously they could share one with an existing node. Projects that already contain repeated IDs are repaired when opened.</li>
+<li><strong>New and opened projects</strong>: The survey link, video feedback and timezone of the previous project no longer carry over.</li>
+<li><strong>Backup</strong>: Before a project that was never exported is replaced, the editor asks, also after a reload. If the browser cannot store the backup, a warning offers to export the project. If the editor stops unexpectedly, the backup can be downloaded.</li>
+</ul>
+</li>
+<li><strong>Media Folder</strong>: Your own audio, images, videos and captions are now read from a folder on your computer, chosen in Project Settings or in any file field. They play in the preview and are uploaded when publishing. Previously the editor stored only the name of a chosen file. This replaces the Local Project Directory setting, which had no effect.</li>
+<li><strong>Audio Lengths</strong>: The length of a chosen audio file is measured. Previously your own files counted as 15 seconds, and the listed lengths of the music samples were wrong. Existing nodes keep their length until their file is chosen again or a media folder is chosen.</li>
+<li><strong>Publishing</strong>: Wipe &amp; Replace now asks for confirmation and checks that every file can be read before anything is cleared. Uploads are retried, and a publish in which files are missing is reported as incomplete, with a list of the files and a way to send only those again. Button sounds are now uploaded too.</li>
+<li><strong>Interface Language</strong>: The language of the editor can be chosen again in the user menu, and the choice is remembered. The setting had been removed by accident.</li>
+<li><strong>Preview</strong>: The countdown, progress bar and captions now include the pause before the audio and use the length in the preview language. A choice takes effect when its node ends, also when it leads to the next scene. Routes to nodes in other scenes are followed, a scene without a first node ends the preview, and scheduled runs start with the first act in every project. Nodes with several buttons and no choice always continue with the first linked button.</li>
+<li><strong>Editing Fixes</strong>: Delete removes the node that is shown in the inspector. Next Scene can be selected where it is the only option. A chosen file goes to the field and language it was chosen for, and local caption files can be chosen. Project Issues reports routes to nodes, geofences, beacons and barcodes that no longer exist.</li>
+<li><strong>Security</strong>: Test accounts are no longer part of published builds of the editor, sign-in details and access codes are no longer written to the browser console, and file names in a project file can no longer run code.</li>
+<li><strong>Development</strong>: Added React types, strict type checking, a browser test suite (<code>npm run test:e2e</code>) and automatic checks for every pull request.</li>
+<li>No project schema change in this version.</li>
+</ul>
+<h3>Version 1.269.0</h3>
+<ul>
+<li><strong>Photo Settings Are Saved With the Project</strong>: Capture prioritization, JPEG quality and photo resolution from the Target Routing setup are now written to exported and published files as <code>projectPhotoConfig</code>, and read back when a file is opened. Previously they were kept only in the browser's automatic backup, so they never reached a file, and opening a project kept the settings of whatever was open before.
+<ul>
+<li><strong>Restore</strong>: Restoring the automatic backup now restores its photo settings.</li>
+<li><strong>New and sample projects</strong>: Starting a new project, loading the sample project, and returning to the welcome screen now reset photo settings to the defaults (Speed, 0.95, 1080 x 1080).</li>
+<li><strong>Older files</strong>: Files exported before this version contain no photo settings and open with the defaults. A setting that is missing or unusable falls back to its default on its own, without affecting the others.</li>
+<li>No project schema change; <code>projectPhotoConfig</code> has been part of the schema since <code>26.05.26.05.05</code>.</li>
+</ul>
+</li>
+</ul>
+<h3>Version 1.268.0</h3>
+<ul>
+<li><strong>Schema v26.12.24.06.19: Project ID and Asset Path Rules Enforced</strong>: Published a new project schema that enforces two rules the previous version only described. <code>projectId</code> must contain at least one non-whitespace character, and every asset reference (project icon, act, scene and node images, background loops, node audio, captions and photo overlays, including their per-language maps) must be empty, <code>None</code>, a <code>data:</code> URI, or a path that includes its category folder. A bare filename such as <code>star.png</code> is now rejected. Node <code>displayImage</code>, which the editor has always exported, is now declared in the schema. No properties were added, removed or renamed.
+<ul>
+<li><strong>Upgrade path</strong>: Projects saved with schema <code>26.06.08.01.47</code> now show the upgrade dialog when opened. The upgrade assigns a new project ID when the stored one is blank and prefixes any bare asset filenames; a project that already follows both rules only has its schema version changed.</li>
+<li><strong>Sample project and docs</strong>: <code>sample-data.json</code> and a new <code>26.12.24.06.19</code> snapshot carry the new schema version, and the JSON Schemas help page documents the asset path rule and the new version.</li>
+<li><strong>Tests</strong>: The two schema checks left open in 1.266.0 now pass, with added checks for each asset field, the per-language maps, and that the schema accepts exactly the paths the editor exports unchanged.</li>
+<li><strong>Note for services that read project files</strong>: Exports now carry <code>schemaVersion</code> <code>26.12.24.06.19</code>.</li>
+</ul>
+</li>
+</ul>
+<h3>Version 1.267.0</h3>
+<ul>
+<li><strong>Project ID Is Kept When a Project Is Opened</strong>: The editor now uses the project ID stored in a file. Previously the ID was never read from an opened or upgraded file, so the editor kept whatever ID the session started with, and publishing an opened project went out under an unrelated ID.
+<ul>
+<li><strong>Open and restore</strong>: Opening a file, upgrading an older file, and restoring the automatic backup all keep that project's ID. A file with no ID, or a blank one, is given a new ID.</li>
+<li><strong>Test exports</strong>: A file exported to the Test target carries the <code>-test</code> suffix on its ID. Opening such a file now restores the production ID, so publishing it to Test again reaches the same test project instead of one ending in <code>-test-test</code>, and publishing it to Production reaches the production project.</li>
+<li><strong>New and sample projects</strong>: Starting a new project, loading the sample project, and returning to the welcome screen now each assign a new project ID. Previously these reused the ID of whatever project was open before.</li>
+<li>No project schema change in this version.</li>
+</ul>
+</li>
+</ul>
+<h3>Version 1.266.0</h3>
+<ul>
+<li><strong>Migration, Sample Data and Translation Fixes</strong>: Fixed the defects documented by the test suite added in 1.265.0.
+<ul>
+<li><strong>Project upgrades</strong>: Legacy projects (1.0.0 to 1.2.0) tagged through <code>schemaVersion</code> are now upgraded instead of being returned unchanged, and a 0.8.0 project without a node list no longer crashes the upgrader. A file tagged with a schema version newer than the app is reported as unrecognized instead of being run through the oldest migrations. <code>upgradeProject</code> and <code>normalizeProjectPaths</code> no longer modify the project they are given, which previously rewrote per-language asset maps inside live editor state on export.</li>
+<li><strong>Upgrade preview</strong>: The upgrade dialog now upgrades a file once and loads exactly what the preview shows. Previously the preview and the loaded project were produced by separate upgrade runs and showed different generated project IDs. A file that cannot be upgraded now opens the invalid-file dialog.</li>
+<li><strong>Sample project</strong>: <code>sample-data.json</code> and its <code>26.06.08.01.47</code> snapshot now store the project icon and photo overlay under their category folders and include the project type, timezone, closed captioning, characters, feedback, photo and local directory settings.</li>
+<li><strong>Historical snapshots</strong>: The <code>26.05.23.07.54</code> snapshot was a copy of the previous version; it now declares its own schema version and includes the Prelude act. The <code>26.05.24.18.01</code> snapshot contained a Photo node, a routing type introduced one version later; that node now uses Assign Node routing. Both snapshots now validate against their own schemas.</li>
+<li><strong>Translations</strong>: Added the nine feedback and photo overlay strings missing from Arabic, and translated the feedback strings and the Project ID label in Spanish, Turkish, Hindi, French, Bengali, Portuguese, German, Japanese and Arabic, where they previously appeared in English. The locale JSON files and key list were resynced with the dictionary the app loads.</li>
+<li>No project schema change. Two schema checks remain open because closing them requires a new schema version: the schema still accepts an empty <code>projectId</code> and asset paths without a category folder.</li>
+</ul>
+</li>
+</ul>
+<h3>Version 1.265.0</h3>
+<ul>
+<li><strong>Automated Test Suite for Migrations and Translations</strong>: Added Vitest and 142 automated tests that run with <code>npm test</code> alongside the existing schema and locale checks. The tests exercise the project migration code (<code>detectSchemaVersion</code>, <code>upgradeProject</code>, <code>normalizeProjectPaths</code>), upgrade every published sample snapshot and validate the result against the current schema, and check the translation dictionary the app actually loads. Fifteen tests are marked as known defects (<code>it.fails</code>) and document existing problems without failing the run: legacy projects tagged through <code>schemaVersion</code> are not upgraded, a 0.8.0 project without a node list crashes the upgrader, the migration functions modify their input, Arabic is missing nine interface strings, several feedback strings are untranslated, the locale JSON files have drifted from <code>src/i18n.ts</code>, two historical snapshots do not match their own schemas, and the sample project still contains two unprefixed asset paths. No application behavior or project schema changed; the package lockfile was also brought back in sync so <code>npm ci</code> works on a clean checkout.</li>
+</ul>
+<h3>Version 1.264.0</h3>
+<ul>
+<li><strong>Demo Credentials Panel Removal</strong>: Removed the decorative DEMO CREDENTIALS flow helper card from the Login Screen to finalize the transition to standard active login profiles.</li>
+</ul>
+<h3>Version 1.263.0</h3>
+<ul>
+<li><strong>Centralized Admin Subdomain Migration</strong>: Successfully migrated the application from <code>admin.weave.cleveradventure.com</code> to a unified parent domain space at <code>admin.cleveradventure.com</code>. Re-pointed all backend service pathways (including SSO magic links, API authentication exchanges, reverse proxy integrations, and upload endpoints) yielding unified support across sister applications.</li>
+</ul>
+<h3>Version 1.262.0</h3>
+<ul>
+<li><strong>Admin SSO Integration</strong>: Replaced the static Admin portal navigation link with a direct single sign-on (SSO) generator. The application now requests a one-time magic login URL from the backend utilizing the user's active session token, allowing seamless traversal into the Clever Adventure admin space without redundant authentication challenges.</li>
+</ul>
+<h3>Version 1.261.0</h3>
+<ul>
+<li><strong>Automatic Dual-Sync (Export to Disk on Web Publish)</strong>: Restored automatic local disk project exports when executing a Web publishing action (&quot;Production&quot; or &quot;Test&quot;). Previously, publishing to the web bypassed the simultaneous creation of the backup JSON file on the local file system. This restoration ensures complete, redundant project security by generating a fresh matching local file backup automatically upon every online synchronization round-trip.</li>
+</ul>
+<h3>Version 1.260.0</h3>
+<ul>
+<li><strong>Unreadable App Asset Intercept &amp; Warning Pipeline</strong>: Integrated proactive text/html content validation inside the streaming media fetch pipeline. During project publishing, if an asset is missing or inaccessible (causing the development server or local server to yield a mock 200 OK HTML fallback page instead of real binary data), the uploader intercepts it, prevents corrupt files from being created on S3, and records a warning of skipped assets to show to the user at the completion of the sync.</li>
+</ul>
+<h3>Version 1.259.0</h3>
+<ul>
+<li><strong>Recursive Nested Asset Path Standardization</strong>: Fixed Weave's schema migrator to correctly traverse and prepend folder paths to media files inside nested scene nodes (such as node display images and audio files). Additionally, integrated an automatic asset path normalizer that cleans and standardizes any un-prefixed values during both project loading/import structures and project packaging/export. This guarantees that all assets (including built-in sample library selections like <code>ace-card.jpg</code> and <code>skyrocket.png</code>) consistently reference their relative category mappings (e.g., <code>backgrounds/ace-card.jpg</code> and <code>icons/skyrocket.png</code>) in exported JSON bundles.</li>
+</ul>
+<h3>Version 1.258.0</h3>
+<ul>
+<li><strong>Built-In Reverse Proxy Integration</strong>: Added a server proxy definition to the sandbox development environment (<code>vite.config.ts</code>) mapping <code>/api/desktop/*</code> requests. Patched <code>handleExport</code> endpoints in the application to leverage proxy-relative routing when executing in iframe/sandbox views (such as AI Studio). This fully resolves CORS-related <code>Failed to fetch</code> connection blockages during publishing and file upload tasks.</li>
+</ul>
+<h3>Version 1.257.0</h3>
+<ul>
+<li><strong>Schema Migration and Verification Bugfix</strong>: Patched standard file validation by registering the newly introduced relative path schema identifier (<code>26.06.08.01.47</code>) in the <code>detectSchemaVersion</code> helper block. This prevents imported Weave projects that use the latest category-prefix paths from throwing a generic &quot;Invalid File Format&quot; validation error, enabling seamless cross-version upgrading and opening workflows.</li>
+</ul>
+<h3>Version 1.256.0</h3>
+<ul>
+<li><strong>Relative Media Pathing &amp; Upload Synchronization Schema Update</strong>: Updated the internal application schema and component trees to natively ingest and persist fully qualified, category-relative file paths. In order to properly structure published media directories and prevent catastrophic S3 asset overwrites (e.g., differentiating identically named files across bot directories and scenes), the export format cleanly stores folder mappings (e.g. <code>music/funky-loop.wav</code>). Updated <code>&lt;SmartFilePicker&gt;</code> component logic strips visual paths natively, preserving a clean editing UI for the user.</li>
+</ul>
+<h3>Version 1.255.0</h3>
+<ul>
+<li><strong>Asset Upload Synchronization API</strong>: Completed the publishing workflow by mapping all project-associated local and library media references (images, audio overlays, background loops, closed captioning VTT files, etc.) to the multipart file manifest endpoint. Implemented a reliable fetch-and-ship recursive pipeline that traverses the project schema, gathers binary blobs via the virtual disk architecture, and sequentially pushes them to S3 alongside detailed live progress status bars and warnings.</li>
+</ul>
+<h3>Version 1.254.0</h3>
+<ul>
+<li><strong>Safe Test Target Project Isolation</strong>: Modified project synchronization for the Weave Cloud deployment portal. When publishing a build under the 'Test' option, the payload's <code>projectId</code> is dynamically appended with <code>&quot;-test&quot;</code> on-the-fly. This isolates draft payloads and prevents accidental overrides of precious live production assets, all while maintaining intact, unmodified local project metadata schemas on disk.</li>
+</ul>
+<h3>Version 1.253.0</h3>
+<ul>
+<li><strong>Simplified Manifest Synchronization Payload</strong>: Streamlined the dynamic publishing workflow for the <code>sync-manifest</code> API endpoint. Instead of wrapping base64 payload strings and metadata within intermediate nested collections, the actual project configuration JSON is transmitted directly as-is, mimicking local disk exports for clean, lightweight, and efficient remote synchronizations.</li>
+</ul>
+<h3>Version 1.252.0</h3>
+<ul>
+<li><strong>Immutable Project ID Serialization</strong>: Added an immutable <code>projectId</code> property generated on project creation that uniquely identifies the project schema independent of its access code. This identifier is reliably bound to cross-cloud synchronization payloads and surfaced read-only in the Project Settings interface for auditing. Schema definitions for v26.06.06.23.37 reflect this property alongside updated documentation.</li>
+</ul>
+<h3>Version 1.251.0</h3>
+<ul>
+<li><strong>Robust Authentication API Key Mapping</strong>: Extensively updated user session serialization to securely bind user access tokens under any response field name configuration (e.g., parsing <code>.apiKey</code>, <code>.token</code> direct at Root, or nested inside <code>.user</code> attributes). This guarantees the target API endpoint correctly authorized synchronization operations with Weave Cloud.</li>
+<li><strong>Polished Asynchronous Synchronization &amp; Error Alerts</strong>: Integrated real-time synchronization tracking directly into the Publish dialog. Users are presented with a gorgeous animated visual progress loader, success feedback banners, and elegant, localized custom error dialogues in any selected language in cases of request issues, such as 401 (Unauthorized) errors or network disruptions, preventing native alert dependency blockers.</li>
+</ul>
+<h3>Version 1.250.0</h3>
+<ul>
+<li><strong>Manifest Synchronization Logging</strong>: Added comprehensive diagnostic logging for the cloud payload publishing workflow. The complete JSON payload sent to the <code>sync-manifest</code> API is now logged to the browser console when publishing to Test or Production environments, significantly aiding in remote debugging and diagnostic efforts related to deployment propagation.</li>
+</ul>
+<h3>Version 1.249.0</h3>
+<ul>
+<li><strong>Account Configuration Cleanup</strong>: Removed the discrete user settings modal as environment configuration, access tokens, and localization preferences are now globally managed and seamlessly transported through the core authenticated payload context.</li>
+</ul>
+<h3>Version 1.248.0</h3>
+<ul>
+<li><strong>Environment Publishing</strong>: Implemented local and cloud payload deployment workflow based on environment selection. The client now securely exports JSON snapshots of active projects and automatically syncs files directly with internal infrastructure using the <code>sync-manifest</code> API upon proceeding via the publishing modal. Tested environment suffixes (<code>-test</code>) have also been implemented for local output consistency.</li>
+</ul>
+<h3>Version 1.247.0</h3>
+<ul>
+<li><strong>User Menu Hover Persistence</strong>: Implemented a non-blocking hover timeout mechanism to prevent the user menu from flickering or closing prematurely when traversing the cursor from the avatar trigger to the menu container, ensuring a smoother interactive experience.</li>
+</ul>
+<h3>Version 1.246.0</h3>
+<ul>
+<li><strong>Auth Payload Debug Logging</strong>: Added browser console troubleshooting logger displaying the full response payload returned by the <code>/api/desktop/authorize</code> endpoint during successful authentication attempts.</li>
+<li><strong>Header Cleanup</strong>: Optimized header layout by removing the vertical divider and its associated whitespace previously situated between the Run/Language split button and the User Avatar menu, creating a cleaner and more streamlined navigation aesthetic.</li>
+</ul>
+<h3>Version 1.244.0</h3>
+<ul>
+<li><strong>Robust Avatar Parsing &amp; Multi-Language Support</strong>: Extended profile avatar Url resolution on the Editor client, implementing multiple robust fallback fields (<code>avatarUrl</code>, <code>avatar_url</code>, <code>avatar</code>) to properly extract and display remote admin dashboard avatars. Configured seamless dictionary keys (<code>ui.admin</code> and <code>ui.logout</code>) in all supported localization languages (English, Spanish, Turkish, Hindi, French, Bengali, Portuguese, German, Japanese, Arabic) to maintain a translation-native user profile dropdown interface.</li>
+</ul>
+<h3>Version 1.242.0</h3>
+<ul>
+<li><strong>Polished User Menu &amp; Avatar Selection</strong>: Added a vertical divider after the Run/Language split button and integrated a dynamic user profile avatar component using <code>avatarUrl</code> or name initials under fallback conditions. Integrated a responsive popover menu, enabled on hover-state, presenting the user's full name, email, role, and organization name, followed by safe links to the administrative console and an option for secure user logout. Removed the previous static logout button in its stead.</li>
+</ul>
+<h3>Version 1.241.0</h3>
+<ul>
+<li><strong>Temporary Password Enforcement</strong>: The editor now enforces mandatory password setup via the <code>/api/users/change-password</code> endpoint. If an initial authorization payload flags <code>user.isPasswordTemporary</code> as true, the login flow correctly suspends and gates the user through the password requirements schema overlay, ensuring strict system security controls before continuing to the app.</li>
+</ul>
+<h3>Version 1.240.0</h3>
+<ul>
+<li><strong>Live API Integration</strong>: Integrated the authorization endpoint (<code>/api/desktop/authorize</code>) to validate user credentials against the remote service. Extracted user data, roles, organization status, and license information are now stored securely in the local session state payload. Future secure requests will leverage the <code>apiKey</code> for token validation. Upgraded the Publish modal so that users with the <code>Designer</code> role or organizations in <code>Preparation</code> status are prevented from publishing to the 'Production' target.</li>
+</ul>
+<h3>Version 1.239.0</h3>
+<ul>
+<li><strong>Secure Authentication &amp; Password Setup</strong>: Implemented a modern, high-contrast User Login Screen that gates the editor area when no active session exists. Enabled simulated user database storage using SHA-256 secure encryption. Built an interactive Password Requirements reset modal to prompt users logging in with temporary credentials (such as newly provisioned accounts) to create a robust permanent password adhering to strict character requirements, showing live feedback next to met and unmatched checklist items with intuitive checks and crosses.</li>
+</ul>
+<h3>Version 1.238.0</h3>
+<ul>
+<li><strong>Image Compositing</strong>: Introduced &quot;Photo Overlay&quot; capabilities to dynamically construct complex visuals in the Mobile Preview. By leveraging this feature from the Display Media tab (available when 'Recently Captured' routing is active), creators can easily select structured <code>.png</code> overlays (such as Polaroid frames) to seamlessly integrate and position seamlessly atop variable image assets or recently captured physical surfaces. Output correctly handles responsive resizing via auto container scaling masks.</li>
+</ul>
+<h3>Version 1.237.0</h3>
+<ul>
+<li><strong>Refined Feedback Layout Navigation</strong>: Streamlined the layout of multi-choice feedback views by removing the extra Go Back navigation header from sub-view frames, aligning strictly with visual minimalism and requested layout.</li>
+</ul>
+<h3>Version 1.236.0</h3>
+<ul>
+<li><strong>Interactive Multi-Choice Feedback Hub</strong>: Resolved an issue where enabling both &quot;Video Feedback&quot; and a &quot;Survey Location&quot; would prevent either action from rendering embedded visual components correctly. Choosing to view the Survey now neatly opens the external survey inside a seamless embedded modal page, while selecting the Video option transitions to an immersive, native video-recording placeholder. Users can easily navigate between both alternatives using a polished, multi-lingual &quot;Go Back&quot; interaction flow.</li>
+</ul>
+<h3>Version 1.235.0</h3>
+<ul>
+<li><strong>Persistent Feedback Surface</strong>: Fixed an edge case where the Mobile Preview automatically closed precisely when reaching the end of the workflow, preventing the presentation of the Post Experience Feedback survey. The preview applet now remains persistently open at the conclusion of the experience when feedback is enabled, requiring creators to stop the preview manually utilizing the IDE controls precisely as intended.</li>
+</ul>
+<h3>Version 1.234.0</h3>
+<ul>
+<li><strong>Post Experience Feedback</strong>: Added a new settings module to collect user feedback after workflow completion. When the active node path resolves to an end, the mobile preview screen renders configurable Post Experience Feedback interactions. Options included allow creators to toggle between prompting users to take an external Webview survey or record a direct video testimonial upon experience culmination.</li>
+</ul>
+<h3>Version 1.233.0</h3>
+<ul>
+<li><strong>Robust Audio Debouncing</strong>: Implemented a global window-level time-based debounce lock (1500ms) for the Welcome Screen audio ident. This safely prevents the &quot;double playback&quot; echo effect caused by event bubbling overlaps (e.g., clicking triggering both app logic and autoplay fallback handlers simultaneously), while guaranteeing execution state stability across Hot Module Replacements.</li>
+</ul>
+<h3>Version 1.232.0</h3>
+<ul>
+<li><strong>Startup Audio Double Play Fix</strong>: Fixed an issue where the welcome audio could play twice in modern React development environments caused by component unmount/remount in StrictMode. Leveraged a page-level global state variable to ensure welcome audio plays exactly once.</li>
+<li><strong>Electron Audio Playback Support</strong>: Resolved a filesystem structure resolution issue where absolute-pathed media assets (e.g. leading with <code>/</code>) resolved to OS-level system roots under the <code>file://</code> protocol. Transformed both the Welcome Audio player and general media utilities to resolve paths relative to the application's local execution folder, enabling full, flawless audio support in standalone desktop Electron setups.</li>
+</ul>
+<h3>Version 1.231.0</h3>
+<ul>
+<li><strong>Multilingual Help Documentation Restoration</strong>: Re-generated and synchronized the complete localized document suites (including index, user tutorials, specifications, and release notes) for French, Hindi, Japanese, Portuguese, and Turkish, completing 100% native documentation coverage across all 9 supported languages.</li>
+</ul>
+<h3>Version 1.230.0</h3>
 <ul>
 <li><strong>Reconstruction and Restoration of the Help Microsite</strong>: Fully reconstructed and restored all localized pages for the Weave Help Microsite across all nine global languages (Arabic, Bengali, German, Spanish, French, Hindi, Japanese, Portuguese, and Turkish).</li>
 </ul>

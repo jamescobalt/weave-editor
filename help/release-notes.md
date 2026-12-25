@@ -3,7 +3,24 @@ layout: layout.njk
 title: Release Notes
 ---
 
-### Version 1.269.0 (Latest)
+### Version 1.270.0 (Latest)
+- **Your Work Is Kept**: Fixed several ways in which edits could be lost or changed without being noticed.
+  - **Moving nodes**: Dragging a node, or cutting and pasting it, no longer resets the routing of other nodes. Only routes that the move really breaks are cleared, and buttons keep their labels, colors and sounds. Deleting a node, scene or act also clears the routes that led to it.
+  - **Undo**: Undo and redo now cover the whole project, including project settings, appearance, target routing, and acts and scenes. An edit that ends with a click on the canvas can be undone, undo while typing no longer reverts unrelated changes, and undo no longer brings back a project that was open before.
+  - **Restore**: Nodes added after a restore or a reload get their own IDs. Previously they could share one with an existing node. Projects that already contain repeated IDs are repaired when opened.
+  - **New and opened projects**: The survey link, video feedback and timezone of the previous project no longer carry over.
+  - **Backup**: Before a project that was never exported is replaced, the editor asks, also after a reload. If the browser cannot store the backup, a warning offers to export the project. If the editor stops unexpectedly, the backup can be downloaded.
+- **Media Folder**: Your own audio, images, videos and captions are now read from a folder on your computer, chosen in Project Settings or in any file field. They play in the preview and are uploaded when publishing. Previously the editor stored only the name of a chosen file. This replaces the Local Project Directory setting, which had no effect.
+- **Audio Lengths**: The length of a chosen audio file is measured. Previously your own files counted as 15 seconds, and the listed lengths of the music samples were wrong. Existing nodes keep their length until their file is chosen again or a media folder is chosen.
+- **Publishing**: Wipe & Replace now asks for confirmation and checks that every file can be read before anything is cleared. Uploads are retried, and a publish in which files are missing is reported as incomplete, with a list of the files and a way to send only those again. Button sounds are now uploaded too.
+- **Interface Language**: The language of the editor can be chosen again in the user menu, and the choice is remembered. The setting had been removed by accident.
+- **Preview**: The countdown, progress bar and captions now include the pause before the audio and use the length in the preview language. A choice takes effect when its node ends, also when it leads to the next scene. Routes to nodes in other scenes are followed, a scene without a first node ends the preview, and scheduled runs start with the first act in every project. Nodes with several buttons and no choice always continue with the first linked button.
+- **Editing Fixes**: Delete removes the node that is shown in the inspector. Next Scene can be selected where it is the only option. A chosen file goes to the field and language it was chosen for, and local caption files can be chosen. Project Issues reports routes to nodes, geofences, beacons and barcodes that no longer exist.
+- **Security**: Test accounts are no longer part of published builds of the editor, sign-in details and access codes are no longer written to the browser console, and file names in a project file can no longer run code.
+- **Development**: Added React types, strict type checking, a browser test suite (`npm run test:e2e`) and automatic checks for every pull request.
+- No project schema change in this version.
+
+### Version 1.269.0
 - **Photo Settings Are Saved With the Project**: Capture prioritization, JPEG quality and photo resolution from the Target Routing setup are now written to exported and published files as `projectPhotoConfig`, and read back when a file is opened. Previously they were kept only in the browser's automatic backup, so they never reached a file, and opening a project kept the settings of whatever was open before.
   - **Restore**: Restoring the automatic backup now restores its photo settings.
   - **New and sample projects**: Starting a new project, loading the sample project, and returning to the welcome screen now reset photo settings to the defaults (Speed, 0.95, 1080 x 1080).
