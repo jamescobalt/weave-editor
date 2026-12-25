@@ -137,3 +137,19 @@ export const withDuration = (node: Node): Node => ({
   ...node,
   duration: (node.audioPauseBefore || 0) / 1000 + (node.audioFileLength || 0) + (node.audioHold || 0) / 1000,
 });
+
+/** Sets the length, in seconds, of every use of `file` in a node. */
+export function withAudioLength(node: Node, file: string, seconds: number): Node {
+  const differs = (length?: number) => Math.abs((length ?? 0) - seconds) > 0.05;
+  const languages = Object.keys(node.audioFiles ?? {})
+    .filter((language) => node.audioFiles![language] === file && differs(node.audioFileLengths?.[language]));
+  const isDefault = node.audioFile === file && differs(node.audioFileLength);
+  if (languages.length === 0 && !isDefault) return node;
+  return withDuration({
+    ...node,
+    ...(isDefault && { audioFileLength: seconds }),
+    ...(languages.length > 0 && {
+      audioFileLengths: { ...node.audioFileLengths, ...Object.fromEntries(languages.map((language) => [language, seconds])) },
+    }),
+  });
+}

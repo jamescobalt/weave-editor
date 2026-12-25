@@ -149,3 +149,24 @@ export const exportProject = async (page: Page): Promise<any> => {
 
 export const allNodes = (file: any): any[] =>
   file.acts.flatMap((act: any) => act.scenes.flatMap((scene: any) => scene.nodes ?? []));
+
+/** A node for a small test project; steps and slots count from 1 and 0, as on screen. */
+export const node = (id: string, step: number, slot: number, rest = {}) => ({
+  id, sceneId: 'scene-1-1', code: id, title: `Card ${id}`, description: 'x', columnIndex: step - 1, slotIndex: slot,
+  timecode: 0, duration: 0, status: 'IDLE', audioFile: 'None', audioFileLength: 0, audioHold: 0, backgroundVolume: 100,
+  routingType: 'Assign Node', routingConfig: {}, ...rest,
+});
+/** A Group project with one scene and, unless given, no languages. */
+export const project = (nodes: any[], rest = {}) => {
+  const file = sampleFile();
+  return {
+    ...file, projectId: 'project-b', projectName: 'Project B', projectLanguages: [], projectSurveyUrl: '', projectEnableVideoFeedback: false, selectedActId: 'act-1',
+    acts: [{ id: 'act-1', name: 'Act', scenes: [{ id: 'scene-1-1', name: 'Scene', nodes }] }], ...rest,
+  };
+};
+export const open = async (page: Page, file: unknown, firstCard = 'Card 1') => {
+  await page.goto('/');
+  await openFile(page, file);
+  await expect(card(page, firstCard)).toBeVisible();
+  await welcomeGone(page);
+};

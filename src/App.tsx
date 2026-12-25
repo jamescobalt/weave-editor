@@ -12,16 +12,8 @@ if (WaveAudioPlayerElement && WaveAudioPlayerElement.prototype) {
       if (!srcUrl) return;
 
       // 1. Ensure the URL exists and is not an HTML page (like a 404/500 custom HTML document)
-      const res = await fetch(srcUrl, {
-        method: 'HEAD'
-      }).catch(() => null);
-      if (!res || !res.ok) {
+      if (!(await isMediaReachable(srcUrl))) {
         console.warn(`[WaveAudioPlayer Patch] Skipped loading missing/invalid audio asset: ${srcUrl}`);
-        return;
-      }
-      const contentType = res.headers.get('content-type') || '';
-      if (contentType.includes('text/html')) {
-        console.warn(`[WaveAudioPlayer Patch] Audio URL returned an HTML page instead of media: ${srcUrl}`);
         return;
       }
 
@@ -99,10 +91,17 @@ import { detectSchemaVersion, upgradeProject, normalizeProjectPaths, SchemaVersi
 import { projectIdForTarget } from './lib/projectIdentity';
 import { PhotoConfig } from './lib/photoConfig';
 import { emptyProject, newProject, projectFromData, removeAct, removeScene, resolveSelection, ProjectState, RecurringRule, ScheduleType, SpecifiedTime } from './lib/project';
-import { clearRoutesBrokenByMove, insertStep, insertingStepBreaksRoutes, moveNodes, nextNodeId, openSlot, removeNodes, rerouteCopies, withDuration } from './lib/canvas';
+import { clearRoutesBrokenByMove, insertStep, insertingStepBreaksRoutes, moveNodes, nextNodeId, openSlot, removeNodes, rerouteCopies, withAudioLength, withDuration } from './lib/canvas';
 import { hasUsableRouting, RoutingContext } from './lib/routing';
 import { isSessionActive, markSessionActive, readBackup, writeBackup } from './lib/backup';
 import { useProject } from './lib/useProject';
+import { collectAssets, publishProject, uploadAssets, FailedFile, PublishProgress, PublishResult } from './lib/publish';
+import { getMediaUrl, isMediaReachable, measureDuration, MUSIC_SAMPLE_FILES, readAsset, SFX_SAMPLE_FILES, VOCAL_SAMPLE_FILES } from './lib/media';
+import { localFile, openLocalMedia, rescanLocalFolder, unlockLocalFolder, useLocalMedia } from './lib/localMedia';
+import { nextStep, nodeTiming, startNodeOf } from './lib/playback';
+import LocalMediaPanel from './components/LocalMediaPanel';
+import PublishModal from './components/PublishModal';
+import SmartFilePicker from './components/SmartFilePicker';
 /** Project files name their media freely, so a name must not be able to end the attribute it is put in. */
 const escapeAttribute = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const WaveAudioPlayer = React.memo(({
@@ -131,26 +130,15 @@ const WaveAudioPlayer = React.memo(({
       setIsValid(false);
       return;
     }
-    fetch(src, {
-      method: 'HEAD'
-    }).then(res => {
-      if (res.ok && !res.headers.get('content-type')?.includes('text/html')) {
-        setIsValid(true);
-        if (label && onLoadSuccess) {
-          onLoadSuccess(label);
-        }
-      } else {
-        setIsValid(false);
-        if (label && onLoadError) {
-          onLoadError(label);
-        }
-      }
-    }).catch(() => {
-      setIsValid(false);
-      if (label && onLoadError) {
-        onLoadError(label);
-      }
+    let isCurrent = true;
+    isMediaReachable(src).then(isReachable => {
+      if (!isCurrent) return;
+      setIsValid(isReachable);
+      if (label) (isReachable ? onLoadSuccess : onLoadError)?.(label);
     });
+    return () => {
+      isCurrent = false;
+    };
   }, [src, label, onLoadError, onLoadSuccess]);
   useEffect(() => {
     if (!isValid) return;
@@ -277,171 +265,6 @@ const WaveAudioPlayer = React.memo(({
 }, (prevProps, nextProps) => {
   return prevProps.src === nextProps.src && prevProps.waveWidth === nextProps.waveWidth && prevProps.waveHeight === nextProps.waveHeight && prevProps.color === nextProps.color && prevProps.progressColor === nextProps.progressColor && prevProps.label === nextProps.label;
 });
-const VOCAL_SAMPLE_FILES = [{
-  name: 'dwc-narrator.wav',
-  length: 11
-}];
-const CC_SAMPLE_FILES = [{
-  name: 'dwc-narrator.wav.vtt'
-}];
-const MUSIC_SAMPLE_FILES = [{
-  name: 'funky-loop.wav',
-  length: 8
-}, {
-  name: 'stratosphere-music.wav',
-  length: 120
-}, {
-  name: 'livemylife.mp3',
-  length: 180
-}];
-const ICON_SAMPLE_FILES = ['bomb.png', 'prize.png', 'skyrocket.png', 'star.png'];
-const SFX_SAMPLE_FILES = ['confirmation_001.ogg', 'confirmation_004.ogg', 'error_003.ogg', 'error_008.ogg', 'glass_004.ogg', 'laser1.ogg', 'maximize_005.ogg', 'minimize_005.ogg', 'open_003.ogg', 'phaseJump1.ogg', 'powerUp1.ogg', 'powerUp9.ogg', 'question_003.ogg', 'switch_001.ogg', 'switch_002.ogg'];
-const BACKGROUND_SAMPLE_FILES = ['ace-card.jpg', 'book-reading.jpg', 'card-suite-pattern.jpg', 'looping-lightning.mp4', 'looping-moon.mp4', 'mystery-man.jpg', 'new-chapter.jpg', 'puzzle.jpg', 'suspect.jpg', 'think-outside-the-box.jpg'];
-const OVERLAY_SAMPLE_FILES = ['yellow-poloroid-frame.png'];
-const getMediaOptions = (category: 'backgrounds' | 'music' | 'sfx' | 'vocals' | 'node-audio' | 'icons' | 'node-cc' | 'overlays') => {
-  if (category === 'backgrounds') return BACKGROUND_SAMPLE_FILES.map(name => ({
-    name
-  }));
-  if (category === 'icons') return ICON_SAMPLE_FILES.map(name => ({
-    name
-  }));
-  if (category === 'overlays') return OVERLAY_SAMPLE_FILES.map(name => ({
-    name
-  }));
-  if (category === 'music') return MUSIC_SAMPLE_FILES;
-  if (category === 'sfx') return SFX_SAMPLE_FILES.map(name => ({
-    name
-  }));
-  if (category === 'vocals') return VOCAL_SAMPLE_FILES;
-  if (category === 'node-audio') return [...VOCAL_SAMPLE_FILES, ...MUSIC_SAMPLE_FILES];
-  if (category === 'node-cc') return CC_SAMPLE_FILES;
-  return [];
-};
-const getMediaUrl = (filename?: string, category: 'backgrounds' | 'music' | 'sfx' | 'vocals' | 'icons' | 'node-cc' | 'overlays' = 'backgrounds') => {
-  if (!filename || filename === 'None') return '';
-  if (category === 'backgrounds' && filename.length > 20 && !filename.includes('.')) {
-    return `https://images.unsplash.com/photo-${filename}?auto=format&fit=crop&q=80&w=800`;
-  }
-  const isAlreadyRelative = filename.includes('/');
-  const subPath = isAlreadyRelative ? filename : (category === 'node-cc' ? `vocals/${filename}` : `${category}/${filename}`);
-  if (typeof window !== 'undefined') {
-    try {
-      const path = window.location.pathname;
-      const lastSlashIdx = path.lastIndexOf('/');
-      const basePath = lastSlashIdx >= 0 ? path.substring(0, lastSlashIdx + 1) : '/';
-      const absoluteBaseUrl = new URL(basePath, window.location.href).href;
-      return new URL(subPath, absoluteBaseUrl).href;
-    } catch (e) {
-      // fallback
-    }
-  }
-  return `/${subPath}`;
-};
-const SmartFilePicker = ({
-  value,
-  onSelect,
-  category,
-  isDarkMode,
-  label,
-  accept,
-  onClear,
-  hasError,
-  errorMessage
-}: {
-  value?: string;
-  onSelect: (val: string) => void;
-  category: 'backgrounds' | 'music' | 'sfx' | 'vocals' | 'node-audio' | 'icons' | 'node-cc' | 'overlays';
-  isDarkMode: boolean;
-  label: string;
-  accept?: string;
-  onClear: () => void;
-  hasError?: boolean;
-  errorMessage?: string;
-}) => {
-  const {
-    t
-  } = useTranslation();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const samples = getMediaOptions(category) as {
-    name: string;
-    length?: number;
-  }[];
-  const displayValue = value ? value.split('/').pop() : value;
-  const isSample = displayValue && samples.some(s => s.name === displayValue);
-  const isNone = !value || value === 'None';
-  const [isCustomMode, setIsCustomMode] = useState(!isNone && !isSample);
-  useEffect(() => {
-    if (isSample) setIsCustomMode(false);
-    if (isNone) setIsCustomMode(false);
-  }, [value, isSample, isNone]);
-  const selectValue = isCustomMode ? 'custom' : isNone ? 'none' : displayValue;
-  
-  const handleSelectPrepend = (val: string) => {
-    if (val === 'None') return onSelect(val);
-    if (val.includes('/')) return onSelect(val);
-    let subDir = category === 'node-cc' ? 'vocals' : category;
-    if (category === 'node-audio') {
-       const IS_VOCAL = val === 'dwc-narrator.wav' || val === 'dwc-narrator-es.wav' || val.endsWith('.vtt');
-       subDir = IS_VOCAL ? 'vocals' : 'music';
-    }
-    onSelect(`${subDir}/${val}`);
-  };
-
-  return <div className="space-y-2">
-      {label && <div className="flex justify-between items-center px-1">
-          <label className={`text-[9px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{label}</label>
-          {!isNone && <button onClick={onClear} className={`text-[8px] font-bold uppercase tracking-widest transition-colors cursor-pointer ${isDarkMode ? 'text-[#666] hover:text-[#FF5252]' : 'text-gray-400 hover:text-[#FF5252]'}`}> {t("ui.clear")} </button>}
-        </div>}
-      <div className="space-y-2 relative">
-        <div className="relative group">
-          <select value={selectValue} onChange={e => {
-          const val = e.target.value;
-          if (val === 'none') {
-            onClear();
-            setIsCustomMode(false);
-          } else if (val === 'custom') {
-            setIsCustomMode(true);
-          } else {
-            handleSelectPrepend(val);
-            setIsCustomMode(false);
-          }
-        }} className={`w-full border p-2 pe-14 text-[12px] font-mono outline-none rounded-sm cursor-pointer transition-colors ${hasError ? 'border-[#FF5252] ring-1 ring-[#FF5252]' : isDarkMode ? 'bg-[#111] border-[#222] text-white focus:border-primary' : 'bg-gray-50 border-gray-100 text-gray-700 focus:border-primary'}`}>
-            <option value="custom">{t("ui.custom_file_local")}</option>
-            <option value="none">{t("ui.none")}</option>
-            <optgroup label={t("ui.sample_library")}>
-              {samples.map(file => {
-              const nameStr = file.name;
-              const lengthStr = file.length ? `${file.length}s` : '';
-              const totalWidth = 35; // typical width limit to align
-              const paddingNeeded = Math.max(2, totalWidth - nameStr.length - lengthStr.length);
-              const spaces = '\u00A0'.repeat(paddingNeeded);
-              return <option key={file.name} value={file.name}>
-                    {nameStr}{lengthStr ? `${spaces}${lengthStr}` : ''}
-                  </option>;
-            })}
-            </optgroup>
-          </select>
-          {hasError && <div className="absolute end-8 top-1/2 -translate-y-1/2 pointer-events-none group-hover:pointer-events-auto" title={errorMessage}>
-              <AlertTriangle className="size-3.5 text-[#FF5252]" />
-            </div>}
-        </div>
-
-        {isCustomMode && <div className="relative animate-in fade-in slide-in-from-top-1">
-            <input type="file" ref={inputRef} className="hidden" accept={accept} onChange={e => {
-          const file = e.target.files?.[0];
-          if (file) {
-            handleSelectPrepend(file.name);
-          }
-          e.target.value = '';
-        }} />
-            <button onClick={() => inputRef.current?.click()} className={`w-full border p-2 text-[12px] font-mono outline-none rounded-sm cursor-pointer text-start flex items-center justify-between group transition-colors shadow-sm ${isDarkMode ? 'bg-[#151E30] border-[#2A2A2F] text-primary hover:border-primary/50' : 'bg-white border-gray-200 text-primary hover:border-primary/50'}`}>
-              <span className="truncate">{!isSample && !isNone && displayValue ? displayValue : t("ui.select_local_file")}</span>
-              <Plus className={`size-3 transition-colors ${isDarkMode ? 'text-[#666]' : 'text-gray-300'} group-hover:text-primary`} />
-            </button>
-          </div>}
-      </div>
-    </div>;
-};
 const INITIAL_WORLD_STRUCTURE: Act[] = [{
   id: 'prelude',
   name: 'Prelude',
@@ -2905,6 +2728,7 @@ function MobilePreview({
   resolvedPaths,
   runtimeVariables,
   previewLanguage,
+  projectLanguages,
   projectButtonStyling,
   projectIcon,
   interfaceColors,
@@ -2931,6 +2755,7 @@ function MobilePreview({
   resolvedPaths: Record<string, string>;
   runtimeVariables: Record<string, string>;
   previewLanguage: string;
+  projectLanguages: string[];
   projectButtonStyling: Partial<NodeButton>;
   projectIcon?: string;
   interfaceColors?: InterfaceColors;
@@ -2962,17 +2787,10 @@ function MobilePreview({
   const hasBothFeedback = !!(surveyUrl && enableVideoFeedback);
   const currentFeedbackView = hasBothFeedback ? selectedFeedbackSubView : (surveyUrl ? 'survey' : 'video');
   const lastActiveNodeIdRef = useRef<string | null>(null);
-  const completionTriggeredRef = useRef<Record<string, boolean>>({});
-  useEffect(() => {
-    if (!isPlaying) {
-      completionTriggeredRef.current = {};
-    } else if (activeNodeId) {
-      completionTriggeredRef.current[activeNodeId] = false;
-    }
-  }, [isPlaying, activeNodeId]);
   useEffect(() => {
     if (activeNodeId !== lastActiveNodeIdRef.current) {
       const prevNodeId = lastActiveNodeIdRef.current;
+      lastActiveNodeIdRef.current = activeNodeId;
       if (prevNodeId) {
         const prevNode = nodes.find(n => n.id === prevNodeId);
         if (prevNode?.routingType === 'Photo') {
@@ -2983,7 +2801,6 @@ function MobilePreview({
           return () => clearTimeout(t);
         }
       }
-      lastActiveNodeIdRef.current = activeNodeId;
     }
   }, [activeNodeId, nodes]);
   const currentNode = React.useMemo(() => {
@@ -3031,10 +2848,10 @@ function MobilePreview({
       setCurrentCaptionMeta(null);
       return;
     }
-    const total = (currentNode.audioFileLength || 0) + (currentNode.audioHold || 0) / 1000;
-    const remaining = Math.max(0, Math.ceil(total * (1 - nodeProgress)));
-    setTimeLeft(remaining);
-    const currentTime = total * nodeProgress;
+    const { before, total } = nodeTiming(currentNode, projectLanguages, previewLanguage);
+    setTimeLeft(Math.max(0, Math.ceil(total * (1 - nodeProgress))));
+    // Captions are timed from the start of the audio, which begins after the pause.
+    const currentTime = total * nodeProgress - before;
     let foundCaption = '';
     let foundMeta = null;
     for (let i = 0; i < cues.length; i++) {
@@ -3046,56 +2863,7 @@ function MobilePreview({
     }
     setCurrentCaption(foundCaption);
     setCurrentCaptionMeta(foundMeta);
-
-    // Auto-choice logic if time runs out
-    if (remaining === 0) {
-      if (!completionTriggeredRef.current[currentNode.id]) {
-        completionTriggeredRef.current[currentNode.id] = true;
-        if (currentNode.routingType === 'Buttons' && currentNode.routingConfig.buttons?.length) {
-          if (!resolvedPaths[currentNode.id] && !currentNode.routingConfig.waitForUserInput) {
-            const btns = currentNode.routingConfig.buttons.filter(b => b.nextNodeId);
-            if (btns.length > 0) {
-              const randomBtn = btns[Math.floor(Math.random() * btns.length)];
-              onNodeComplete(currentNode.id, randomBtn.nextNodeId!);
-            }
-          }
-        } else if (currentNode.routingType === 'Geofence') {
-          if (!resolvedPaths[currentNode.id]) {
-            const opts = [currentNode.routingConfig.geofenceInsideNodeId, currentNode.routingConfig.geofenceOutsideNodeId].filter(id => id);
-            if (opts.length > 0) {
-              const randomFallback = opts[Math.floor(Math.random() * opts.length)];
-              onNodeComplete(currentNode.id, randomFallback as string);
-            }
-          }
-        } else if (currentNode.routingType === 'iBeacon') {
-          if (!resolvedPaths[currentNode.id]) {
-            const opts = [currentNode.routingConfig.iBeaconImmediateNodeId, currentNode.routingConfig.iBeaconNearNodeId, currentNode.routingConfig.iBeaconFarNodeId, currentNode.routingConfig.iBeaconUnknownNodeId].filter(id => id);
-            if (opts.length > 0) {
-              const randomFallback = opts[Math.floor(Math.random() * opts.length)];
-              onNodeComplete(currentNode.id, randomFallback as string);
-            }
-          }
-        } else if (currentNode.routingType === 'Barcode') {
-          if (!resolvedPaths[currentNode.id]) {
-            const fallback = currentNode.routingConfig.unknownBarcodeNodeId;
-            if (fallback) {
-              onNodeComplete(currentNode.id, fallback);
-            }
-          }
-        } else if (currentNode.routingType === 'Photo') {
-          if (!resolvedPaths[currentNode.id]) {
-            const fallback = currentNode.routingConfig.photoNextNodeId;
-            if (fallback) {
-              setFlashActive(true);
-              setTimeout(() => {
-                onNodeComplete(currentNode.id, fallback);
-              }, 80);
-            }
-          }
-        }
-      }
-    }
-  }, [nodeProgress, currentNode, isPlaying, onNodeComplete, resolvedPaths]);
+  }, [nodeProgress, currentNode, isPlaying, cues, projectLanguages, previewLanguage]);
   const isAudioPlaying = currentNode && currentNode.audioFile !== 'None';
   const handleButtonClick = (btn: any) => {
     if (!btn.nextNodeId) return;
@@ -3715,8 +3483,7 @@ export default function App() {
     projectBarcodes,
     projectIBeacons,
     projectIBeaconUUID,
-    projectPhotoConfig,
-    localProjectDirectory
+    projectPhotoConfig
   } = project;
   const {
     nodes: setNodes,
@@ -3729,7 +3496,9 @@ export default function App() {
     if (typeof window !== 'undefined') {
       try {
         const stored = localStorage.getItem('weave_user_session');
-        return stored ? JSON.parse(stored) : null;
+        const user = stored ? JSON.parse(stored) : null;
+        // Older versions could sign in without the server when it was unreachable.
+        return user?.apiKey === 'WEAVE-MOCK-TOKEN' && !import.meta.env.DEV ? null : user;
       } catch (e) {
         return null;
       }
@@ -3844,9 +3613,10 @@ export default function App() {
   const activeNodeIdRef = useRef<string | null>(null);
   const isPlayingRef = useRef(isPlaying);
   const isWaitingOnInputRef = useRef(false);
-  const runNodeRef = useRef<((id: string) => void) | null>(null);
+  const continueRef = useRef<(() => void) | null>(null);
+  /** Where to start in the scene that playback is moving to, when that is not its first step. */
+  const pendingStartNodeRef = useRef<string | null>(null);
   const [nodeProgress, setNodeProgress] = useState(0);
-  const executionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   useEffect(() => {
     isPlayingRef.current = isPlaying;
     if (isPlaying) {
@@ -3857,7 +3627,6 @@ export default function App() {
     setActiveNodeId(id);
     activeNodeIdRef.current = id;
   };
-  const [playheadTime, setPlayheadTime] = useState(0);
   const currentActIdRef = useRef(currentActId);
   const currentSceneIdRef = useRef(currentSceneId);
   useEffect(() => {
@@ -3911,11 +3680,8 @@ export default function App() {
   }, [nodes]);
   useEffect(() => {
     resolvedPathsRef.current = resolvedPaths;
-    if (isPlaying && activeNodeId && isWaitingOnInputRef.current) {
-      const nextId = resolvedPaths[activeNodeId];
-      if (nextId && runNodeRef.current) {
-        runNodeRef.current(nextId);
-      }
+    if (isPlaying && activeNodeId && isWaitingOnInputRef.current && resolvedPaths[activeNodeId]) {
+      continueRef.current?.();
     }
   }, [resolvedPaths, isPlaying, activeNodeId]);
   useEffect(() => {
@@ -4111,6 +3877,40 @@ export default function App() {
     setShowUpgradeModal(false);
     setUpgradeData(null);
   };
+  const localMedia = useLocalMedia();
+  useEffect(() => {
+    openLocalMedia(projectId);
+  }, [projectId]);
+  useEffect(() => {
+    // Files are usually edited in another program, so look again on the way back.
+    const rescan = () => { rescanLocalFolder(); };
+    window.addEventListener('focus', rescan);
+    return () => window.removeEventListener('focus', rescan);
+  }, []);
+  useEffect(() => {
+    // Files picked before the folder was known got a guessed length.
+    if (localMedia.chosenCount === 0) return;
+    let isCurrent = true;
+    const measure = async () => {
+      const ownFiles = [...new Set(nodesRef.current.flatMap(n => [n.audioFile, ...Object.values(n.audioFiles ?? {})]))]
+        .filter(file => file && file !== 'None' && localFile(file));
+      const lengths = await Promise.all(ownFiles.map(async file => [file, await measureDuration(getMediaUrl(file, 'node-audio'))] as const));
+      if (!isCurrent) return;
+      const next = nodesRef.current.map(n => lengths.reduce((node, [file, seconds]) => file && seconds ? withAudioLength(node, file, seconds) : node, n));
+      if (next.every((n, i) => n === nodesRef.current[i])) return;
+      recordChange("Update Audio Lengths", `Measured the audio in ${localMedia.name}`);
+      setNodes(next);
+    };
+    measure();
+    return () => {
+      isCurrent = false;
+    };
+  }, [localMedia.chosenCount]);
+  /** Replaces a guessed length once the browser knows how long the picked file is. Belongs to the pick, so it is no undo step of its own. */
+  const measureAudio = async (file: string) => {
+    const seconds = await measureDuration(getMediaUrl(file, 'node-audio'));
+    if (seconds) setNodes(prev => prev.map(n => withAudioLength(n, file, seconds)));
+  };
   const projectSurveyUrlRef = useRef<string>(projectSurveyUrl);
   const projectEnableVideoFeedbackRef = useRef<boolean>(projectEnableVideoFeedback);
   
@@ -4120,34 +3920,6 @@ export default function App() {
   }, [projectSurveyUrl, projectEnableVideoFeedback]);
 
   const handleMobileNodeComplete = React.useCallback((sourceId: string, nextNodeId: string) => {
-    if (nextNodeId === 'next-scene') {
-      const currentActIdVal = currentActIdRef.current;
-      const currentSceneIdVal = currentSceneIdRef.current;
-      const acts = worldStructureRef.current;
-      const actIndex = acts.findIndex(a => a.id === currentActIdVal);
-      if (actIndex === -1) return;
-      const act = acts[actIndex];
-      const sceneIndex = act.scenes.findIndex(s => s.id === currentSceneIdVal);
-      if (sceneIndex < act.scenes.length - 1) {
-        setCurrentSceneId(act.scenes[sceneIndex + 1].id);
-        setResolvedPaths({}); // Reset paths on scene jump
-      } else if (actIndex < acts.length - 1) {
-        const nextAct = acts[actIndex + 1];
-        setCurrentActId(nextAct.id);
-        setCurrentSceneId(nextAct.scenes[0].id);
-        setResolvedPaths({});
-      } else {
-        if (projectSurveyUrlRef.current || projectEnableVideoFeedbackRef.current) {
-          setResolvedPaths(prev => ({
-            ...prev,
-            [sourceId]: 'end-feedback'
-          }));
-        } else {
-          setIsPlaying(false);
-        }
-      }
-      return;
-    }
     setResolvedPaths(prev => ({
       ...prev,
       [sourceId]: nextNodeId
@@ -4393,31 +4165,22 @@ export default function App() {
       window.addEventListener('mouseup', handleSelectUp);
     }
   };
-  const handleExport = async (targetOrEvent?: 'Production' | 'Test' | 'Local' | any, wipeAndReplace: boolean = false, onProgress?: (msg: string, current: number, total: number) => void): Promise<{ success: boolean; error?: string, warnings?: string[] }> => {
-    const target = (typeof targetOrEvent === 'string' && ['Production', 'Test', 'Local'].includes(targetOrEvent)) 
-      ? targetOrEvent as 'Production' | 'Test' | 'Local' 
-      : 'Local';
+  const buildExport = (target: 'Production' | 'Test' | 'Local') => {
     const buildVersion = generateVersion();
-    const schemaVersion = CURRENT_SCHEMA_VERSION;
-
-    // Prepare nested structure for export
-    const nestedActs = worldStructure.map(act => ({
-      ...act,
-      scenes: act.scenes.map(scene => ({
-        ...scene,
-        nodes: nodes.filter(n => n.sceneId === scene.id)
-      }))
-    }));
-    
-    const exportProjectId = projectIdForTarget(projectId, target);
     const data = normalizeProjectPaths({
-      projectId: exportProjectId,
+      projectId: projectIdForTarget(projectId, target),
       projectName: projectName,
       description: projectDescription,
       accessCode: projectAccessCode,
       authors: projectAuthors,
       projectType,
-      acts: nestedActs,
+      acts: worldStructure.map(act => ({
+        ...act,
+        scenes: act.scenes.map(scene => ({
+          ...scene,
+          nodes: nodes.filter(n => n.sceneId === scene.id)
+        }))
+      })),
       selectedActId: currentActId,
       projectScheduleType,
       projectTimezone,
@@ -4438,162 +4201,55 @@ export default function App() {
       projectIBeacons,
       projectIBeaconUUID,
       projectPhotoConfig,
-      schemaVersion: schemaVersion,
+      schemaVersion: CURRENT_SCHEMA_VERSION,
       version: buildVersion,
       exportedAt: new Date().toISOString()
     });
-    
-    const jsonString = JSON.stringify(data, null, 2);
-    const blob = new Blob([jsonString], {
-      type: 'application/json'
+    const json = JSON.stringify(data, null, 2);
+    const download = () => {
+      const url = URL.createObjectURL(new Blob([json], {
+        type: 'application/json'
+      }));
+      const a = document.createElement('a');
+      a.href = url;
+      const slugName = projectName.toLowerCase().replace(/\s+/g, '-');
+      a.download = `${slugName}.${buildVersion}${target === 'Test' ? '-test' : ''}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setVersion(buildVersion);
+      setIsUnsaved(false);
+    };
+    return { data, json, download };
+  };
+  const handleExport = () => buildExport('Local').download();
+  const publishDestination = (target: 'Production' | 'Test', onProgress: (progress: PublishProgress) => void) => {
+    const { hostname } = window.location;
+    const isLocalDev = hostname === 'localhost' || hostname.endsWith('.run.app') || hostname.includes('127.0.0.1');
+    return {
+      apiBase: isLocalDev ? "" : "https://admin.cleveradventure.com",
+      apiKey: currentUser?.apiKey || '',
+      projectId: projectIdForTarget(projectId, target),
+      projectName,
+      readAsset,
+      onProgress
+    };
+  };
+  const handlePublish = async (target: 'Production' | 'Test', options: { wipe: boolean; allowMissing: boolean }, onProgress: (progress: PublishProgress) => void): Promise<PublishResult> => {
+    await unlockLocalFolder();
+    await rescanLocalFolder();
+    const { data, json, download } = buildExport(target);
+    return publishProject({
+      ...publishDestination(target, onProgress),
+      ...options,
+      manifest: json,
+      assets: collectAssets(data),
+      onBeforeSend: download
     });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    const slugName = projectName.toLowerCase().replace(/\s+/g, '-');
-    const filenameSuffix = target === 'Test' ? '-test' : '';
-    const finalFilename = `${slugName}.${buildVersion}${filenameSuffix}.json`;
-    a.download = finalFilename;
-    a.click();
-    URL.revokeObjectURL(url);
-    setVersion(buildVersion);
-    setIsUnsaved(false);
-
-    if (target === 'Production' || target === 'Test') {
-      try {
-        const isLocalDev = typeof window !== 'undefined' && 
-          (window.location.hostname === 'localhost' || 
-           window.location.hostname.endsWith('.run.app') || 
-           window.location.hostname.includes('127.0.0.1'));
-        const apiBase = isLocalDev ? "" : "https://admin.cleveradventure.com";
-
-        if (onProgress) onProgress("Syncing project manifest...", 0, 0);
-        const response = await fetch(`${apiBase}/api/desktop/sync-manifest`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${currentUser?.apiKey || ''}`,
-            "X-Wipe-And-Replace": wipeAndReplace ? "true" : "false"
-          },
-          body: jsonString
-        });
-        
-        if (!response.ok) {
-          let errorMsg = `Sync failed with status code ${response.status}.`;
-          try {
-            const errData = await response.json();
-            if (errData.message) {
-              errorMsg = errData.message;
-            } else if (errData.error) {
-              errorMsg = errData.error;
-            }
-          } catch (e) {}
-          
-          if (response.status === 401) {
-            errorMsg = "Unauthorized (401): API Key required or invalid.";
-          }
-          return { success: false, error: errorMsg };
-        }
-        
-
-        // Upload files
-        if (onProgress) onProgress("Preparing assets...", 0, 0);
-        const mediaFilesToUpload = new Map<string, string>();
-        const addFile = (filename: string | undefined | null, category: string) => {
-          if (filename && filename !== 'None' && filename.trim() !== '' && !filename.startsWith('data:')) {
-            mediaFilesToUpload.set(filename, category);
-          }
-        };
-
-        addFile(data.projectIcon, 'icons');
-        
-        data.acts.forEach((act: any) => {
-          addFile(act.displayImage, 'backgrounds');
-          if (act.displayImages) Object.values(act.displayImages).forEach((f: any) => addFile(f, 'backgrounds'));
-          
-          act.scenes?.forEach((scene: any) => {
-            addFile(scene.displayImage, 'backgrounds');
-            if (scene.displayImages) Object.values(scene.displayImages).forEach((f: any) => addFile(f, 'backgrounds'));
-            addFile(scene.backgroundLoop, 'music');
-            if (scene.backgroundLoops) Object.values(scene.backgroundLoops).forEach((f: any) => addFile(f, 'music'));
-            
-            scene.nodes?.forEach((node: any) => {
-              addFile(node.displayImage, 'backgrounds');
-              if (node.displayImages) Object.values(node.displayImages).forEach((f: any) => addFile(f, 'backgrounds'));
-              addFile(node.audioFile, 'node-audio');
-              if (node.audioFiles) Object.values(node.audioFiles).forEach((f: any) => addFile(f, 'node-audio'));
-              addFile(node.audioVttFile, 'node-cc');
-              if (node.audioVttFiles) Object.values(node.audioVttFiles).forEach((f: any) => addFile(f, 'node-cc'));
-              addFile(node.photoOverlay, 'overlays');
-            });
-          });
-        });
-
-        const uploadArray = Array.from(mediaFilesToUpload.entries());
-        const totalFiles = uploadArray.length;
-        const warnings: string[] = [];
-
-        for (let i = 0; i < totalFiles; i++) {
-          const [filename, category] = uploadArray[i];
-          if (onProgress) onProgress(`Uploading ${filename}...`, i + 1, totalFiles);
-          
-          try {
-            const fileUrl = getMediaUrl(filename, category as any);
-            const fileRes = await fetch(fileUrl);
-            if (!fileRes.ok) {
-              warnings.push(`Could not read file: ${filename} (HTTP ${fileRes.status})`);
-              continue;
-            }
-            
-            const contentType = fileRes.headers.get("content-type") || "";
-            if (contentType.toLowerCase().includes("text/html")) {
-              warnings.push(`Could not read file: ${filename} (Inaccessible or missing - returned HTML fallback)`);
-              continue;
-            }
-
-            const fileBlob = await fileRes.blob();
-            if (fileBlob.size > 0 && fileBlob.size < 10000) {
-              try {
-                const textSample = await fileBlob.slice(0, 300).text();
-                const lowerSample = textSample.trim().toLowerCase();
-                if (lowerSample.startsWith("<!doctype html") || lowerSample.includes("<html") || lowerSample.includes("<head")) {
-                  warnings.push(`Could not read file: ${filename} (Inaccessible or missing - returned HTML fallback)`);
-                  continue;
-                }
-              } catch (sliceErr) {
-                console.warn(`Could not verify head content of ${filename}:`, sliceErr);
-              }
-            }
-            
-            const formData = new FormData();
-            formData.append('projectId', exportProjectId || 'unknown');
-            formData.append('projectName', projectName);
-            formData.append('file', fileBlob, filename);
-            formData.append('clientVersion', '3.1.0');
-            
-            const uploadRes = await fetch(`${apiBase}/api/desktop/upload-file`, {
-              method: "POST",
-              headers: {
-                "Authorization": `Bearer ${currentUser?.apiKey || ''}`
-              },
-              body: formData
-            });
-            
-            if (!uploadRes.ok) {
-              warnings.push(`Failed to upload ${filename} (HTTP ${uploadRes.status})`);
-            }
-          } catch (e: any) {
-            warnings.push(`Error uploading ${filename}: ${e.message}`);
-          }
-        }
-
-        return { success: true, warnings };
-      } catch (err: any) {
-        console.error("Publish error:", err);
-        return { success: false, error: err?.message || "A network error occurred while connecting to the publishing server." };
-      }
-    }
-    return { success: true };
+  };
+  const handlePublishRetry = async (target: 'Production' | 'Test', failed: FailedFile[], onProgress: (progress: PublishProgress) => void): Promise<PublishResult> => {
+    await unlockLocalFolder();
+    await rescanLocalFolder();
+    return uploadAssets(publishDestination(target, onProgress), failed);
   };
   const [isSceneTreeOpen, setIsSceneTreeOpen] = useState(false);
   const [isHierarchyModalOpen, setIsHierarchyModalOpen] = useState(false);
@@ -4781,209 +4437,97 @@ export default function App() {
   }, [activeProcessedNodes, hoveredPos, contextMenu]);
   const totalDuration = columns.reduce((acc, col) => acc + col.duration, 0);
 
-  // Discrete Execution Engine (Deterministic Timing)
+  // Plays the nodes of the open scene one after another. Moving to another scene runs this again.
   useEffect(() => {
-    let animationFrame: number;
-    let nodeStartTime: number | null = null;
+    if (!isPlaying) {
+      toneManager.stopAll();
+      pendingStartNodeRef.current = null;
+      updateActiveNodeId(null);
+      setNodeProgress(0);
+      return;
+    }
+    let isCancelled = false;
+    let animationFrame = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let playing: { node: Node; startTime: number; total: number } | null = null;
+    const restoreLoopVolume = () => {
+      const scene = worldStructureRef.current.flatMap(a => a.scenes).find(s => s.id === currentSceneId);
+      if (scene) toneManager.rampPlayerVolume(scene.id, scene.baseVolume ?? 100, 1);
+    };
+    const finish = () => {
+      playing = null;
+      restoreLoopVolume();
+      updateActiveNodeId(null);
+      setNodeProgress(0);
+      if (!projectSurveyUrlRef.current && !projectEnableVideoFeedbackRef.current) setIsPlaying(false);
+    };
+    const startScene = (nodeId?: string | null) => {
+      const start = nodeId || startNodeOf(nodesRef.current, currentSceneId)?.id;
+      if (start) runNode(start);else finish();
+    };
     const runNode = (nodeId: string) => {
-      runNodeRef.current = runNode;
-      if (!isPlayingRef.current) return;
+      const node = nodesRef.current.find(n => n.id === nodeId);
+      if (!node) return finish();
       isWaitingOnInputRef.current = false;
       updateActiveNodeId(nodeId);
       setNodeProgress(0);
 
-      // Clear any pre-existing decision for this specific node in a loopback
-      setResolvedPaths(prev => {
-        if (nodeId in prev) {
-          const next = {
-            ...prev
-          };
-          delete next[nodeId];
-          return next;
-        }
-        return prev;
-      });
-      if (resolvedPathsRef.current[nodeId]) {
-        const next = {
-          ...resolvedPathsRef.current
-        };
-        delete next[nodeId];
-        resolvedPathsRef.current = next;
-      }
-      const node = nodesRef.current.find(n => n.id === nodeId);
-      if (!node) return;
-      nodeStartTime = Tone.now();
+      // Forget what was chosen when this node played before, so a loop asks again
+      const { [nodeId]: _, ...otherPaths } = resolvedPathsRef.current;
+      resolvedPathsRef.current = otherPaths;
+      setResolvedPaths(otherPaths);
 
-      // Update background loop volume relative to base volume
-      const currentScene = worldStructureRef.current.flatMap(a => a.scenes).find(s => s.id === currentSceneIdRef.current);
-      const loopToPlay = currentScene && (projectLanguagesRef.current.length > 0 ? currentScene.backgroundLoops?.[previewLanguageRef.current] || currentScene.backgroundLoops?.[projectLanguagesRef.current[0]] || currentScene.backgroundLoop : currentScene.backgroundLoop);
-      if (currentScene && loopToPlay && loopToPlay !== 'None') {
-        const baseVol = currentScene.baseVolume ?? 100;
-        const nodeAdj = node.backgroundVolume ?? 100;
-        const targetVol = baseVol * nodeAdj / 100;
-        toneManager.rampPlayerVolume(currentScene.id, targetVol, 1);
-      }
-
-      // Fire the audio with a delay if Pause Before is set
-      const pauseBeforeSeconds = (node.audioPauseBefore || 0) / 1000;
-      const audioLength = projectLanguagesRef.current.length > 0 ? node.audioFileLengths?.[previewLanguageRef.current] || node.audioFileLengths?.[projectLanguagesRef.current[0]] || node.audioFileLength || 0 : node.audioFileLength || 0;
-      toneManager.play(node.id, 0, audioLength, false, 0, undefined, pauseBeforeSeconds);
-      const totalDuration = pauseBeforeSeconds + audioLength + (node.audioHold || 0) / 1000;
-      if (executionTimeoutRef.current) clearTimeout(executionTimeoutRef.current);
-      executionTimeoutRef.current = setTimeout(() => {
-        if (!isPlayingRef.current) return;
-
-        // Resolve path
-        let nextId: string | null = null;
-        if (node.routingType === 'Assign Node') {
-          nextId = node.routingConfig.assignedNodeId || null;
-        } else if (node.routingType === 'Buttons') {
-          // Check if user already picked a path
-          nextId = resolvedPathsRef.current[node.id] || null;
-          if (!nextId && node.routingConfig.waitForUserInput) {
-            isWaitingOnInputRef.current = true;
-            return;
-          }
-
-          // If no choice made, try to auto-advance if it's the last node or just pick first button
-          if (!nextId && node.routingConfig.buttons?.length) {
-            const firstBtnNodeId = node.routingConfig.buttons.find(b => b.nextNodeId)?.nextNodeId;
-            if (firstBtnNodeId) nextId = firstBtnNodeId;
-          }
-        } else if (node.routingType === 'Variable') {
-          const varName = node.routingConfig.variableName;
-          const varValue = runtimeVariablesRef.current[varName || ''] || '';
-          const mapping = node.routingConfig.variableMappings?.find(m => m && m.value === varValue);
-          nextId = mapping?.nodeId || null;
-
-          // Fallback to first mapping if no value match (optional, but better than nothing)
-          if (!nextId && node.routingConfig.variableMappings?.length) {
-            nextId = node.routingConfig.variableMappings[0].nodeId;
-          }
-        } else if (node.routingType === 'Photo') {
-          nextId = resolvedPathsRef.current[node.id] || null;
-          if (!nextId && node.routingConfig.photoNextNodeId) {
-            nextId = node.routingConfig.photoNextNodeId;
-          }
-        } else if (node.routingType === 'Geofence') {
-          // Use user-selected simulated option or default to a random valid option
-          nextId = resolvedPathsRef.current[node.id] || null;
-          if (!nextId) {
-            const opts = [node.routingConfig.geofenceInsideNodeId, node.routingConfig.geofenceOutsideNodeId].filter(id => id);
-            if (opts.length > 0) nextId = opts[Math.floor(Math.random() * opts.length)] as string;
-          }
-        } else if (node.routingType === 'iBeacon') {
-          // Use user-selected simulated option or default to a random valid option
-          nextId = resolvedPathsRef.current[node.id] || null;
-          if (!nextId) {
-            const opts = [node.routingConfig.iBeaconImmediateNodeId, node.routingConfig.iBeaconNearNodeId, node.routingConfig.iBeaconFarNodeId, node.routingConfig.iBeaconUnknownNodeId].filter(id => id);
-            if (opts.length > 0) nextId = opts[Math.floor(Math.random() * opts.length)] as string;
-          }
-        } else if (node.routingType === 'Barcode') {
-          nextId = resolvedPathsRef.current[node.id] || null;
-          if (!nextId) {
-            nextId = node.routingConfig.unknownBarcodeNodeId || null;
-          }
-        } else if (node.routingType === 'Wait for Scheduled Run') {
-          // In the editor's live preview, we simulate that the scheduled time has arrived and jump directly to Act 1
-          const act1 = worldStructureRef.current.find(a => a.id === 'act-1');
-          if (act1 && act1.scenes.length > 0) {
-            nextId = 'jump-to-act-1';
-          }
-        }
-        if (nextId) {
-          if (nextId === 'jump-to-act-1') {
-            const currentScene = worldStructureRef.current.flatMap(a => a.scenes).find(s => s.id === currentSceneIdRef.current);
-            if (currentScene && currentScene.backgroundLoop && currentScene.backgroundLoop !== 'None') {
-              toneManager.rampPlayerVolume(currentScene.id, currentScene.baseVolume ?? 100, 1);
-            }
-            setCurrentActId('act-1');
-            const act1 = worldStructureRef.current.find(a => a.id === 'act-1');
-            setCurrentSceneId(act1!.scenes[0].id);
-            setResolvedPaths({});
-          } else if (nextId === 'next-scene') {
-            // Restore background volume before scene change
-            const currentScene = worldStructureRef.current.flatMap(a => a.scenes).find(s => s.id === currentSceneIdRef.current);
-            if (currentScene && currentScene.backgroundLoop && currentScene.backgroundLoop !== 'None') {
-              toneManager.rampPlayerVolume(currentScene.id, currentScene.baseVolume ?? 100, 1);
-            }
-            const actIndex = worldStructure.findIndex(a => a.id === currentActId);
-            if (actIndex !== -1) {
-              const act = worldStructure[actIndex];
-              const sceneIndex = act.scenes.findIndex(s => s.id === currentSceneId);
-              if (sceneIndex < act.scenes.length - 1) {
-                setCurrentSceneId(act.scenes[sceneIndex + 1].id);
-                setResolvedPaths({}); // Cleanup for new scene
-              } else if (actIndex < worldStructure.length - 1) {
-                const nextAct = worldStructure[actIndex + 1];
-                setCurrentActId(nextAct.id);
-                setCurrentSceneId(nextAct.scenes[0].id);
-                setResolvedPaths({});
-              } else {
-                updateActiveNodeId(null);
-                if (!projectSurveyUrlRef.current && !projectEnableVideoFeedbackRef.current) {
-                  setIsPlaying(false);
-                }
-              }
-            } else {
-              updateActiveNodeId(null);
-              if (!projectSurveyUrlRef.current && !projectEnableVideoFeedbackRef.current) {
-                setIsPlaying(false);
-              }
-            }
-          } else {
-            runNode(nextId);
-          }
-        } else {
-          // Restore background volume when ending sequence
-          const currentScene = worldStructureRef.current.flatMap(a => a.scenes).find(s => s.id === currentSceneIdRef.current);
-          if (currentScene && currentScene.backgroundLoop && currentScene.backgroundLoop !== 'None') {
-            toneManager.rampPlayerVolume(currentScene.id, currentScene.baseVolume ?? 100, 1);
-          }
-          updateActiveNodeId(null);
-          if (!projectSurveyUrlRef.current && !projectEnableVideoFeedbackRef.current) {
-            setIsPlaying(false);
-          }
-        }
-      }, totalDuration * 1000);
+      const scene = worldStructureRef.current.flatMap(a => a.scenes).find(s => s.id === currentSceneId);
+      if (scene) toneManager.rampPlayerVolume(scene.id, (scene.baseVolume ?? 100) * (node.backgroundVolume ?? 100) / 100, 1);
+      const { before, audio, total } = nodeTiming(node, projectLanguagesRef.current, previewLanguageRef.current);
+      playing = { node, startTime: Tone.now(), total };
+      toneManager.play(node.id, 0, audio, false, 0, undefined, before);
+      timer = setTimeout(leaveNode, total * 1000);
     };
-    const updateProgress = () => {
-      const currentActiveId = activeNodeIdRef.current;
-      if (currentActiveId) {
-        const node = nodesRef.current.find(n => n.id === currentActiveId);
-        if (node && nodeStartTime) {
-          const total = (node.audioFileLength || 0) + (node.audioHold || 0) / 1000;
-          const elapsed = Math.max(0, Tone.now() - nodeStartTime);
-          setNodeProgress(Math.min(1, elapsed / total));
-        }
-      } else {
-        setNodeProgress(0);
+    const leaveNode = () => {
+      if (!playing || isCancelled) return;
+      const { node } = playing;
+      const step = nextStep(node, {
+        acts: worldStructureRef.current,
+        nodes: nodesRef.current,
+        choice: resolvedPathsRef.current[node.id],
+        variables: runtimeVariablesRef.current
+      });
+      if (step.type === 'wait') {
+        isWaitingOnInputRef.current = true;
+        return;
       }
+      if (step.type === 'end') return finish();
+      if (step.type === 'node') return runNode(step.nodeId);
+      restoreLoopVolume();
+      setResolvedPaths({});
+      if (step.sceneId === currentSceneId) return startScene(step.nodeId);
+      playing = null;
+      pendingStartNodeRef.current = step.nodeId ?? null;
+      setCurrentActId(step.actId);
+      setCurrentSceneId(step.sceneId);
+    };
+    continueRef.current = leaveNode;
+    const updateProgress = () => {
+      if (playing) setNodeProgress(playing.total > 0 ? Math.min(1, Math.max(0, Tone.now() - playing.startTime) / playing.total) : 1);
       animationFrame = requestAnimationFrame(updateProgress);
     };
-    const startEngine = async () => {
-      if (isPlaying) {
-        await toneManager.start();
-        await new Promise(resolve => setTimeout(resolve, 50));
-
-        // Find the node at column 0 to start
-        const startNode = nodesRef.current.find(n => n.sceneId === currentSceneId && n.columnIndex === 0);
-        if (startNode) {
-          runNode(startNode.id);
-          updateProgress();
-        }
-      } else {
-        toneManager.stopAll();
-        if (executionTimeoutRef.current) clearTimeout(executionTimeoutRef.current);
-        updateActiveNodeId(null);
-        setNodeProgress(0);
-        if (animationFrame) cancelAnimationFrame(animationFrame);
-      }
+    const start = async () => {
+      await toneManager.start();
+      await new Promise(resolve => setTimeout(resolve, 50));
+      if (isCancelled) return;
+      const startNodeId = pendingStartNodeRef.current;
+      pendingStartNodeRef.current = null;
+      startScene(startNodeId);
+      updateProgress();
     };
-    startEngine();
+    start();
     return () => {
-      if (animationFrame) cancelAnimationFrame(animationFrame);
-      if (executionTimeoutRef.current) clearTimeout(executionTimeoutRef.current);
+      isCancelled = true;
+      isWaitingOnInputRef.current = false;
+      cancelAnimationFrame(animationFrame);
+      clearTimeout(timer);
+      if (playing) toneManager.stopAudio(playing.node.id);
     };
   }, [isPlaying, currentSceneId]);
 
@@ -5019,7 +4563,7 @@ export default function App() {
 
     // Cleanup orphaned players (e.g. from deleted nodes)
     toneManager.clearOrphanedPlayers(activeIds);
-  }, [nodes, worldStructure, previewLanguage, projectLanguages]);
+  }, [nodes, worldStructure, previewLanguage, projectLanguages, localMedia]);
 
   // Handle scene background music
   useEffect(() => {
@@ -7710,7 +7254,7 @@ export default function App() {
         </main>
 
         <aside className={`w-[320px] border-s flex flex-col z-40 overflow-hidden transition-colors ${isDarkMode ? 'bg-[#101010] border-[#1F1F1F]' : 'bg-white border-gray-200'}`}>
-          {isPlaying ? <MobilePreview isPlaying={isPlaying} activeNodeId={activeNodeId} nodeProgress={nodeProgress} nodes={nodes} columns={columns} worldStructure={worldStructure} currentActId={currentActId} currentSceneId={currentSceneId} resolvedPaths={resolvedPaths} runtimeVariables={runtimeVariables} previewLanguage={previewLanguage} projectButtonStyling={projectButtonStyling} projectIcon={projectIcon} interfaceColors={interfaceColors} projectTypography={projectTypography} projectBarcodes={projectBarcodes} ccEnabled={projectCCEnabled} charactersEnabled={projectCharactersEnabled} characters={projectCharacters} surveyUrl={projectSurveyUrl} enableVideoFeedback={projectEnableVideoFeedback} isDarkMode={isDarkMode} onButtonHover={setHoveredNextNodeId} onNodeComplete={handleMobileNodeComplete} onVariableUpdate={handleMobileVariableUpdate} /> : selectedNode ? <div className={`flex flex-col flex-1 overflow-y-auto custom-scrollbar transition-colors ${isDarkMode ? '' : 'bg-white'}`}>
+          {isPlaying ? <MobilePreview isPlaying={isPlaying} activeNodeId={activeNodeId} nodeProgress={nodeProgress} nodes={nodes} columns={columns} worldStructure={worldStructure} currentActId={currentActId} currentSceneId={currentSceneId} resolvedPaths={resolvedPaths} runtimeVariables={runtimeVariables} previewLanguage={previewLanguage} projectLanguages={projectLanguages} projectButtonStyling={projectButtonStyling} projectIcon={projectIcon} interfaceColors={interfaceColors} projectTypography={projectTypography} projectBarcodes={projectBarcodes} ccEnabled={projectCCEnabled} charactersEnabled={projectCharactersEnabled} characters={projectCharacters} surveyUrl={projectSurveyUrl} enableVideoFeedback={projectEnableVideoFeedback} isDarkMode={isDarkMode} onButtonHover={setHoveredNextNodeId} onNodeComplete={handleMobileNodeComplete} onVariableUpdate={handleMobileVariableUpdate} /> : selectedNode ? <div className={`flex flex-col flex-1 overflow-y-auto custom-scrollbar transition-colors ${isDarkMode ? '' : 'bg-white'}`}>
               <div className="p-5 space-y-8">
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
@@ -7822,6 +7366,7 @@ export default function App() {
                               if (idx === 0) updates.audioVttFile = val + '.vtt';
                             }
                             updateNode(selectedNode.id, updates);
+                            measureAudio(val);
                           }} onClear={() => {
                             const newFiles = {
                               ...(selectedNode.audioFiles || {})
@@ -7900,6 +7445,7 @@ export default function App() {
                         updates.audioVttFile = val + '.vtt';
                       }
                       updateNode(selectedNode.id, updates);
+                      measureAudio(val);
                     }} onClear={() => {
                       const updates: Partial<Node> = {
                         audioFile: 'None',
@@ -9047,7 +8593,7 @@ export default function App() {
       </AnimatePresence>
 
       <AnimatePresence>
-      {isProjectSettingsOpen && <ProjectSettingsModal projectId={projectId} projectType={projectType} projectName={projectName} description={projectDescription} accessCode={projectAccessCode} authors={projectAuthors} scheduleType={projectScheduleType} timezone={projectTimezone} specifiedTimes={projectSpecifiedTimes} recurringRules={projectRecurringConfig} projectLanguages={projectLanguages} ccEnabled={projectCCEnabled} charactersEnabled={projectCharactersEnabled} characters={projectCharacters} localProjectDirectory={localProjectDirectory} surveyUrl={projectSurveyUrl} enableVideoFeedback={projectEnableVideoFeedback} isDarkMode={isDarkMode} onClose={() => setIsProjectSettingsOpen(false)} highlightedField={highlightedField} onSave={data => {
+      {isProjectSettingsOpen && <ProjectSettingsModal projectId={projectId} projectType={projectType} projectName={projectName} description={projectDescription} accessCode={projectAccessCode} authors={projectAuthors} scheduleType={projectScheduleType} timezone={projectTimezone} specifiedTimes={projectSpecifiedTimes} recurringRules={projectRecurringConfig} projectLanguages={projectLanguages} ccEnabled={projectCCEnabled} charactersEnabled={projectCharactersEnabled} characters={projectCharacters} surveyUrl={projectSurveyUrl} enableVideoFeedback={projectEnableVideoFeedback} isDarkMode={isDarkMode} onClose={() => setIsProjectSettingsOpen(false)} highlightedField={highlightedField} onSave={data => {
         recordChange("Update Project Settings", `Project ${data.name} settings updated`);
         setProject(prev => ({
           ...prev,
@@ -9063,7 +8609,6 @@ export default function App() {
           projectCharactersEnabled: data.charactersEnabled ?? false,
           projectCharacters: data.characters ?? [],
           projectLanguages: data.languages,
-          localProjectDirectory: data.localProjectDirectory,
           projectSurveyUrl: data.surveyUrl ?? "",
           projectEnableVideoFeedback: data.enableVideoFeedback ?? false
         }));
@@ -9072,7 +8617,7 @@ export default function App() {
       </AnimatePresence>
 
       <AnimatePresence>
-      {isPublishModalOpen && <PublishModal isDarkMode={isDarkMode} onClose={() => setIsPublishModalOpen(false)} currentUser={currentUser} onPublish={handleExport} />}
+      {isPublishModalOpen && <PublishModal isDarkMode={isDarkMode} onClose={() => setIsPublishModalOpen(false)} currentUser={currentUser} onExport={handleExport} onPublish={handlePublish} onRetry={handlePublishRetry} />}
       </AnimatePresence>
 
       {/* History Modal */}
@@ -9275,7 +8820,6 @@ function ProjectSettingsModal({
   ccEnabled,
   charactersEnabled,
   characters,
-  localProjectDirectory,
   surveyUrl,
   enableVideoFeedback,
   isDarkMode,
@@ -9297,7 +8841,6 @@ function ProjectSettingsModal({
   ccEnabled: boolean;
   charactersEnabled: boolean;
   characters: Character[];
-  localProjectDirectory: string;
   surveyUrl?: string;
   enableVideoFeedback?: boolean;
   isDarkMode: boolean;
@@ -9315,7 +8858,6 @@ function ProjectSettingsModal({
     ccEnabled: boolean;
     charactersEnabled: boolean;
     characters: Character[];
-    localProjectDirectory: string;
     surveyUrl: string;
     enableVideoFeedback: boolean;
   }) => void;
@@ -9336,29 +8878,11 @@ function ProjectSettingsModal({
   const [isCCEnabled, setIsCCEnabled] = useState<boolean>(ccEnabled);
   const [isCharactersEnabled, setIsCharactersEnabled] = useState<boolean>(charactersEnabled);
   const [characterList, setCharacterList] = useState<Character[]>(characters);
-  const [localDir, setLocalDir] = useState<string>(localProjectDirectory || "");
   const [surveyHostUrl, setSurveyHostUrl] = useState<string>(surveyUrl || "");
   const [isVideoFeedbackEnabled, setIsVideoFeedbackEnabled] = useState<boolean>(enableVideoFeedback || false);
   const [searchTerm, setSearchTerm] = useState("");
   const [isLangDropdownOpen, setIsLangDropdownOpen] = useState(false);
   const [showConfirmClose, setShowConfirmClose] = useState(false);
-  const handlePickDirectory = async () => {
-    try {
-      if ('showDirectoryPicker' in window) {
-        // @ts-ignore
-        const handle = await window.showDirectoryPicker();
-        setLocalDir(handle.name);
-      } else {
-        throw new Error('NOT_SUPPORTED');
-      }
-    } catch (err: any) {
-      if (err.name === 'AbortError') return;
-      console.warn("Directory selection failed:", err);
-
-      // If blocked or not supported, we show a helpful alert instead of a confusing "upload" fallback
-      alert("Directory Picking Restricted\n\n" + "Due to browser security policies in isolated environments, the native directory picker may be restricted.\n\n" + "Please type or paste your local project path directly into the input field.");
-    }
-  };
   const filteredLanguages = SUPPORTED_LANGUAGES.filter(l => l.name.toLowerCase().includes(searchTerm.toLowerCase()) || l.code.toLowerCase().includes(searchTerm.toLowerCase()));
   const handleToggleLanguage = (langCode: string) => {
     if (langs.includes(langCode)) {
@@ -9401,7 +8925,7 @@ function ProjectSettingsModal({
       };
     }));
   };
-  const hasChanges = name !== projectName || desc !== description || code !== accessCode || auths !== authors || schedType !== scheduleType || tz !== timezone || JSON.stringify(specTimes) !== JSON.stringify(specifiedTimes) || JSON.stringify(recurRules) !== JSON.stringify(recurringRules) || JSON.stringify(langs) !== JSON.stringify(projectLanguages) || localDir !== localProjectDirectory;
+  const hasChanges = name !== projectName || desc !== description || code !== accessCode || auths !== authors || schedType !== scheduleType || tz !== timezone || JSON.stringify(specTimes) !== JSON.stringify(specifiedTimes) || JSON.stringify(recurRules) !== JSON.stringify(recurringRules) || JSON.stringify(langs) !== JSON.stringify(projectLanguages);
   const handleClose = () => {
     if (hasChanges) {
       setShowConfirmClose(true);
@@ -9681,24 +9205,10 @@ function ProjectSettingsModal({
 
             {/* Right Column (Advanced Settings) */}
             <div className="space-y-8">
-              {/* Local Project Directory */}
+              {/* Media Folder */}
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className={`text-[11px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-primary' : 'text-primary'}`}>{t("ui.local_project_direct")}</h3>
-                  {localDir && <span className={`text-[9px] font-mono opacity-50 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{localDir.length} {t("ui.chars")}</span>}
-                </div>
-                <div className={`p-4 border rounded ${isDarkMode ? 'bg-[#101827] border-[#222]' : 'bg-gray-50 border-gray-100'}`}>
-                  <p className={`text-[11px] mb-4 leading-relaxed ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}> {t("ui.define_the_directory")} </p>
-                  <div className="flex gap-2 group">
-                    <div className="relative flex-1">
-                      <div className="absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                        <Folder className={`size-3.5 ${isDarkMode ? 'text-primary/40' : 'text-primary/30'}`} />
-                      </div>
-                      <input id="local-project-dir-input" type="text" value={localDir} onChange={e => setLocalDir(e.target.value)} placeholder={t("ui.eg_usersnameprojects")} className={`w-full ps-9 pe-3 py-3 text-[13px] outline-none transition-all font-mono border rounded-xs ${isDarkMode ? 'bg-[#1A1A1A] border-[#333] text-primary focus:border-primary focus:bg-[#1f1f1f] shadow-inner' : 'bg-white border-gray-200 text-primary focus:border-primary focus:shadow-md'}`} />
-                    </div>
-                    <button onClick={handlePickDirectory} className={`px-4 flex items-center gap-2 border rounded-xs font-black text-[10px] uppercase tracking-widest transition-all active:scale-95 ${isDarkMode ? 'bg-[#1A1A1A] border-[#333] text-white hover:bg-primary hover:text-black hover:border-primary' : 'bg-white border-gray-200 text-gray-700 hover:bg-primary hover:text-black hover:border-primary shadow-sm'}`} title={t("ui.select_directory")}> {t("ui.browse")} </button>
-                  </div>
-                </div>
+                <h3 className="text-[11px] font-bold uppercase tracking-widest text-primary">{t("media.title")}</h3>
+                <LocalMediaPanel isDarkMode={isDarkMode} />
               </div>
 
               {/* Supported Languages */}
@@ -9904,7 +9414,6 @@ function ProjectSettingsModal({
           ccEnabled: isCCEnabled,
           charactersEnabled: isCharactersEnabled,
           characters: characterList,
-          localProjectDirectory: localDir,
           surveyUrl: surveyHostUrl,
           enableVideoFeedback: isVideoFeedbackEnabled
         })} className="px-8 py-2 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all rounded shadow-md"> {t("ui.save_settings")} </button>
@@ -9932,7 +9441,6 @@ function ProjectSettingsModal({
               ccEnabled: isCCEnabled,
               charactersEnabled: isCharactersEnabled,
               characters: characterList,
-              localProjectDirectory: localDir,
               surveyUrl: surveyHostUrl,
               enableVideoFeedback: isVideoFeedbackEnabled
             })} className="w-full py-2.5 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all rounded shadow-md"> {t("ui.save_and_close")} </button>
@@ -11446,380 +10954,4 @@ function TargetRoutingModal({
         </div>
       </motion.div>
     </motion.div>;
-}
-
-const publishTranslations: Record<string, Record<string, string>> = {
-  en: {
-    connecting: "Synchronizing with Weave Cloud...",
-    success: "Success! Project successfully published.",
-    unauthorized: "Unauthorized (401): API Key is required or invalid.",
-    network_error: "A network error occurred while connecting to the publishing server.",
-    generic_error: "Sync failed. Please verify your connection and try again.",
-    proceed: "Proceed",
-    publishing: "Publishing..."
-  },
-  es: {
-    connecting: "Sincronizando con Weave Cloud...",
-    success: "¡Éxito! Proyecto publicado correctamente.",
-    unauthorized: "No autorizado (401): Se requiere o no es válida la clave API.",
-    network_error: "Ocurrió un error de red al conectarse al servidor de publicación.",
-    generic_error: "Sincronización fallida. Por favor, verifique su conexão e intente nuevamente.",
-    proceed: "Proceder",
-    publishing: "Publicando..."
-  },
-  tr: {
-    connecting: "Weave Cloud ile senkronize ediliyor...",
-    success: "Başarılı! Proje başarıyla yayınlandı.",
-    unauthorized: "Yetkisiz (401): API Anahtarı gerekli veya geçersiz.",
-    network_error: "Yayınlama sunucusuna bağlanırken bir ağ hatası oluştu.",
-    generic_error: "Senkronizasyon başarısız. Lütfen bağlantınızı kontrol edip tekrar deneyin.",
-    proceed: "Devam Et",
-    publishing: "Yayınlanıyor..."
-  },
-  hi: {
-    connecting: "विव क्लाउड के साथ सिंक्रनाइज़ किया जा रहा है...",
-    success: "सफलता! प्रोजेक्ट सफलतापूर्वक प्रकाशित किया गया।",
-    unauthorized: "अनधिकृत (401): एपीआई कुंजी आवश्यक या अमान्य है।",
-    network_error: "प्रकाशन सर्वर से कनेक्ट करते समय एक नेटवर्क त्रुटि आई।",
-    generic_error: "सिंक विफल रहा। कृपया अपने कनेक्शन की जांच करें और पुन: प्रयास करें।",
-    proceed: "आगे बढ़ें",
-    publishing: "प्रकाशित किया जा रहा है..."
-  },
-  fr: {
-    connecting: "Synchronisation avec Weave Cloud...",
-    success: "Succès ! Projet publié avec succès.",
-    unauthorized: "Non autorisé (401) : Clé API requise ou invalide.",
-    network_error: "Une erreur réseau est survenue lors de la connexion au serveur de publication.",
-    generic_error: "Échec de la synchronisation. Veuillez vérifier votre connexion et réessayer.",
-    proceed: "Procéder",
-    publishing: "Publication..."
-  },
-  bn: {
-    connecting: "উইভ ক্লাউডের সাথে সমন্বয় করা হচ্ছে...",
-    success: "সাফল্য! প্রকল্পটি সফলভাবে প্রকাশিত হয়েছে।",
-    unauthorized: "অননุมোদিত (401): এপিআই কী প্রয়োজন বা অবৈধ।",
-    network_error: "প্রকাশনা সার্ভারে সংযোগ করার সময় একটি নেটওয়ার্ক ত্রুটি ঘটেছে।",
-    generic_error: "সিঙ্ক ব্যর্থ হয়েছে। অনুগ্রহ করে আপনার সংযোগটি যাচাই করে পুনরায় চেষ্টা করুন।",
-    proceed: "এগিয়ে যান",
-    publishing: "প্রকাশ করা হচ্ছে..."
-  },
-  pt: {
-    connecting: "Sincronizando com Weave Cloud...",
-    success: "Sucesso! Projeto publicado com sucesso.",
-    unauthorized: "Não autorizado (401): A chave API é obrigatória ou inválida.",
-    network_error: "Ocorreu um erro de rede ao conectar ao servidor de publicação.",
-    generic_error: "Falha na sincronização. Por favor, verifique sua conexão e tente novamente.",
-    proceed: "Prosseguir",
-    publishing: "Publicando..."
-  },
-  de: {
-    connecting: "Synchronisierung mit Weave Cloud...",
-    success: "Erfolg! Projekt erfolgreich veröffentlicht.",
-    unauthorized: "Nicht autorisiert (401): API-Schlüssel ist erforderlich oder ungültig.",
-    network_error: "Beim Verbinden mit dem Veröffentlichungsserver ist ein Netzwerkfehler aufgetreten.",
-    generic_error: "Synchronisierung fehlgeschlagen. Bitte überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
-    proceed: "Fortfahren",
-    publishing: "In Veröffentlichung..."
-  },
-  ja: {
-    connecting: "Weave Cloudと同期中...",
-    success: "成功！プロジェクトが正常に公開されました。",
-    unauthorized: "未認証 (401): APIキーが必要であるか無効です。",
-    network_error: "公開サーバーへの接続中にネットワークエラーが発生しました。",
-    generic_error: "同期に失敗しました。接続を確認して再試行してください。",
-    proceed: "続行する",
-    publishing: "公開中..."
-  },
-  ar: {
-    connecting: "جاري المزامنة مع Weave Cloud...",
-    success: "نجاح! تم نشر المشروع بنجاح.",
-    unauthorized: "غير مصرح (401): مفتاح API مطلوب أو غير صالح.",
-    network_error: "حدث خطأ في الشبكة أثناء الاتصال بخادم النشر.",
-    generic_error: "فشلت المزامنة. يرجى التحقق من الاتصال والمحاولة مرة أخرى.",
-    proceed: "متابعة",
-    publishing: "جاري النشر..."
-  }
-};
-
-function PublishModal({ isDarkMode, onClose, currentUser, onPublish }: { isDarkMode: boolean; onClose: () => void; currentUser: any; onPublish: (target: 'Production' | 'Test' | 'Local', wipeAndReplace: boolean, onProgress?: (msg: string, current: number, total: number) => void) => Promise<{ success: boolean; error?: string, warnings?: string[] }> }) {
-  const [publishTarget, setPublishTarget] = useState<'Production' | 'Test' | 'Local'>('Test');
-  const [wipeAndReplace, setWipeAndReplace] = useState(false);
-  const [hoveredOptionMsg, setHoveredOptionMsg] = useState<string | null>(null);
-  const [isPublishing, setIsPublishing] = useState(false);
-  const [publishError, setPublishError] = useState<string | null>(null);
-  const [publishSuccess, setPublishSuccess] = useState(false);
-
-  const [publishWarnings, setPublishWarnings] = useState<string[] | null>(null);
-  const [publishProgress, setPublishProgress] = useState<{ msg: string, current: number, total: number } | null>(null);
-
-  const { lang } = useTranslation();
-  const currentLang = (lang && publishTranslations[lang]) ? lang : 'en';
-  const local_t = (key: keyof (typeof publishTranslations)['en']) => publishTranslations[currentLang][key];
-
-  return (
-    <div className={`fixed inset-0 backdrop-blur-xl z-[300] flex items-center justify-center p-4 ${isDarkMode ? 'bg-black/80' : 'bg-[#E6E7EB]/80'}`} onClick={onClose}>
-      <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} transition={{ duration: 0.25, ease: "easeInOut" }} className={`relative z-[2] w-full max-w-[640px] p-8 md:p-10 rounded-2xl shadow-2xl border flex flex-col items-center text-center overflow-hidden ${isDarkMode ? 'bg-[#1C1C1E] border-[#2C2C2E]' : 'bg-white border-gray-100'}`} onClick={e => e.stopPropagation()}>
-        
-        {/* Connection Loader */}
-        {isPublishing && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 rounded-2xl bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-            <RefreshCw className="size-10 text-primary animate-spin mb-4" />
-            <p className="text-sm font-bold text-white tracking-wide">{publishProgress ? publishProgress.msg : local_t('connecting')}</p>
-            {publishProgress && publishProgress.total > 0 && (
-              <div className="w-64 mt-4 bg-gray-700 rounded-full h-1.5 overflow-hidden">
-                <div className="bg-primary h-full transition-all duration-300" style={{ width: `${(publishProgress.current / publishProgress.total) * 100}%` }} />
-              </div>
-            )}
-            {publishProgress && publishProgress.total > 0 && (
-              <p className="text-xs text-gray-300 mt-2 font-mono">{publishProgress.current} / {publishProgress.total}</p>
-            )}
-          </div>
-        )}
-
-        {/* Success Announcement */}
-        {publishSuccess && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 rounded-2xl bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-            <CheckCircle2 className="size-12 text-emerald-400 mb-4 animate-bounce" />
-            <p className="text-base font-black text-white tracking-wider uppercase mb-2">Publish Success</p>
-            <p className="text-xs text-gray-400 max-w-[280px]">{local_t('success')}</p>
-          </div>
-        )}
-
-        {/* Warnings Announcement */}
-        {publishWarnings && publishWarnings.length > 0 && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-8 rounded-2xl bg-[#1C1C1E] border border-yellow-500/30 backdrop-blur-md animate-in fade-in duration-200">
-            <div className="p-4 rounded-full bg-yellow-500/10 text-yellow-500 mb-4">
-              <AlertTriangle className="size-10" />
-            </div>
-            <h3 className="text-lg font-black text-white tracking-widest uppercase mb-2">Published with Warnings</h3>
-            <div className="text-xs text-yellow-400/80 mb-6 max-h-[180px] overflow-y-auto w-full max-w-[480px] text-left custom-scrollbar p-2 rounded-lg bg-black/30 border border-yellow-500/10 whitespace-pre-wrap font-mono">
-              {publishWarnings.map((warning, i) => (
-                <div key={i} className="mb-1 py-1 border-b border-yellow-500/5 last:border-0 last:mb-0">
-                  <span className="opacity-50 mr-2">[{i+1}]</span> {warning}
-                </div>
-              ))}
-            </div>
-            <button
-              onClick={() => {
-                setPublishWarnings(null);
-                onClose();
-              }}
-              className="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest bg-yellow-600 hover:bg-yellow-500 text-white transition-all shadow-md active:scale-95"
-            >
-              Acknowledge & Close
-            </button>
-          </div>
-        )}
-
-        {/* Failure Announcement / Alert Overlay */}
-        {publishError && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-8 rounded-2xl bg-[#1C1C1E] border border-red-500/30 backdrop-blur-md animate-in fade-in duration-200">
-            <div className="p-4 rounded-full bg-red-500/10 text-red-500 mb-4">
-              <AlertCircle className="size-10" />
-            </div>
-            <h3 className="text-lg font-black text-white tracking-widest uppercase mb-2">Publish Failed</h3>
-            <p className="text-xs text-red-400 mb-6 max-w-[420px] leading-relaxed mx-auto select-text font-mono text-center">
-              {publishError}
-            </p>
-            <button
-              onClick={() => setPublishError(null)}
-              className="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest bg-red-600 hover:bg-red-500 text-white transition-all shadow-md active:scale-95"
-            >
-              Dismiss & Retry
-            </button>
-          </div>
-        )}
-
-        <h1 className={`text-2xl font-black tracking-tight mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Publish Project</h1>
-        <p className={`text-sm mb-8 leading-relaxed max-w-[360px] ${isDarkMode ? 'text-[#AAA]' : 'text-gray-500'}`}>
-          Select where you want to publish your latest changes.
-        </p>
-
-        <div className="w-full flex flex-col sm:flex-row justify-center gap-6 items-stretch px-4 mb-2">
-          {/* Cloud Environments container */}
-          <div className={`p-6 rounded-2xl border flex flex-col items-center justify-between flex-1 ${
-            isDarkMode ? 'bg-[#121215]/50 border-[#2C2C2E]' : 'bg-gray-50 border-gray-200'
-          }`}>
-            <h3 className={`text-[10px] font-black uppercase tracking-[0.15em] mb-6 flex items-center gap-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-              <UploadCloud className="size-3.5" /> Cloud Platform
-            </h3>
-            
-            <div className="flex items-center gap-6 md:gap-8 justify-center flex-1">
-              {/* Production Button */}
-              {(() => {
-                const isDesigner = currentUser?.role === 'Designer';
-                const isPrepStatus = currentUser?.organization?.status === 'Preparation';
-                const isRestricted = isDesigner || isPrepStatus;
-                let hoverMessage = "Deploy to live users. This will also update your local files.";
-                if (isDesigner) hoverMessage = "Designers do not have permission to publish to Production.";
-                if (isPrepStatus) hoverMessage = "Your organization is in Preparation status and cannot publish to Production.";
-
-                return (
-                 <div className={`flex flex-col items-center gap-3 group ${isRestricted ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-                    onMouseEnter={() => setHoveredOptionMsg(hoverMessage)}
-                    onMouseLeave={() => setHoveredOptionMsg(null)}
-                    onClick={() => {
-                      if (!isRestricted) setPublishTarget('Production');
-                    }}>
-                  <div className={`p-6 rounded-2xl transition-all ${
-                    publishTarget === 'Production' && !isRestricted
-                      ? 'bg-[#8039FA] text-white scale-110 shadow-xl'
-                      : isDarkMode
-                        ? `bg-[#2C2C2E] border border-[#3C3C3E] text-[#8039FA] ${!isRestricted ? 'hover:bg-[#8039FA] hover:text-white hover:scale-110 shadow-lg' : ''}`
-                        : `bg-[#E6E7EB] border border-[#C2A6FF] text-[#18A6D4] ${!isRestricted ? 'hover:bg-[#8039FA] hover:text-white hover:scale-110 shadow-md' : ''}`
-                  }`}>
-                    {isRestricted ? <Lock className="size-8 text-gray-500" /> : <Rocket className="size-8" />}
-                  </div>
-                  <span className={`text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                    publishTarget === 'Production' && !isRestricted
-                      ? (isDarkMode ? 'text-white' : 'text-gray-900')
-                      : (isDarkMode ? 'text-[#888]' : 'text-gray-400')
-                  }`}>Production</span>
-                </div>
-                );
-              })()}
-
-              {/* Test Button */}
-              <div className="flex flex-col items-center gap-3 cursor-pointer group"
-                   onMouseEnter={() => setHoveredOptionMsg("Deploy for internal testing. This will also update your local files.")}
-                   onMouseLeave={() => setHoveredOptionMsg(null)}
-                   onClick={() => setPublishTarget('Test')}>
-                <div className={`p-6 rounded-2xl transition-all ${
-                  publishTarget === 'Test'
-                    ? 'bg-[#8039FA] text-white scale-110 shadow-xl'
-                    : isDarkMode
-                      ? 'bg-[#2C2C2E] border border-[#3C3C3E] text-[#8039FA] hover:bg-[#8039FA] hover:text-white hover:scale-110 shadow-lg'
-                      : 'bg-[#E6E7EB] border border-[#C2A6FF] text-[#18A6D4] hover:bg-[#8039FA] hover:text-white hover:scale-110 shadow-md'
-                }`}>
-                  <Beaker className="size-8" />
-                </div>
-                <span className={`text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                  publishTarget === 'Test'
-                    ? (isDarkMode ? 'text-white' : 'text-gray-900')
-                    : (isDarkMode ? 'text-[#888]' : 'text-gray-400')
-                }`}>Test</span>
-              </div>
-            </div>
-
-            {/* Wipe and Replace Checkbox */}
-            <div className="mt-6 h-8 flex items-center justify-center w-full">
-              <AnimatePresence>
-                {(publishTarget === 'Production' || publishTarget === 'Test') && (
-                  <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} className="flex items-center">
-                    <label className="flex items-center gap-2.5 cursor-pointer group">
-                      <div className="relative flex items-center justify-center">
-                        <input type="checkbox" checked={wipeAndReplace} onChange={e => setWipeAndReplace(e.target.checked)} className={`peer appearance-none w-4 h-4 border rounded-sm checked:bg-[#FF5252] checked:border-[#FF5252] transition-colors cursor-pointer ${isDarkMode ? 'border-[#444]' : 'border-gray-300'}`} />
-                        <Check className="w-3 h-3 text-white absolute pointer-events-none opacity-0 peer-checked:opacity-100" />
-                      </div>
-                      <span className={`text-[11px] font-bold select-none ${isDarkMode ? 'text-gray-300 group-hover:text-white' : 'text-gray-700 group-hover:text-black'}`}>
-                        Wipe & Replace
-                      </span>
-                    </label>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* Local Section */}
-          <div className={`p-6 rounded-2xl border flex flex-col items-center justify-between flex-shrink-0 min-w-[200px] ${
-            isDarkMode ? 'bg-[#121215]/50 border-[#2C2C2E]' : 'bg-gray-50 border-gray-200'
-          }`}>
-            <h3 className={`text-[10px] font-black uppercase tracking-[0.15em] mb-6 flex items-center gap-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-              <Folder className="size-3.5" /> Local Platform
-            </h3>
-
-            <div className="flex items-center justify-center flex-1">
-              <div className="flex flex-col items-center gap-3 cursor-pointer group"
-                   onMouseEnter={() => setHoveredOptionMsg("Export project to your local machine as a JSON file.")}
-                   onMouseLeave={() => setHoveredOptionMsg(null)}
-                   onClick={() => setPublishTarget('Local')}>
-                <div className={`p-6 rounded-2xl transition-all ${
-                  publishTarget === 'Local'
-                    ? 'bg-[#8039FA] text-white scale-110 shadow-xl'
-                    : isDarkMode
-                      ? 'bg-[#2C2C2E] border border-[#3C3C3E] text-[#8039FA] hover:bg-[#8039FA] hover:text-white hover:scale-110 shadow-lg'
-                      : 'bg-[#E6E7EB] border border-[#C2A6FF] text-[#18A6D4] hover:bg-[#8039FA] hover:text-white hover:scale-110 shadow-md'
-                }`}>
-                  <Download className="size-8" />
-                </div>
-                <span className={`text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                  publishTarget === 'Local'
-                    ? (isDarkMode ? 'text-white' : 'text-gray-900')
-                    : (isDarkMode ? 'text-[#888]' : 'text-gray-400')
-                }`}>Local Only</span>
-              </div>
-            </div>
-
-            <div className="mt-6 h-8 flex items-center justify-center w-full">
-              <span className={`text-[10px] italic ${isDarkMode ? 'text-gray-600' : 'text-gray-400'} select-none`}>Offline File</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Dynamic description label helper from hover, exactly like welcome screen */}
-        <div className="h-12 flex items-center justify-center w-full mb-4">
-          <AnimatePresence mode="wait">
-            {hoveredOptionMsg && (
-              <motion.p key={hoveredOptionMsg}
-                        initial={{ opacity: 0, y: 5 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 5 }}
-                        className={`text-[10px] uppercase font-bold tracking-[0.15em] text-center px-4 ${
-                          isDarkMode ? 'text-[#8039FA]' : 'text-[#18A6D4]'
-                        }`}>
-                {hoveredOptionMsg}
-              </motion.p>
-            )}
-          </AnimatePresence>
-        </div>
-
-        <div className="w-full flex items-center justify-center gap-4">
-          <button onClick={onClose} className={`px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all border ${isDarkMode ? 'border-[#2C2C2E] hover:bg-white/5 text-white/75 hover:text-white' : 'border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900'}`}>
-            Cancel
-          </button>
-          <button 
-            disabled={isPublishing}
-            onClick={async () => {
-              if (publishTarget === 'Local') {
-                await onPublish(publishTarget, wipeAndReplace);
-                onClose();
-                return;
-              }
-              setIsPublishing(true);
-              setPublishError(null);
-              setPublishWarnings(null);
-              setPublishSuccess(false);
-              setPublishProgress(null);
-              try {
-                const res = await onPublish(publishTarget, wipeAndReplace, (msg, current, total) => {
-                  setPublishProgress({ msg, current, total });
-                });
-                if (res && res.success) {
-                  if (res.warnings && res.warnings.length > 0) {
-                     setPublishWarnings(res.warnings);
-                  } else {
-                    setPublishSuccess(true);
-                    setTimeout(() => {
-                      onClose();
-                    }, 1500);
-                  }
-                } else {
-                  setPublishError(res?.error || local_t('generic_error'));
-                }
-              } catch (err: any) {
-                setPublishError(err?.message || local_t('network_error'));
-              } finally {
-                setIsPublishing(false);
-              }
-            }} 
-            className="px-8 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all bg-[#8039FA] text-white hover:bg-[#9049FF] hover:brightness-110 shadow-lg flex items-center gap-2"
-          >
-            {isPublishing ? local_t('publishing') : "Proceed"} <ArrowRight className="size-4" />
-          </button>
-        </div>
-
-      </motion.div>
-    </div>
-  );
 }

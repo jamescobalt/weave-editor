@@ -1,27 +1,9 @@
 import type { Page } from '@playwright/test';
 import {
-  addNodeAt, allNodes, card, clickCanvas, dragCard, expect, exportProject, goToWelcome, nameField, openFile, openSample, redo,
-  sampleFile, saved, savedNode, selectNode, startNewProject, test, undo, welcomeGone, welcomeTile,
+  addNodeAt, allNodes, card, clickCanvas, dragCard, expect, exportProject, goToWelcome, nameField, node, open, openFile, openSample, project, redo,
+  saved, savedNode, selectNode, startNewProject, test, undo, welcomeGone, welcomeTile,
 } from './helpers';
 
-const node = (id: string, step: number, slot: number, rest = {}) => ({
-  id, sceneId: 'scene-1-1', code: id, title: `Card ${id}`, description: 'x', columnIndex: step - 1, slotIndex: slot,
-  timecode: 0, duration: 0, status: 'IDLE', audioFile: 'None', audioFileLength: 0, audioHold: 0, backgroundVolume: 100,
-  routingType: 'Assign Node', routingConfig: {}, ...rest,
-});
-const project = (nodes: any[], rest = {}) => {
-  const file = sampleFile();
-  return {
-    ...file, projectId: 'project-b', projectName: 'Project B', projectLanguages: [], selectedActId: 'act-1',
-    acts: [{ id: 'act-1', name: 'Act', scenes: [{ id: 'scene-1-1', name: 'Scene', nodes }] }], ...rest,
-  };
-};
-const open = async (page: Page, file: unknown, firstCard = 'Card 1') => {
-  await page.goto('/');
-  await openFile(page, file);
-  await expect(card(page, firstCard)).toBeVisible();
-  await welcomeGone(page);
-};
 const tab = (page: Page, name: 'Audio' | 'Display' | 'Routing') => page.getByRole('button', { name, exact: true }).click();
 
 test.describe('undo', () => {
