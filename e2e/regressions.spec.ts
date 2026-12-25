@@ -171,6 +171,8 @@ test.describe('selection and routes', () => {
     await page.keyboard.press('Control+x');
     await expect.poll(async () => (await saved(page)).nodes.length).toBe(1);
     await page.mouse.move(32 + 320 + 160, 136 + 2 * 140 + 70);
+    // The canvas marks the slot under the mouse; that is where a paste goes.
+    await expect(page.locator('div[style*="dashed"][style*="top: 312px"]')).toBeVisible();
     await page.keyboard.press('Control+v');
     await expect.poll(async () => (await saved(page)).nodes.length).toBe(3);
     const after = Object.fromEntries((await saved(page)).nodes.map((n: any) => [n.id, n]));
