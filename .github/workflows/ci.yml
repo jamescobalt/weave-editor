@@ -47,3 +47,27 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+  diagnose:
+    name: Diagnose browser crash (temporary)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npx vite build > /dev/null
+          npx vite preview --host 127.0.0.1 --port 4174 --strictPort > /dev/null 2>&1 &
+          sleep 8
+          for channel in '' chromium; do for trace in off retain-on-failure; do
+            echo "import base from './playwright.config'; export default { ...base, webServer: undefined, reporter: 'list', use: { ...base.use, trace: '$trace' $( [ -n "$channel" ] && echo ", channel: '$channel'" ) } };" > diagnose.config.ts
+            echo "=== channel=${channel:-headless-shell} trace=$trace"
+            DEBUG=pw:browser timeout 100 npx playwright test -c diagnose.config.ts media -g "survives a reload" --repeat-each=4 --workers=2 > out.log 2>&1 || true
+            grep -E "✘|✓|passed|failed|Error:" out.log | cut -c1-200 || true
+            grep -vE "launching|command line|ffmpeg_demuxer" out.log | grep -E "\[err\]|exitCode=|\[out\]" | cut -c1-400 | head -80 || true
+          done; done
