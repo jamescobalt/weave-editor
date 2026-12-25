@@ -9,6 +9,9 @@ interface LoginScreenProps {
   onLoginSuccess: (user: CurrentUser) => void;
 }
 
+// Test accounts that work without the server. They exist only while developing: production builds leave them out.
+const HAS_TEST_ACCOUNTS = import.meta.env.DEV;
+
 interface UserRecord {
   email: string;
   passwordHash: string;
@@ -43,6 +46,7 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
 
   // Initialize simulated user database in localStorage
   useEffect(() => {
+    if (!HAS_TEST_ACCOUNTS) return;
     const initializeDatabase = async () => {
       const dbStr = localStorage.getItem('weave_user_database');
       if (!dbStr) {
@@ -93,7 +97,6 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
         
         if (response.ok) {
           const data = await response.json();
-          console.log('[DEBUG] Authentication response payload:', data);
           if (data.status === 'Authorized') {
             apiUserPayload = data;
           } else {
@@ -112,7 +115,7 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
           apiNetworkError = `Server connection issue (${response.status}: ${response.statusText}).`;
         }
       } catch (apiErr: any) {
-        console.warn("API login unavailable, processing via local simulator...", apiErr);
+        console.warn("API login unavailable:", apiErr);
         apiNetworkError = "Network error. The authentication server is unreachable.";
       }
 
@@ -149,6 +152,12 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
          localStorage.setItem('weave_user_session', JSON.stringify(finalUser));
          onLoginSuccess(finalUser);
          return;
+      }
+
+      if (!HAS_TEST_ACCOUNTS) {
+        setError(apiNetworkError ? `Authentication failed: ${apiNetworkError}` : 'Incorrect email or password.');
+        setIsSubmitting(false);
+        return;
       }
 
       // 2. Fallback to simulated db for UI testing (including temporary password flow)
@@ -232,7 +241,7 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
            }
         }
       } catch (apiErr: any) {
-        console.warn("API password reset unavailable, processing via local simulator...", apiErr);
+        console.warn("API password reset unavailable:", apiErr);
         apiNetworkError = "Network error. The authentication server is unreachable.";
       }
 
@@ -244,6 +253,11 @@ export default function LoginScreen({ isDarkMode, onLoginSuccess }: LoginScreenP
           setError(null);
           setSuccessMessage('Password changed successfully! Please log in with your new password.');
           return;
+      }
+
+      if (!HAS_TEST_ACCOUNTS) {
+        setError(`Action failed: ${apiNetworkError}`);
+        return;
       }
 
       // 2. Fallback to simulated db

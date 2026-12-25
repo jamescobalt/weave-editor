@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JSON স্কিমাস | Weave Help</title>
+    <title>JSON স্কিমা | Weave Help</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Source+Sans+3:wght@400;500;600;700&family=Outfit:wght@500;600&display=swap');
 
@@ -302,7 +302,7 @@
     </header>
 
     <main>
-        <h1>JSON স্কিমাস</h1>
+        <h1>JSON স্কিমা</h1>
         <p>এই বিভাগটি Weave প্রোজেক্ট ফাইলের কাঠামো বর্ণনা করে।</p>
 <h3>প্রোজেক্ট মেটাডেটা</h3>
 <p>এক্সপোর্ট করা JSON ফাইলের মূল অবজেক্ট।</p>
@@ -333,7 +333,7 @@
 <tr>
 <td style="text-align:left"><code>authors</code></td>
 <td style="text-align:left"><code>string</code></td>
-<td style="text-align:left">সৃষ্টিকর্তার ক্রেডিট বা স্টুডিওর নাম।</td>
+<td style="text-align:left">নির্মাতা ক্রেডিট বা স্টুডিওর নাম।</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>acts</code></td>
@@ -353,7 +353,7 @@
 <tr>
 <td style="text-align:left"><code>projectTimezone</code></td>
 <td style="text-align:left"><code>string</code></td>
-<td style="text-align:left">নির্দিষ্ট বা পুনরাবৃত্তিমূলক ইভেন্টের জন্য ডিফল্ট IANA টাইমজোন শনাক্তকারী (যেমন, 'America/New_York')।</td>
+<td style="text-align:left">নির্দিষ্ট বা পুনরাবৃত্তিমূলক ইভেন্টগুলির জন্য ডিফল্ট IANA টাইমজোন শনাক্তকারী (যেমন, 'America/New_York')।</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>projectLanguages</code></td>
@@ -363,12 +363,12 @@
 <tr>
 <td style="text-align:left"><code>projectCCEnabled</code></td>
 <td style="text-align:left"><code>boolean</code></td>
-<td style="text-align:left">ক্লোজড-ক্যাপশনিং পার্সিং বিশ্বব্যাপী সক্রিয় আছে কিনা তা নির্দেশ করে।</td>
+<td style="text-align:left">ক্লোজড-ক্যাপশনিং পার্সিং বিশ্বব্যাপী সক্ষম কিনা তা নির্দেশ করে।</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>projectCharactersEnabled</code></td>
 <td style="text-align:left"><code>boolean</code></td>
-<td style="text-align:left">VTT ক্যারেক্টার সিমুলেশন মেটাডেটা বিশ্বব্যাপী সক্রিয় আছে কিনা তা নির্দেশ করে।</td>
+<td style="text-align:left">VTT ক্যারেক্টার সিমুলেশন মেটাডেটা বিশ্বব্যাপী সক্ষম কিনা তা নির্দেশ করে।</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>projectCharacters</code></td>
@@ -403,7 +403,7 @@
 </tbody>
 </table>
 <h3>অ্যাক্ট স্কিমা</h3>
-<p>অ্যাক্টগুলি হল শীর্ষ-স্তরের বর্ণনামূলক অংশ।</p>
+<p>অ্যাক্টগুলি হল শীর্ষ-স্তরের আখ্যানমূলক অংশ।</p>
 <table>
 <thead>
 <tr>
@@ -431,12 +431,12 @@
 <tr>
 <td style="text-align:left"><code>scenes</code></td>
 <td style="text-align:left"><code>Scene[]</code></td>
-<td style="text-align:left">এই অ্যাক্টের মধ্যে থাকা ইন্টারেক্টিভ সিনগুলি।</td>
+<td style="text-align:left">এই অ্যাক্টের মধ্যে থাকা ইন্টারেক্টিভ দৃশ্যগুলি।</td>
 </tr>
 </tbody>
 </table>
 <h3>সিন স্কিমা</h3>
-<p>সিনগুলি বর্ণনামূলক নোডগুলির গ্রুপগুলিকে সংগঠিত করে এবং পরিবেশগত প্রেক্ষাপট সংজ্ঞায়িত করে।</p>
+<p>সিনগুলি আখ্যানমূলক নোডগুলির গ্রুপগুলিকে সংগঠিত করে এবং পরিবেশগত প্রেক্ষাপট সংজ্ঞায়িত করে।</p>
 <table>
 <thead>
 <tr>
@@ -479,12 +479,12 @@
 <tr>
 <td style="text-align:left"><code>nodes</code></td>
 <td style="text-align:left"><code>Node[]</code></td>
-<td style="text-align:left">এই সিনের মধ্যে থাকা বর্ণনামূলক ধাপগুলি।</td>
+<td style="text-align:left">এই সিনের মধ্যে থাকা আখ্যানমূলক ধাপগুলি।</td>
 </tr>
 </tbody>
 </table>
 <h3>নোড স্কিমা</h3>
-<p>মৌলিক বর্ণনামূলক ইউনিট যা অডিও প্লে করে এবং রাউটিং পরিচালনা করে।</p>
+<p>মৌলিক আখ্যানমূলক ইউনিট যা অডিও প্লে করে এবং রাউটিং পরিচালনা করে।</p>
 <table>
 <thead>
 <tr>
@@ -512,7 +512,7 @@
 <tr>
 <td style="text-align:left"><code>description</code></td>
 <td style="text-align:left"><code>string</code></td>
-<td style="text-align:left">ডিরেক্টরের নোট বা সিনের বর্ণনা।</td>
+<td style="text-align:left">পরিচালকের নোট বা সিনের বর্ণনা।</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>duration</code></td>
@@ -532,7 +532,7 @@
 <tr>
 <td style="text-align:left"><code>audioHold</code></td>
 <td style="text-align:left"><code>number</code></td>
-<td style="text-align:left">অডিও শেষ হওয়ার পর রাউটিংয়ের আগে ms-এ বিলম্ব।</td>
+<td style="text-align:left">অডিও শেষ হওয়ার পর রাউটিংয়ের আগে মিলিসেকেন্ডে বিলম্ব।</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>backgroundVolume</code></td>
@@ -552,7 +552,7 @@
 <tr>
 <td style="text-align:left"><code>audioFiles</code></td>
 <td style="text-align:left"><code>object</code></td>
-<td style="text-align:left">স্থানীয়কৃত অডিও ফাইল ওভাররাইড (locale-key: path)।</td>
+<td style="text-align:left">স্থানীয়কৃত অডিও ফাইল ওভাররাইড (লোকাল-কী: পাথ)।</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>displayImages</code></td>
@@ -650,7 +650,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
 </summary>
-পুনরাবৃত্তিমূলক বা নির্দিষ্ট সময়সূচী ব্যবহার করে এমন অভিজ্ঞতার জন্য কাস্টম IANA টাইমজোন (যেমন America/New_York) সংরক্ষণ করতে `projectTimezone` রুট প্রপার্টি চালু করা হয়েছে।
+পুনরাবৃত্তিমূলক বা নির্দিষ্ট সময়সূচী ব্যবহার করে এমন অভিজ্ঞতাগুলির জন্য কাস্টম IANA টাইমজোন (যেমন America/New_York) বজায় রাখতে `projectTimezone` রুট প্রপার্টি চালু করা হয়েছে।
 </details>
 <details>
 <summary>
@@ -659,7 +659,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
 </summary>
-`waitForUserInput` রাউটিং কনফিগারেশন প্যারামিটার চালু করা হয়েছে, যা লেখকদের নোড এক্সিকিউশন অনির্দিষ্টকালের জন্য বিরতি দিতে সক্ষম করে যতক্ষণ না সুস্পষ্ট ব্যবহারকারীর ইন্টারঅ্যাকশন ক্রমটি সমাধান করে, এমনকি যদি প্রাথমিক মিডিয়া অ্যাসেট স্ট্রিমিং শেষ করে।
+`waitForUserInput` রাউটিং কনফিগারেশন প্যারামিটার চালু করা হয়েছে, যা লেখকদের নোড এক্সিকিউশন অনির্দিষ্টকালের জন্য বিরতি দিতে সক্ষম করে যতক্ষণ না সুস্পষ্ট ব্যবহারকারীর মিথস্ক্রিয়া ক্রমটি সমাধান করে, এমনকি যদি প্রাথমিক মিডিয়া অ্যাসেট স্ট্রিমিং শেষ করে।
 </details>
 <details>
 <summary>
@@ -668,7 +668,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
 </summary>
-ইমেজ ক্যাপচার অগ্রাধিকার, JPEG কম্প্রেশন অ্যালগরিদম এবং আউটপুট পিক্সেল জ্যামিতি আকারের জন্য প্যারামিটারগুলি পরিচালনা করতে রুট কনফিগারেশনে `projectPhotoConfig` চালু করা হয়েছে। একটি নতুন `routingType: 'Photo'` প্রচার করা হয়েছে যা ক্যামেরা স্টেটগুলি নির্দেশ করতে এবং ক্যাপচারের পরে ব্যবহারকারীদের এগিয়ে নিয়ে যেতে সক্ষম। পূর্ববর্তী ক্যাপচার করা ছবিগুলিকে টার্গেট সিনে আঁকার জন্য ডাউনস্ট্রিম নোডগুলিতে `displayRecentNodePhotoId` রেফারেন্স ব্যবহার করে ডাইনামিক ডিসপ্লে সারফেসের বিকল্প যোগ করা হয়েছে।
+ইমেজ ক্যাপচার প্রায়োরিটাইজেশন, JPEG কম্প্রেশন অ্যালগরিদম এবং আউটপুট পিক্সেল জ্যামিতি আকারের জন্য প্যারামিটারগুলি পরিচালনা করতে রুট কনফিগারেশনে `projectPhotoConfig` চালু করা হয়েছে। একটি নতুন `routingType: 'Photo'` প্রচার করা হয়েছে যা ক্যামেরা স্টেটগুলি নির্দেশ করতে এবং ক্যাপচারের পরে ব্যবহারকারীদের এগিয়ে নিয়ে যেতে সক্ষম। পূর্ববর্তী ক্যাপচার করা ছবিগুলিকে টার্গেট সিনে আঁকার জন্য ডাউনস্ট্রিম নোডগুলিতে `displayRecentNodePhotoId` রেফারেন্স ব্যবহার করে ডাইনামিক ডিসপ্লে সারফেসের বিকল্প যুক্ত করা হয়েছে।
 </details>
 <details>
 <summary>
@@ -677,7 +677,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
 </summary>
-বিশ্বব্যাপী `projectBarcodes` চালু করা হয়েছে, Node `routingType` অ্যারেতে `Barcode` যুক্ত করা হয়েছে এবং বারকোড রাউটিং সীমাবদ্ধতা যোগ করা হয়েছে।
+বিশ্বব্যাপী `projectBarcodes` চালু করা হয়েছে, নোড `routingType` অ্যারেতে `Barcode` যুক্ত করা হয়েছে এবং বারকোড রাউটিং সীমাবদ্ধতা যুক্ত করা হয়েছে।
 </details>
 <details>
 <summary>
@@ -686,7 +686,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
 </summary>
-`prelude` স্ট্যান্ডার্ড অ্যাক্ট কনফিগারেশন চালু করা হয়েছে এবং Node `routingType` অ্যারেতে `Wait for Scheduled Run` যুক্ত করা হয়েছে।
+`prelude` স্ট্যান্ডার্ড অ্যাক্ট কনফিগারেশন চালু করা হয়েছে এবং নোড `routingType` অ্যারেতে `Wait for Scheduled Run` যুক্ত করা হয়েছে।
 </details>
 <details>
 <summary>
@@ -695,7 +695,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
 </summary>
-শারীরিক ইনস্টলেশনের জন্য টেলিমেট্রি ম্যাপিং (`projectGeofences`, `projectIBeacons`, `projectIBeaconUUID`) চালু করা হয়েছে এবং Geofence ও iBeacon মূল্যায়ন স্টেটগুলিকে আনুষ্ঠানিকভাবে সমর্থন করার জন্য নোড সংজ্ঞা প্রসারিত করা হয়েছে।
+শারীরিক ইনস্টলেশনগুলির জন্য টেলিমেট্রি ম্যাপিং (`projectGeofences`, `projectIBeacons`, `projectIBeaconUUID`) চালু করা হয়েছে এবং জিওফেন্স ও আইবিকন মূল্যায়ন স্টেটগুলিকে আনুষ্ঠানিকভাবে সমর্থন করার জন্য নোড সংজ্ঞা প্রসারিত করা হয়েছে।
 </details>
 <details>
 <summary>
@@ -713,7 +713,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
 </summary>
-ইন্টারফেস `headings`-এর জন্য ডেডিকেটেড স্টাইল ম্যাপিং চালু করতে `projectTypography` স্কিমা প্রসারিত করা হয়েছে, সম্পূর্ণ ব্যাকওয়ার্ড কম্প্যাটিবিলিটি বজায় রেখে।
+ইন্টারফেস `headings`-এর জন্য ডেডিকেটেড স্টাইল ম্যাপিং চালু করতে `projectTypography` স্কিমা প্রসারিত করা হয়েছে, সম্পূর্ণ ব্যাকওয়ার্ড সামঞ্জস্য বজায় রেখে।
 </details>
 <details>
 <summary>
@@ -722,7 +722,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
 </summary>
-`localProjectDirectory` এবং `projectTypography` সেটিংস চালু করা হয়েছে। এই আপডেট এডিটরকে প্রোজেক্ট অ্যাসেটগুলির ফিজিক্যাল স্টোরেজ পাথ ট্র্যাক করতে সক্ষম করে এবং অভিজ্ঞতার জুড়ে ব্যবহৃত ফন্ট ফ্যামিলি ও ওজনগুলির উপর সুনির্দিষ্ট নিয়ন্ত্রণ প্রদান করে।
+`localProjectDirectory` এবং `projectTypography` সেটিংস চালু করা হয়েছে। এই আপডেট এডিটরকে প্রোজেক্ট অ্যাসেটগুলির ফিজিক্যাল স্টোরেজ পাথ ট্র্যাক করতে সক্ষম করে এবং অভিজ্ঞতার জুড়ে ব্যবহৃত ফন্ট ফ্যামিলি ও ওজনগুলির উপর সূক্ষ্ম নিয়ন্ত্রণ প্রদান করে।
 </details>
 <details>
 <summary>
@@ -740,7 +740,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
 </summary>
-প্রসারিত স্টেট ম্যানেজমেন্ট। "Assign Node" ইভেন্টগুলির জন্য `routingConfig`-এর মধ্যে `variableName` এবং `variableValue` ফিল্ড চালু করা হয়েছে, যা নোডগুলিকে টার্গেট সিনে স্থানান্তরিত হওয়ার সময় গ্লোবাল ভেরিয়েবল সেট করতে সক্ষম করে।
+বর্ধিত স্টেট ম্যানেজমেন্ট। "Assign Node" ইভেন্টগুলির জন্য `routingConfig`-এর মধ্যে `variableName` এবং `variableValue` ফিল্ডগুলি চালু করা হয়েছে, যা নোডগুলিকে টার্গেট সিনে স্থানান্তরিত হওয়ার সময় গ্লোবাল ভেরিয়েবল সেট করতে সক্ষম করে।
 </details>
 <details>
 <summary>
@@ -749,7 +749,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
 </summary>
-সরলীকৃত রাউটিং মডেল। আরও ফোকাসড এবং নির্ভরযোগ্য ওয়ার্কফ্লো বজায় রাখার জন্য পরীক্ষামূলক 'Link to External' এবং 'End Sequence' টাইপগুলি সরানো হয়েছে। প্রতিটি নোডকে এখন স্পষ্টভাবে অন্য নোডে নিয়ে যেতে হবে অথবা বাটনগুলির মাধ্যমে ব্যবহারকারীর ইন্টারঅ্যাকশনের জন্য অপেক্ষা করতে হবে।
+সরলীকৃত রাউটিং মডেল। আরও ফোকাসড এবং নির্ভরযোগ্য ওয়ার্কফ্লো বজায় রাখার জন্য পরীক্ষামূলক 'Link to External' এবং 'End Sequence' টাইপগুলি সরানো হয়েছে। প্রতিটি নোডকে এখন স্পষ্টভাবে অন্য নোডে নিয়ে যেতে হবে অথবা বাটনগুলির মাধ্যমে ব্যবহারকারীর মিথস্ক্রিয়ার জন্য অপেক্ষা করতে হবে।
 </details>
 <details>
 <summary>
@@ -758,7 +758,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
 </summary>
-ইনলাইন স্কিমা সংজ্ঞা। `$defs` এবং `$ref` ব্যবহার না করে একটি ইনলাইন, সম্পূর্ণ নেস্টেড সংজ্ঞা (Acts > Scenes > Nodes) প্রদান করার জন্য মূল JSON স্কিমা (`/public/schemas/`) রিফ্যাক্টর করা হয়েছে। এটি স্কিমা সিনট্যাক্সকে এর ধারণাগত শ্রেণিবিন্যাসের সাথে আরও ঘনিষ্ঠভাবে সারিবদ্ধ করে, সহজ পার্সিং এবং বৈধতা ওয়ার্কফ্লোর জন্য অ্যাবস্ট্রাকশন সরিয়ে দেয়।
+ইনলাইন স্কিমা সংজ্ঞা। কোর JSON স্কিমা (`/public/schemas/`) `$defs` এবং `$ref` ব্যবহার না করে একটি ইনলাইন, সম্পূর্ণ নেস্টেড সংজ্ঞা (Acts > Scenes > Nodes) প্রদান করার জন্য রিফ্যাক্টর করা হয়েছে। এটি স্কিমা সিনট্যাক্সকে তার ধারণাগত শ্রেণিবিন্যাসের সাথে আরও ঘনিষ্ঠভাবে সারিবদ্ধ করে, সহজ পার্সিং এবং বৈধতা ওয়ার্কফ্লোর জন্য বিমূর্ততা সরিয়ে দেয়।
 </details>
 <details>
 <summary>
@@ -767,7 +767,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
 </summary>
-সম্পূর্ণ নেস্টেড শ্রেণিবিন্যাসে প্রধান স্থাপত্যগত পরিবর্তন। বর্ণনামূলক নোডগুলি এখন সরাসরি সিনগুলির মধ্যে থাকে, যা অ্যাক্টগুলির মধ্যে থাকে। এটি রিলেশনাল ইন্টিগ্রিটি সংরক্ষণ করে এবং জটিল প্রোজেক্টগুলির জন্য পার্সিং সহজ করে।
+সম্পূর্ণ নেস্টেড শ্রেণিবিন্যাসে প্রধান স্থাপত্যগত পরিবর্তন। আখ্যানমূলক নোডগুলি এখন সরাসরি সিনগুলির মধ্যে থাকে, যা অ্যাক্টগুলির মধ্যে থাকে। এটি সম্পর্কীয় অখণ্ডতা বজায় রাখে এবং জটিল প্রোজেক্টগুলির জন্য পার্সিংকে সরল করে।
 </details>
 <details>
 <summary>
@@ -776,7 +776,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
 </summary>
-নোড ডিসপ্লে মিডিয়া এবং NodeButton লেবেলগুলির জন্য বহু-ভাষা সমর্থন (স্থানীয়করণ) প্রসারিত করা হয়েছে। স্থানীয়কৃত অ্যাসেটগুলি অনুপস্থিত থাকলে ডিফল্ট ভাষায় ফলব্যাক লজিক অন্তর্ভুক্ত।
+নোড ডিসপ্লে মিডিয়া এবং নোডবাটন লেবেলগুলির জন্য বহু-ভাষা সমর্থন (স্থানীয়করণ) প্রসারিত করা হয়েছে। স্থানীয়কৃত অ্যাসেটগুলি অনুপস্থিত থাকলে ডিফল্ট ভাষায় ফলব্যাক লজিক অন্তর্ভুক্ত।
 </details>
 <details>
 <summary>
@@ -785,7 +785,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
 </summary>
-প্রোজেক্ট ব্যাকআপ মেটাডেটা (`interfaceColors`, `projectButtonStyling`, `projectIcon`) এবং ডাইনামিক বর্ণনামূলক রাউটিং টাইপগুলির জন্য সমর্থন যোগ করা হয়েছে। পুরোনো সংস্করণগুলি থেকে স্বয়ংক্রিয় আপগ্রেড পাথ অন্তর্ভুক্ত।
+প্রোজেক্ট ব্যাকআপ মেটাডেটা (`interfaceColors`, `projectButtonStyling`, `projectIcon`) এবং ডাইনামিক আখ্যানমূলক রাউটিং টাইপগুলির জন্য সমর্থন যুক্ত করা হয়েছে। পুরোনো সংস্করণগুলি থেকে স্বয়ংক্রিয় আপগ্রেড পাথ অন্তর্ভুক্ত।
 </details>
 <details>
 <summary>
@@ -803,7 +803,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
 </summary>
-শর্তসাপেক্ষ বর্ণনামূলক প্রবাহের জন্য `routingType: 'Variable'` এবং `variableMappings` কনফিগারেশন চালু করা হয়েছে।
+শর্তসাপেক্ষ আখ্যানমূলক প্রবাহের জন্য `routingType: 'Variable'` এবং `variableMappings` কনফিগারেশন চালু করা হয়েছে।
 </details>
 
         <div id="previewModal" class="preview-modal" onclick="if(event.target === this) closePreview()">

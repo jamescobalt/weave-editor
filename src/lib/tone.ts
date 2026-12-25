@@ -1,9 +1,11 @@
 import * as Tone from 'tone';
+import { isMediaReachable } from './media';
 
 export class ToneManager {
   private static instance: ToneManager;
   private players: Map<string, Tone.Player> = new Map();
-  private loadedUrls: Map<string, string> = new Map();
+  /** The latest file asked for per id. An earlier one that arrives or fails late must not touch the player. */
+  private loads: Map<string, { url: string }> = new Map();
   private volume: Tone.Volume;
 
   private constructor() {
@@ -38,51 +40,43 @@ export class ToneManager {
       this.removeAudio(id);
       return;
     }
+    if (this.loads.get(id)?.url === url) return;
 
-    if (this.players.has(id)) {
-      if (this.loadedUrls.get(id) === url) return;
-      
-      // Different URL, clean up old player
-      const oldPlayer = this.players.get(id);
-      if (oldPlayer) {
-        oldPlayer.dispose();
-      }
-      this.players.delete(id);
-    }
-    
+    this.removeAudio(id);
+    const load = { url };
+    this.loads.set(id, load);
+    const player = new Tone.Player().connect(this.volume);
     try {
       // First check if the file exists and is actually audio
-      const response = await fetch(url, { method: 'HEAD' });
-      if (!response.ok) {
+      if (!(await isMediaReachable(url))) {
         throw new Error(`Audio file not found: ${url}`);
       }
-      
-      const player = new Tone.Player().connect(this.volume);
       await player.load(url);
-      
+
       if (!player.buffer || !player.buffer.get()) {
         throw new Error(`Decoded buffer is empty for ${url}`);
       }
-
-      this.players.set(id, player);
-      this.loadedUrls.set(id, url);
+      if (this.loads.get(id) === load) this.players.set(id, player);
+      else player.dispose();
     } catch (e) {
+      player.dispose();
+      if (this.loads.get(id) !== load) return;
       console.warn(`Failed to load audio: ${url}. Error: ${e instanceof Error ? e.message : String(e)}`);
-      this.removeAudio(id);
+      this.loads.delete(id);
     }
   }
 
   public removeAudio(id: string) {
+    this.loads.delete(id);
     const player = this.players.get(id);
     if (player) {
       player.dispose();
       this.players.delete(id);
     }
-    this.loadedUrls.delete(id);
   }
 
   public clearOrphanedPlayers(activeIds: Set<string>) {
-    const currentIds = Array.from(this.players.keys());
+    const currentIds = Array.from(this.loads.keys());
     currentIds.forEach(id => {
       if (!activeIds.has(id)) {
         this.removeAudio(id);
@@ -176,8 +170,7 @@ export class ToneManager {
     if (!url || url === 'None' || url === '') return;
     try {
       // Check if file exists first
-      const head = await fetch(url, { method: 'HEAD' });
-      if (!head.ok) return;
+      if (!(await isMediaReachable(url))) return;
 
       const player = new Tone.Player().toDestination();
       await player.load(url);
@@ -197,7 +190,7 @@ export class ToneManager {
     this.stopAll();
     this.players.forEach(p => p.dispose());
     this.players.clear();
-    this.loadedUrls.clear();
+    this.loads.clear();
   }
 }
 
