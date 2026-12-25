@@ -3615,6 +3615,7 @@ const SUPPORTED_LANGUAGES = [{
   code: "ms-MY",
   flag: "🇲🇾"
 }].sort((a, b) => a.name.localeCompare(b.name));
+type HighlightTarget = 'audio' | 'display' | 'routing' | 'description' | 'targetRouting' | 'accessCode' | 'authors' | 'schedule' | 'step-1';
 let introAudioPlayedGlobal = false;
 export default function App() {
   const generateVersion = () => {
@@ -4403,7 +4404,7 @@ export default function App() {
   const [isVariablesModalOpen, setIsVariablesModalOpen] = useState(false);
   const [isTargetRoutingOpen, setIsTargetRoutingOpen] = useState(false);
   const [isAppearanceOpen, setIsAppearanceOpen] = useState(false);
-  const [highlightedField, setHighlightedField] = useState<'audio' | 'display' | 'routing' | 'description' | null>(null);
+  const [highlightedField, setHighlightedField] = useState<HighlightTarget | null>(null);
   const projectLanguagesRef = useRef(projectLanguages);
   const previewLanguageRef = useRef(previewLanguage);
   useEffect(() => {
@@ -8009,7 +8010,7 @@ export default function App() {
                         }
                       }
                       setTimeout(() => setHighlightedField(null), 2500);
-                    } else if (issue.category === 'style' || issue.category === 'appearance') {
+                    } else if (issue.category === 'style') {
                       setIsAppearanceOpen(true);
                     } else if (issue.category === 'act') {
                       setCurrentActId(issue.actId);
