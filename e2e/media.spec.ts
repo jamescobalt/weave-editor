@@ -122,6 +122,31 @@ test.describe('media folder', () => {
     await expect(audioPicker(page)).toHaveValue('local:intro.wav');
   });
 
+  test('a folder that is gone no longer shows its files', async ({ page }) => {
+    await provideFolder(page, { 'intro.wav': wav(2) });
+    await open(page, project([node('1', 1, 0, { audioFile: 'music/intro.wav', audioFileLength: 15 })]));
+    await selectNode(page, 'Card 1');
+    await page.getByRole('button', { name: 'Choose media folder' }).click();
+    await expect(audioPicker(page)).toHaveValue('local:intro.wav');
+    await page.evaluate(() => {
+      (window as any).mediaFolder.values = () => { throw new DOMException('gone', 'NotFoundError'); };
+      window.dispatchEvent(new Event('focus'));
+    });
+    await expect(page.getByText(/intro\.wav is not in the media folder/)).toBeVisible();
+  });
+
+  test('captions are found when they are kept in another folder', async ({ page }) => {
+    await provideFolder(page, { 'narration/intro.wav': wav(2), 'captions/intro.wav.vtt': [1], 'cave/drip.wav': wav(1), 'cave/drip.wav.vtt': [1] });
+    await open(page, project([node('1', 1, 0)], { projectCCEnabled: true }));
+    await selectNode(page, 'Card 1');
+    await audioPicker(page).selectOption('custom');
+    await page.getByRole('button', { name: 'Choose media folder' }).first().click();
+    await audioPicker(page).selectOption({ label: 'narration/intro.wav' });
+    await expect.poll(async () => (await savedNode(page, '1')).audioVttFile).toBe('vocals/captions/intro.wav.vtt');
+    await audioPicker(page).selectOption({ label: 'cave/drip.wav' });
+    await expect.poll(async () => (await savedNode(page, '1')).audioVttFile).toBe('music/cave/drip.wav.vtt');
+  });
+
   test('a file outside the folder is pointed out', async ({ page }) => {
     await provideFolder(page, { 'other.wav': wav(1) });
     await open(page, project([node('1', 1, 0, { audioFile: 'music/intro.wav', audioFileLength: 15 })]));

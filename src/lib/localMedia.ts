@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { isAmbiguous, resolvePath } from './localPaths';
+import { canonicalValue, isAmbiguous, resolvePath } from './localPaths';
 
 /**
  * The folder on the visitor's computer that holds a project's own media.
@@ -102,7 +102,9 @@ export async function rescanLocalFolder(): Promise<void> {
     publish({ status: 'locked', paths: [] });
     return;
   }
-  const found = await readFolder(directory).catch(() => null);
+  const found = await readFolder(directory).catch((error) =>
+    // The folder was moved, renamed or unplugged. After any other problem, what was read before still counts.
+    ((error as DOMException).name === 'NotFoundError' ? new Map<string, File>() : null));
   if (!found || folder !== directory) return;
   let hasChanged = found.size !== files.size;
   for (const [path, file] of found) {
@@ -199,6 +201,14 @@ export const localPath = (assetPath: string): string | undefined =>
 /** Whether the folder has several files that an asset path could stand for. */
 export const isLocalPathAmbiguous = (assetPath: string): boolean =>
   media.status === 'ready' && isAmbiguous(media.paths, assetPath);
+
+/** The captions that belong to an audio file: next to it, else the only file of that name in the folder. */
+export function captionPathFor(audioPath: string): string {
+  const beside = `${audioPath}.vtt`;
+  if (localPath(beside)) return beside;
+  const elsewhere = localPath(`vocals/${beside.split('/').pop()}`);
+  return elsewhere ? canonicalValue(elsewhere, 'vocals') : beside;
+}
 
 export const localFile = (assetPath: string): File | undefined => {
   const path = localPath(assetPath);

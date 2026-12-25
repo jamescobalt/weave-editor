@@ -20,6 +20,6 @@ export function resolvePath(paths: string[], assetPath: string): string | undefi
 export const isAmbiguous = (paths: string[], assetPath: string): boolean =>
   exactPath(paths, assetPath) === undefined && sameName(paths, assetPath).length > 1;
 
-/** The asset path to store for a file in the folder. Keeps its folders, so files added later can't take its place. */
+/** The asset path to store for a file in the folder. Keeps its folders, so a file of the same name in another folder can't take its place. */
 export const canonicalValue = (path: string, category: string): string =>
   path.startsWith(`${category}/`) ? path : `${category}/${path}`;

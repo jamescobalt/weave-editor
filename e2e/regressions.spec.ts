@@ -295,4 +295,11 @@ test('dragging follows the pointer in a right-to-left language', async ({ page }
   // Steps run from right to left.
   await dragCard(page, 'Card 2', -1, 1);
   await expect.poll(async () => { const { columnIndex, slotIndex } = await savedNode(page, '2'); return [columnIndex, slotIndex]; }).toEqual([2, 1]);
+  // The menu of step 1, which is at the window's edge, stays in view.
+  await card(page, 'Card 1').click({ button: 'right', position: { x: 150, y: 50 } });
+  const menu = page.locator('div.fixed.min-w-\\[160px\\]');
+  await expect(menu).toBeVisible();
+  const { x, width } = (await menu.boundingBox())!;
+  expect(x).toBeGreaterThanOrEqual(0);
+  expect(x + width).toBeLessThanOrEqual(page.viewportSize()!.width);
 });

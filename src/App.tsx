@@ -97,7 +97,7 @@ import { isSessionActive, markSessionActive, readBackup, writeBackup } from './l
 import { useProject } from './lib/useProject';
 import { collectAssets, publishProject, uploadAssets, FailedFile, PublishProgress, PublishResult } from './lib/publish';
 import { getMediaUrl, isMediaReachable, measureDuration, MUSIC_SAMPLE_FILES, readAsset, SFX_SAMPLE_FILES, VOCAL_SAMPLE_FILES } from './lib/media';
-import { openLocalMedia, rescanLocalFolder, unlockLocalFolder, useLocalMedia } from './lib/localMedia';
+import { captionPathFor, openLocalMedia, rescanLocalFolder, unlockLocalFolder, useLocalMedia } from './lib/localMedia';
 import { nextStep, nodeTiming, startNodeOf } from './lib/playback';
 import LocalMediaPanel from './components/LocalMediaPanel';
 import PublishModal from './components/PublishModal';
@@ -6709,7 +6709,8 @@ export default function App() {
             </div>
               {contextMenu && <div className="fixed bg-[#151E30] border border-[#333339] shadow-2xl py-1 z-[1000] rounded-sm min-w-[160px]" style={{
             top: contextMenu.y,
-            left: contextMenu.x
+            // Opens in the reading direction, away from the window's edge.
+            insetInlineStart: document.documentElement.dir === 'rtl' ? window.innerWidth - contextMenu.x : contextMenu.x
           }}>
                 {contextMenu.nodeId ? <>
                     {(() => {
@@ -7369,9 +7370,9 @@ export default function App() {
                             if (projectCCEnabled && val !== 'None') {
                               updates.audioVttFiles = {
                                 ...(selectedNode.audioVttFiles || {}),
-                                [lang]: val + '.vtt'
+                                [lang]: captionPathFor(val)
                               };
-                              if (idx === 0) updates.audioVttFile = val + '.vtt';
+                              if (idx === 0) updates.audioVttFile = captionPathFor(val);
                             }
                             updateNode(selectedNode.id, updates);
                             measureAudio(val);
@@ -7450,7 +7451,7 @@ export default function App() {
                         audioFileLength: sample ? sample.length : selectedNode.audioFile === 'None' ? 15 : selectedNode.audioFileLength
                       };
                       if (projectCCEnabled && val !== 'None') {
-                        updates.audioVttFile = val + '.vtt';
+                        updates.audioVttFile = captionPathFor(val);
                       }
                       updateNode(selectedNode.id, updates);
                       measureAudio(val);

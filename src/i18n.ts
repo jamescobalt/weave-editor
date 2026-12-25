@@ -3895,7 +3895,7 @@ export const translations: Record<Language, Record<string, string>> = {
   "media.your_folder": "Ihr Ordner: {name}",
   "media.not_found": "{file} liegt nicht im Medienordner und kann daher weder abgespielt noch veröffentlicht werden.",
   "media.no_folder": "Um {file} abzuspielen und zu veröffentlichen, wählen Sie den Ordner, in dem die Datei liegt.",
-  "media.ambiguous": "Im Medienordner gibt es mehrere Dateien namens {file}. Wähle die richtige in der Liste aus."
+  "media.ambiguous": "Im Medienordner gibt es mehrere Dateien namens {file}. Wählen Sie die richtige in der Liste aus."
 },
   ja: {
   "welcome.sample": "サンプル",
