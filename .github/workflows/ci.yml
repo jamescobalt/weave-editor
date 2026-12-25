@@ -47,17 +47,3 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
-
-  diagnose:
-    name: Diagnose browser crash (temporary)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: for i in 1 2 3; do timeout 90 node diagnose.cjs || true; done

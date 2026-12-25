@@ -41,21 +41,6 @@ const provideFolder = (page: Page, files: Record<string, number[]>) => page.addI
 const audioPicker = (page: Page) => page.locator('select', { has: page.locator('option[value="custom"]') }).first();
 
 test.describe('media folder', () => {
-  test('a file from the folder can be chosen, gets its real length and survives a reload', async ({ page }) => {
-    await provideFolder(page, { 'forest/intro.wav': wav(2.5), 'notes.txt': [1] });
-    await open(page, project([node('1', 1, 0)]));
-    await selectNode(page, 'Card 1');
-    await audioPicker(page).selectOption('custom');
-    await page.getByRole('button', { name: 'Choose media folder' }).click();
-    await audioPicker(page).selectOption({ label: 'forest/intro.wav' });
-    await expect.poll(() => savedNode(page, '1')).toMatchObject({ audioFile: 'music/forest/intro.wav', audioFileLength: 2.5, duration: 2.5 });
-    await expect(page.locator('wave-audio-path-player')).toHaveAttribute('src', /^blob:/);
-    await page.reload();
-    await selectNode(page, 'Card 1');
-    await expect(audioPicker(page)).toHaveValue('local:forest/intro.wav');
-    await expect(page.locator('wave-audio-path-player')).toHaveAttribute('src', /^blob:/);
-  });
-
   test('choosing the folder later finds the files already used, as one undo step', async ({ page }) => {
     await provideFolder(page, { 'intro.wav': wav(3) });
     await open(page, project([node('1', 1, 0, { audioFile: 'music/intro.wav', audioFileLength: 15, duration: 15 })]));
@@ -164,6 +149,25 @@ test.describe('media folder', () => {
     await expect(page.getByText('“My Story”: 2 media files')).toBeVisible();
     await page.getByRole('button', { name: 'Disconnect' }).click();
     await expect(page.getByText('No folder chosen yet.')).toBeVisible();
+  });
+});
+
+test.describe('media folder in a normal browser profile', () => {
+  test.use({ normalProfile: true });
+
+  test('a file from the folder can be chosen, gets its real length and survives a reload', async ({ page }) => {
+    await provideFolder(page, { 'forest/intro.wav': wav(2.5), 'notes.txt': [1] });
+    await open(page, project([node('1', 1, 0)]));
+    await selectNode(page, 'Card 1');
+    await audioPicker(page).selectOption('custom');
+    await page.getByRole('button', { name: 'Choose media folder' }).click();
+    await audioPicker(page).selectOption({ label: 'forest/intro.wav' });
+    await expect.poll(() => savedNode(page, '1')).toMatchObject({ audioFile: 'music/forest/intro.wav', audioFileLength: 2.5, duration: 2.5 });
+    await expect(page.locator('wave-audio-path-player')).toHaveAttribute('src', /^blob:/);
+    await page.reload();
+    await selectNode(page, 'Card 1');
+    await expect(audioPicker(page)).toHaveValue('local:forest/intro.wav');
+    await expect(page.locator('wave-audio-path-player')).toHaveAttribute('src', /^blob:/);
   });
 });
 

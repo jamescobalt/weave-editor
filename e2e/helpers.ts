@@ -18,7 +18,7 @@ export const STUB_USER = {
   organization: { id: 'org', name: 'Org', domain: 'example.test', status: 'Active' },
 };
 
-type Fixtures = { signedIn: boolean; audio: boolean; pageErrors: string[] };
+type Fixtures = { signedIn: boolean; audio: boolean; normalProfile: boolean; pageErrors: string[] };
 
 /**
  * Every test starts signed in with a stub user, cannot reach any host but the
@@ -29,6 +29,17 @@ type Fixtures = { signedIn: boolean; audio: boolean; pageErrors: string[] };
 export const test = base.extend<Fixtures>({
   signedIn: [true, { option: true }],
   audio: [false, { option: true }],
+  /**
+   * Playwright's pages work like private windows. There, Chromium 153 can crash when a stored folder
+   * handle is read after a reload, as it does on GitHub's runners. A normal profile doesn't have that problem.
+   */
+  normalProfile: [false, { option: true }],
+  context: async ({ context, normalProfile, playwright, viewport, locale, baseURL }, use, testInfo) => {
+    if (!normalProfile) return use(context);
+    const profile = await playwright.chromium.launchPersistentContext(testInfo.outputPath('profile'), { viewport, locale, baseURL });
+    await use(profile);
+    await profile.close();
+  },
   pageErrors: async ({}, use) => {
     await use([]);
   },
