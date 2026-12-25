@@ -443,5 +443,14 @@
   "ui.survey_btn": "Survey",
   "ui.or": "or",
   "ui.video_testimonial_btn": "Video Testimonial",
-  "ui.photo_overlay": "Photo Overlay"
+  "ui.photo_overlay": "Photo Overlay",
+  "unsaved.leave": "This project has changes that were never exported. They stay in this browser: choose Restore on the welcome screen to get them back.",
+  "unsaved.replace": "Your last project has changes that were never exported, and this browser keeps only one project. If you continue, those changes are gone for good. To keep them, cancel, choose Restore, and export the project.",
+  "backup.failed": "This browser could not back up your latest changes; its storage may be full. Export the project now to keep them.",
+  "backup.export_now": "Export now",
+  "crash.title": "The editor stopped working",
+  "crash.desc": "Your last backup is still in this browser. Download it to be safe, then reload. If the project keeps failing, go to the welcome screen instead.",
+  "crash.download": "Download backup",
+  "crash.reload": "Reload",
+  "crash.welcome": "Go to welcome screen"
 }

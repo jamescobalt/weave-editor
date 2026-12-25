@@ -443,5 +443,14 @@
   "ui.survey_btn": "Pesquisa",
   "ui.or": "ou",
   "ui.video_testimonial_btn": "Depoimento em vídeo",
-  "ui.photo_overlay": "Sobreposição de foto"
+  "ui.photo_overlay": "Sobreposição de foto",
+  "unsaved.leave": "Este projeto tem alterações que nunca foram exportadas. Elas ficam neste navegador: escolha Restaurar na tela de boas-vindas para recuperá-las.",
+  "unsaved.replace": "Seu último projeto tem alterações que nunca foram exportadas, e este navegador guarda apenas um projeto. Se continuar, essas alterações serão perdidas para sempre. Para mantê-las, cancele, escolha Restaurar e exporte o projeto.",
+  "backup.failed": "Este navegador não conseguiu fazer backup das últimas alterações; o armazenamento pode estar cheio. Exporte o projeto agora para mantê-las.",
+  "backup.export_now": "Exportar agora",
+  "crash.title": "O editor parou de funcionar",
+  "crash.desc": "Seu último backup ainda está neste navegador. Baixe-o por segurança e recarregue a página. Se o projeto continuar falhando, vá para a tela de boas-vindas.",
+  "crash.download": "Baixar backup",
+  "crash.reload": "Recarregar",
+  "crash.welcome": "Ir para as boas-vindas"
 }

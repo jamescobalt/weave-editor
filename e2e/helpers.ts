@@ -37,6 +37,8 @@ export const test = base.extend<Fixtures>({
       (url) => !['127.0.0.1', 'localhost'].includes(url.hostname) && url.protocol.startsWith('http'),
       (route) => route.abort(),
     );
+    // The preview server forwards this path to the live service, like the dev server does.
+    await page.route('**/api/desktop/**', (route) => route.abort());
     if (!audio) {
       await page.route(/\.(wav|mp3)$/, (route) => (route.request().method() === 'GET' ? route.abort() : route.fallback()));
     }
@@ -65,16 +67,20 @@ export const savedNode = async (page: Page, id: string): Promise<any> =>
 export const welcomeTile = (page: Page, name: 'Sample' | 'Open' | 'New' | 'Restore') =>
   page.getByText(name, { exact: true }).locator('..');
 
+/** The welcome screen fades out over the canvas and catches clicks until it is gone. */
+export const welcomeGone = (page: Page) => expect(page.getByText('Get started with Weave Editor')).toHaveCount(0);
+
 export const openSample = async (page: Page) => {
   await page.goto('/');
   await welcomeTile(page, 'Sample').click();
   await expect(card(page, 'Awakening')).toBeVisible();
+  await welcomeGone(page);
 };
 
 export const startNewProject = async (page: Page, type: 'Group' | 'Individual' = 'Group') => {
   await welcomeTile(page, 'New').click();
   await page.getByText(`${type} Experience`, { exact: true }).click();
-  await expect(page.getByText('Choose Project Type')).toBeHidden();
+  await expect(page.getByText('Choose Project Type')).toHaveCount(0);
 };
 
 /** Opens a project file through the welcome screen's own "Open" tile. */

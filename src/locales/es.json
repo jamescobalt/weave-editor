@@ -443,5 +443,14 @@
   "ui.survey_btn": "Encuesta",
   "ui.or": "o",
   "ui.video_testimonial_btn": "Testimonio en video",
-  "ui.photo_overlay": "Superposición de foto"
+  "ui.photo_overlay": "Superposición de foto",
+  "unsaved.leave": "Este proyecto tiene cambios que nunca se exportaron. Se quedan en este navegador: elige Restaurar en la pantalla de bienvenida para recuperarlos.",
+  "unsaved.replace": "Tu último proyecto tiene cambios que nunca se exportaron, y este navegador solo guarda un proyecto. Si continúas, esos cambios se perderán para siempre. Para conservarlos, cancela, elige Restaurar y exporta el proyecto.",
+  "backup.failed": "Este navegador no pudo guardar una copia de tus últimos cambios; puede que su almacenamiento esté lleno. Exporta el proyecto ahora para conservarlos.",
+  "backup.export_now": "Exportar ahora",
+  "crash.title": "El editor dejó de funcionar",
+  "crash.desc": "Tu última copia sigue en este navegador. Descárgala por seguridad y recarga la página. Si el proyecto sigue fallando, ve a la pantalla de bienvenida.",
+  "crash.download": "Descargar copia",
+  "crash.reload": "Recargar",
+  "crash.welcome": "Ir a la bienvenida"
 }

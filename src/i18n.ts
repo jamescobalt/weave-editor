@@ -452,7 +452,16 @@ export const translations: Record<Language, Record<string, string>> = {
   "ui.portuguese": "Portuguese",
   "ui.german": "German",
   "ui.japanese": "Japanese",
-  "ui.arabic": "Arabic"
+  "ui.arabic": "Arabic",
+  "unsaved.leave": "This project has changes that were never exported. They stay in this browser: choose Restore on the welcome screen to get them back.",
+  "unsaved.replace": "Your last project has changes that were never exported, and this browser keeps only one project. If you continue, those changes are gone for good. To keep them, cancel, choose Restore, and export the project.",
+  "backup.failed": "This browser could not back up your latest changes; its storage may be full. Export the project now to keep them.",
+  "backup.export_now": "Export now",
+  "crash.title": "The editor stopped working",
+  "crash.desc": "Your last backup is still in this browser. Download it to be safe, then reload. If the project keeps failing, go to the welcome screen instead.",
+  "crash.download": "Download backup",
+  "crash.reload": "Reload",
+  "crash.welcome": "Go to welcome screen"
 },
   es: {
   "welcome.sample": "Muestra",
@@ -903,7 +912,16 @@ export const translations: Record<Language, Record<string, string>> = {
   "ui.portuguese": "Portugués",
   "ui.german": "Alemán",
   "ui.japanese": "Japonés",
-  "ui.arabic": "Árabe"
+  "ui.arabic": "Árabe",
+  "unsaved.leave": "Este proyecto tiene cambios que nunca se exportaron. Se quedan en este navegador: elige Restaurar en la pantalla de bienvenida para recuperarlos.",
+  "unsaved.replace": "Tu último proyecto tiene cambios que nunca se exportaron, y este navegador solo guarda un proyecto. Si continúas, esos cambios se perderán para siempre. Para conservarlos, cancela, elige Restaurar y exporta el proyecto.",
+  "backup.failed": "Este navegador no pudo guardar una copia de tus últimos cambios; puede que su almacenamiento esté lleno. Exporta el proyecto ahora para conservarlos.",
+  "backup.export_now": "Exportar ahora",
+  "crash.title": "El editor dejó de funcionar",
+  "crash.desc": "Tu última copia sigue en este navegador. Descárgala por seguridad y recarga la página. Si el proyecto sigue fallando, ve a la pantalla de bienvenida.",
+  "crash.download": "Descargar copia",
+  "crash.reload": "Recargar",
+  "crash.welcome": "Ir a la bienvenida"
 },
   tr: {
   "welcome.sample": "Örnek",
@@ -1352,7 +1370,16 @@ export const translations: Record<Language, Record<string, string>> = {
   "ui.portuguese": "Portekizce",
   "ui.german": "Almanca",
   "ui.japanese": "Japonca",
-  "ui.arabic": "Arapça"
+  "ui.arabic": "Arapça",
+  "unsaved.leave": "Bu projede hiç dışa aktarılmamış değişiklikler var. Bu tarayıcıda kalırlar: geri almak için karşılama ekranında Geri Yükle'yi seçin.",
+  "unsaved.replace": "Son projenizde hiç dışa aktarılmamış değişiklikler var ve bu tarayıcı yalnızca bir proje saklar. Devam ederseniz bu değişiklikler kalıcı olarak kaybolur. Korumak için iptal edin, Geri Yükle'yi seçin ve projeyi dışa aktarın.",
+  "backup.failed": "Bu tarayıcı son değişikliklerinizi yedekleyemedi; depolama alanı dolu olabilir. Korumak için projeyi şimdi dışa aktarın.",
+  "backup.export_now": "Şimdi dışa aktar",
+  "crash.title": "Düzenleyici çalışmayı durdurdu",
+  "crash.desc": "Son yedeğiniz hâlâ bu tarayıcıda. Güvende olmak için indirin, ardından sayfayı yenileyin. Proje hata vermeye devam ederse karşılama ekranına gidin.",
+  "crash.download": "Yedeği indir",
+  "crash.reload": "Yenile",
+  "crash.welcome": "Karşılama ekranına git"
 },
   hi: {
   "welcome.sample": "नमूना",
@@ -1803,7 +1830,16 @@ export const translations: Record<Language, Record<string, string>> = {
   "ui.portuguese": "पुर्तगाली",
   "ui.german": "जर्मन",
   "ui.japanese": "जापानी",
-  "ui.arabic": "अरबी"
+  "ui.arabic": "अरबी",
+  "unsaved.leave": "इस प्रोजेक्ट में ऐसे बदलाव हैं जो कभी निर्यात नहीं किए गए। वे इसी ब्राउज़र में रहेंगे: उन्हें वापस पाने के लिए स्वागत स्क्रीन पर पुनर्स्थापित करें चुनें।",
+  "unsaved.replace": "आपके पिछले प्रोजेक्ट में ऐसे बदलाव हैं जो कभी निर्यात नहीं किए गए, और यह ब्राउज़र केवल एक प्रोजेक्ट रखता है। जारी रखने पर वे बदलाव हमेशा के लिए मिट जाएंगे। उन्हें रखने के लिए रद्द करें, पुनर्स्थापित करें चुनें और प्रोजेक्ट निर्यात करें।",
+  "backup.failed": "यह ब्राउज़र आपके नवीनतम बदलावों का बैकअप नहीं ले सका; इसका स्टोरेज भरा हो सकता है। उन्हें रखने के लिए प्रोजेक्ट अभी निर्यात करें।",
+  "backup.export_now": "अभी निर्यात करें",
+  "crash.title": "संपादक ने काम करना बंद कर दिया",
+  "crash.desc": "आपका पिछला बैकअप अब भी इस ब्राउज़र में है। सुरक्षा के लिए इसे डाउनलोड करें, फिर पेज को दोबारा लोड करें। यदि प्रोजेक्ट फिर भी विफल हो, तो स्वागत स्क्रीन पर जाएं।",
+  "crash.download": "बैकअप डाउनलोड करें",
+  "crash.reload": "दोबारा लोड करें",
+  "crash.welcome": "स्वागत स्क्रीन पर जाएं"
 },
   fr: {
   "welcome.sample": "Exemple",
@@ -2254,7 +2290,16 @@ export const translations: Record<Language, Record<string, string>> = {
   "ui.portuguese": "Portugais",
   "ui.german": "Allemand",
   "ui.japanese": "Japonais",
-  "ui.arabic": "Arabe"
+  "ui.arabic": "Arabe",
+  "unsaved.leave": "Ce projet contient des modifications qui n'ont jamais été exportées. Elles restent dans ce navigateur : choisissez Restaurer sur l'écran d'accueil pour les retrouver.",
+  "unsaved.replace": "Votre dernier projet contient des modifications qui n'ont jamais été exportées, et ce navigateur ne conserve qu'un seul projet. Si vous continuez, elles seront définitivement perdues. Pour les garder, annulez, choisissez Restaurer, puis exportez le projet.",
+  "backup.failed": "Ce navigateur n'a pas pu sauvegarder vos dernières modifications ; son stockage est peut-être plein. Exportez le projet maintenant pour les conserver.",
+  "backup.export_now": "Exporter maintenant",
+  "crash.title": "L'éditeur a cessé de fonctionner",
+  "crash.desc": "Votre dernière sauvegarde est toujours dans ce navigateur. Téléchargez-la par sécurité, puis rechargez la page. Si le projet échoue encore, allez plutôt à l'écran d'accueil.",
+  "crash.download": "Télécharger la sauvegarde",
+  "crash.reload": "Recharger",
+  "crash.welcome": "Aller à l'accueil"
 },
   bn: {
   "welcome.sample": "নমুনা",
@@ -2705,7 +2750,16 @@ export const translations: Record<Language, Record<string, string>> = {
   "ui.portuguese": "পর্তুগিজ",
   "ui.german": "জার্মান",
   "ui.japanese": "জাপানি",
-  "ui.arabic": "আরবি"
+  "ui.arabic": "আরবি",
+  "unsaved.leave": "এই প্রকল্পে এমন পরিবর্তন আছে যা কখনও রপ্তানি করা হয়নি। সেগুলি এই ব্রাউজারেই থাকবে: ফিরে পেতে স্বাগত স্ক্রিনে পুনরুদ্ধার বেছে নিন।",
+  "unsaved.replace": "আপনার শেষ প্রকল্পে এমন পরিবর্তন আছে যা কখনও রপ্তানি করা হয়নি, এবং এই ব্রাউজার কেবল একটি প্রকল্প রাখে। চালিয়ে গেলে সেই পরিবর্তনগুলি চিরতরে হারিয়ে যাবে। রাখতে চাইলে বাতিল করুন, পুনরুদ্ধার বেছে নিন এবং প্রকল্পটি রপ্তানি করুন।",
+  "backup.failed": "এই ব্রাউজার আপনার সর্বশেষ পরিবর্তনগুলির ব্যাকআপ নিতে পারেনি; এর স্টোরেজ পূর্ণ হতে পারে। রাখতে চাইলে এখনই প্রকল্পটি রপ্তানি করুন।",
+  "backup.export_now": "এখনই রপ্তানি করুন",
+  "crash.title": "সম্পাদক কাজ করা বন্ধ করেছে",
+  "crash.desc": "আপনার শেষ ব্যাকআপ এখনও এই ব্রাউজারে আছে। নিরাপদ থাকতে এটি ডাউনলোড করুন, তারপর পৃষ্ঠাটি আবার লোড করুন। প্রকল্পটি বারবার ব্যর্থ হলে স্বাগত স্ক্রিনে যান।",
+  "crash.download": "ব্যাকআপ ডাউনলোড করুন",
+  "crash.reload": "আবার লোড করুন",
+  "crash.welcome": "স্বাগত স্ক্রিনে যান"
 },
   pt: {
   "welcome.sample": "Exemplo",
@@ -3156,7 +3210,16 @@ export const translations: Record<Language, Record<string, string>> = {
   "ui.portuguese": "Português",
   "ui.german": "Alemão",
   "ui.japanese": "Japonês",
-  "ui.arabic": "Árabe"
+  "ui.arabic": "Árabe",
+  "unsaved.leave": "Este projeto tem alterações que nunca foram exportadas. Elas ficam neste navegador: escolha Restaurar na tela de boas-vindas para recuperá-las.",
+  "unsaved.replace": "Seu último projeto tem alterações que nunca foram exportadas, e este navegador guarda apenas um projeto. Se continuar, essas alterações serão perdidas para sempre. Para mantê-las, cancele, escolha Restaurar e exporte o projeto.",
+  "backup.failed": "Este navegador não conseguiu fazer backup das últimas alterações; o armazenamento pode estar cheio. Exporte o projeto agora para mantê-las.",
+  "backup.export_now": "Exportar agora",
+  "crash.title": "O editor parou de funcionar",
+  "crash.desc": "Seu último backup ainda está neste navegador. Baixe-o por segurança e recarregue a página. Se o projeto continuar falhando, vá para a tela de boas-vindas.",
+  "crash.download": "Baixar backup",
+  "crash.reload": "Recarregar",
+  "crash.welcome": "Ir para as boas-vindas"
 },
   de: {
   "welcome.sample": "Beispiel",
@@ -3607,7 +3670,16 @@ export const translations: Record<Language, Record<string, string>> = {
   "ui.portuguese": "Portugiesisch",
   "ui.german": "Deutsch",
   "ui.japanese": "Japanisch",
-  "ui.arabic": "Arabisch"
+  "ui.arabic": "Arabisch",
+  "unsaved.leave": "Dieses Projekt enthält Änderungen, die nie exportiert wurden. Sie bleiben in diesem Browser: Wählen Sie auf dem Startbildschirm Wiederherstellen, um sie zurückzuholen.",
+  "unsaved.replace": "Ihr letztes Projekt enthält Änderungen, die nie exportiert wurden, und dieser Browser bewahrt nur ein Projekt auf. Wenn Sie fortfahren, sind diese Änderungen endgültig verloren. Um sie zu behalten, brechen Sie ab, wählen Sie Wiederherstellen und exportieren Sie das Projekt.",
+  "backup.failed": "Dieser Browser konnte Ihre letzten Änderungen nicht sichern; möglicherweise ist sein Speicher voll. Exportieren Sie das Projekt jetzt, um sie zu behalten.",
+  "backup.export_now": "Jetzt exportieren",
+  "crash.title": "Der Editor funktioniert nicht mehr",
+  "crash.desc": "Ihre letzte Sicherung ist noch in diesem Browser. Laden Sie sie sicherheitshalber herunter und laden Sie die Seite dann neu. Falls das Projekt weiter abstürzt, gehen Sie stattdessen zum Startbildschirm.",
+  "crash.download": "Sicherung herunterladen",
+  "crash.reload": "Neu laden",
+  "crash.welcome": "Zum Startbildschirm"
 },
   ja: {
   "welcome.sample": "サンプル",
@@ -4058,7 +4130,16 @@ export const translations: Record<Language, Record<string, string>> = {
   "ui.portuguese": "ポルトガル語",
   "ui.german": "ドイツ語",
   "ui.japanese": "日本語",
-  "ui.arabic": "アラビア語"
+  "ui.arabic": "アラビア語",
+  "unsaved.leave": "このプロジェクトには、まだエクスポートしていない変更があります。変更はこのブラウザに残ります。元に戻すには、ようこそ画面で「復元」を選んでください。",
+  "unsaved.replace": "前回のプロジェクトには、まだエクスポートしていない変更があります。このブラウザに保存できるプロジェクトは 1 つだけなので、続行するとその変更は完全に失われます。残すには、キャンセルして「復元」を選び、プロジェクトをエクスポートしてください。",
+  "backup.failed": "このブラウザは最新の変更をバックアップできませんでした。ストレージがいっぱいの可能性があります。変更を残すには、今すぐプロジェクトをエクスポートしてください。",
+  "backup.export_now": "今すぐエクスポート",
+  "crash.title": "エディターが停止しました",
+  "crash.desc": "最後のバックアップはこのブラウザに残っています。念のためダウンロードしてから、再読み込みしてください。プロジェクトが何度も停止する場合は、ようこそ画面に移動してください。",
+  "crash.download": "バックアップをダウンロード",
+  "crash.reload": "再読み込み",
+  "crash.welcome": "ようこそ画面へ"
 },
   ar: {
   "welcome.sample": "نموذج",
@@ -4505,14 +4586,52 @@ export const translations: Record<Language, Record<string, string>> = {
   "ui.portuguese": "البرتغالية",
   "ui.german": "الألمانية",
   "ui.japanese": "اليابانية",
-  "ui.arabic": "العربية (Arabic)"
+  "ui.arabic": "العربية (Arabic)",
+  "unsaved.leave": "يحتوي هذا المشروع على تغييرات لم يتم تصديرها قط. ستبقى في هذا المتصفح: اختر استعادة في شاشة الترحيب لاسترجاعها.",
+  "unsaved.replace": "يحتوي مشروعك الأخير على تغييرات لم يتم تصديرها قط، ويحتفظ هذا المتصفح بمشروع واحد فقط. إذا تابعت فستفقد تلك التغييرات نهائيًا. للاحتفاظ بها، ألغِ الأمر واختر استعادة ثم صدّر المشروع.",
+  "backup.failed": "تعذر على هذا المتصفح نسخ أحدث تغييراتك احتياطيًا؛ ربما امتلأت مساحة التخزين. صدّر المشروع الآن للاحتفاظ بها.",
+  "backup.export_now": "صدّر الآن",
+  "crash.title": "توقف المحرر عن العمل",
+  "crash.desc": "لا تزال آخر نسخة احتياطية في هذا المتصفح. نزّلها للاحتياط ثم أعد تحميل الصفحة. إذا استمر فشل المشروع، فانتقل إلى شاشة الترحيب.",
+  "crash.download": "تنزيل النسخة الاحتياطية",
+  "crash.reload": "إعادة التحميل",
+  "crash.welcome": "الانتقال إلى شاشة الترحيب"
 }
 };
-let currentLang: Language = 'en';
+/** The interface languages, each under the name its speakers know it by. */
+export const LANGUAGES: { code: Language; name: string }[] = [
+  { code: 'en', name: 'English' },
+  { code: 'es', name: 'Español' },
+  { code: 'tr', name: 'Türkçe' },
+  { code: 'hi', name: 'हिन्दी' },
+  { code: 'fr', name: 'Français' },
+  { code: 'bn', name: 'বাংলা' },
+  { code: 'pt', name: 'Português' },
+  { code: 'de', name: 'Deutsch' },
+  { code: 'ja', name: '日本語' },
+  { code: 'ar', name: 'العربية' },
+];
+
+const STORAGE_KEY = 'weave_language';
+const rememberedLanguage = (): Language => {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return LANGUAGES.find(({ code }) => code === stored)?.code ?? 'en';
+  } catch {
+    return 'en';
+  }
+};
+
+let currentLang: Language = rememberedLanguage();
 const listeners = new Set<() => void>();
 
 export const setLanguage = (lang: Language) => {
   currentLang = lang;
+  try {
+    localStorage.setItem(STORAGE_KEY, lang);
+  } catch {
+    // Without storage the choice lasts until the page is closed.
+  }
   listeners.forEach(listener => listener());
 };
 

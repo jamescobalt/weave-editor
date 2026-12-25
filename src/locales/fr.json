@@ -443,5 +443,14 @@
   "ui.survey_btn": "Sondage",
   "ui.or": "ou",
   "ui.video_testimonial_btn": "Témoignage vidéo",
-  "ui.photo_overlay": "Superposition photo"
+  "ui.photo_overlay": "Superposition photo",
+  "unsaved.leave": "Ce projet contient des modifications qui n'ont jamais été exportées. Elles restent dans ce navigateur : choisissez Restaurer sur l'écran d'accueil pour les retrouver.",
+  "unsaved.replace": "Votre dernier projet contient des modifications qui n'ont jamais été exportées, et ce navigateur ne conserve qu'un seul projet. Si vous continuez, elles seront définitivement perdues. Pour les garder, annulez, choisissez Restaurer, puis exportez le projet.",
+  "backup.failed": "Ce navigateur n'a pas pu sauvegarder vos dernières modifications ; son stockage est peut-être plein. Exportez le projet maintenant pour les conserver.",
+  "backup.export_now": "Exporter maintenant",
+  "crash.title": "L'éditeur a cessé de fonctionner",
+  "crash.desc": "Votre dernière sauvegarde est toujours dans ce navigateur. Téléchargez-la par sécurité, puis rechargez la page. Si le projet échoue encore, allez plutôt à l'écran d'accueil.",
+  "crash.download": "Télécharger la sauvegarde",
+  "crash.reload": "Recharger",
+  "crash.welcome": "Aller à l'accueil"
 }

@@ -443,5 +443,14 @@
   "ui.survey_btn": "Umfrage",
   "ui.or": "oder",
   "ui.video_testimonial_btn": "Video-Erfahrungsbericht",
-  "ui.photo_overlay": "Foto-Overlay"
+  "ui.photo_overlay": "Foto-Overlay",
+  "unsaved.leave": "Dieses Projekt enthält Änderungen, die nie exportiert wurden. Sie bleiben in diesem Browser: Wählen Sie auf dem Startbildschirm Wiederherstellen, um sie zurückzuholen.",
+  "unsaved.replace": "Ihr letztes Projekt enthält Änderungen, die nie exportiert wurden, und dieser Browser bewahrt nur ein Projekt auf. Wenn Sie fortfahren, sind diese Änderungen endgültig verloren. Um sie zu behalten, brechen Sie ab, wählen Sie Wiederherstellen und exportieren Sie das Projekt.",
+  "backup.failed": "Dieser Browser konnte Ihre letzten Änderungen nicht sichern; möglicherweise ist sein Speicher voll. Exportieren Sie das Projekt jetzt, um sie zu behalten.",
+  "backup.export_now": "Jetzt exportieren",
+  "crash.title": "Der Editor funktioniert nicht mehr",
+  "crash.desc": "Ihre letzte Sicherung ist noch in diesem Browser. Laden Sie sie sicherheitshalber herunter und laden Sie die Seite dann neu. Falls das Projekt weiter abstürzt, gehen Sie stattdessen zum Startbildschirm.",
+  "crash.download": "Sicherung herunterladen",
+  "crash.reload": "Neu laden",
+  "crash.welcome": "Zum Startbildschirm"
 }

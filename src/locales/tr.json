@@ -443,5 +443,14 @@
   "ui.survey_btn": "Anket",
   "ui.or": "veya",
   "ui.video_testimonial_btn": "Video Yorumu",
-  "ui.photo_overlay": "Fotoğraf Kaplaması"
+  "ui.photo_overlay": "Fotoğraf Kaplaması",
+  "unsaved.leave": "Bu projede hiç dışa aktarılmamış değişiklikler var. Bu tarayıcıda kalırlar: geri almak için karşılama ekranında Geri Yükle'yi seçin.",
+  "unsaved.replace": "Son projenizde hiç dışa aktarılmamış değişiklikler var ve bu tarayıcı yalnızca bir proje saklar. Devam ederseniz bu değişiklikler kalıcı olarak kaybolur. Korumak için iptal edin, Geri Yükle'yi seçin ve projeyi dışa aktarın.",
+  "backup.failed": "Bu tarayıcı son değişikliklerinizi yedekleyemedi; depolama alanı dolu olabilir. Korumak için projeyi şimdi dışa aktarın.",
+  "backup.export_now": "Şimdi dışa aktar",
+  "crash.title": "Düzenleyici çalışmayı durdurdu",
+  "crash.desc": "Son yedeğiniz hâlâ bu tarayıcıda. Güvende olmak için indirin, ardından sayfayı yenileyin. Proje hata vermeye devam ederse karşılama ekranına gidin.",
+  "crash.download": "Yedeği indir",
+  "crash.reload": "Yenile",
+  "crash.welcome": "Karşılama ekranına git"
 }

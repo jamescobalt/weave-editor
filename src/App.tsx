@@ -60,7 +60,7 @@ import { motion, Reorder, AnimatePresence } from 'motion/react';
 import * as Tone from 'tone';
 import { toneManager } from './lib/tone';
 import { GitBranch, ChevronDown, CheckCircle2, ChevronRight, Settings, ListTree, GripVertical, Trash2, PlusCircle, AlertTriangle, Check, X, Music, Image as ImageIcon, Clock, Plus, Download, Play, Square, AudioWaveform, History, Undo2, Redo2, BookOpen, FileText, HelpCircle, Sun, Moon, Calendar, Copy, Layers, Folder, FolderOpen, RotateCcw, AlertCircle, FileJson, RefreshCw, ArrowRight, ChevronUp, Search, Variable, Paintbrush, Subtitles, MessageSquareText, Quote, Target, Scissors, Lock, Users, User, ArrowUpRight, Octagon, Wrench, Palette, SlidersHorizontal, Video, Camera, UploadCloud, Rocket, Beaker, ExternalLink, LogOut, Loader2 } from 'lucide-react';
-import { useTranslation, t } from './i18n';
+import { useTranslation, LANGUAGES, Language } from './i18n';
 import { NodeStatus, Node, Edge, NodeButton, InterfaceColors, Scene, Act, Geofence, IBeacon, Barcode, BarcodeRoute, Character, CurrentUser } from './types';
 import FontPicker from 'react-fontpicker-ts';
 import 'react-fontpicker-ts/dist/index.css';
@@ -96,8 +96,15 @@ const GoogleFontLoader = ({
   return null;
 };
 import { detectSchemaVersion, upgradeProject, normalizeProjectPaths, SchemaVersion, CURRENT_SCHEMA_VERSION } from './lib/schemaUtils';
-import { newProjectId, projectIdFromFile, projectIdForTarget } from './lib/projectIdentity';
-import { DEFAULT_PHOTO_CONFIG, PhotoConfig, photoConfigFromFile } from './lib/photoConfig';
+import { projectIdForTarget } from './lib/projectIdentity';
+import { PhotoConfig } from './lib/photoConfig';
+import { emptyProject, newProject, projectFromData, removeAct, removeScene, resolveSelection, ProjectState, RecurringRule, ScheduleType, SpecifiedTime } from './lib/project';
+import { clearRoutesBrokenByMove, insertStep, insertingStepBreaksRoutes, moveNodes, nextNodeId, openSlot, removeNodes, rerouteCopies, withDuration } from './lib/canvas';
+import { hasUsableRouting, RoutingContext } from './lib/routing';
+import { isSessionActive, markSessionActive, readBackup, writeBackup } from './lib/backup';
+import { useProject } from './lib/useProject';
+/** Project files name their media freely, so a name must not be able to end the attribute it is put in. */
+const escapeAttribute = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const WaveAudioPlayer = React.memo(({
   src,
   waveWidth,
@@ -234,12 +241,11 @@ const WaveAudioPlayer = React.memo(({
   return <div ref={containerRef} dangerouslySetInnerHTML={{
     __html: `
         <wave-audio-path-player 
-          src="${src}"
+          src="${escapeAttribute(src)}"
           wave-width="${waveWidth}"
           wave-height="${waveHeight}"
           color="${color}"
           wave-progress-color="${progressColor}"
-          label="${label}"
         ></wave-audio-path-player>
         <style>
           wave-audio-path-player {
@@ -271,23 +277,6 @@ const WaveAudioPlayer = React.memo(({
 }, (prevProps, nextProps) => {
   return prevProps.src === nextProps.src && prevProps.waveWidth === nextProps.waveWidth && prevProps.waveHeight === nextProps.waveHeight && prevProps.color === nextProps.color && prevProps.progressColor === nextProps.progressColor && prevProps.label === nextProps.label;
 });
-type ScheduleType = 'User initiated' | 'Specified times' | 'Recurring';
-interface SpecifiedTime {
-  id: string;
-  date: string;
-  time: string;
-}
-interface RecurringRule {
-  id: string;
-  days: string[];
-  mode: 'Specific Times' | 'Interval';
-  specificTimes: string[];
-  interval?: {
-    everyMinutes: number;
-    startTime: string;
-    endTime: string;
-  };
-}
 const VOCAL_SAMPLE_FILES = [{
   name: 'dwc-narrator.wav',
   length: 11
@@ -354,7 +343,6 @@ const SmartFilePicker = ({
   category,
   isDarkMode,
   label,
-  fileInputRef,
   accept,
   onClear,
   hasError,
@@ -365,7 +353,6 @@ const SmartFilePicker = ({
   category: 'backgrounds' | 'music' | 'sfx' | 'vocals' | 'node-audio' | 'icons' | 'node-cc' | 'overlays';
   isDarkMode: boolean;
   label: string;
-  fileInputRef?: React.RefObject<HTMLInputElement>;
   accept?: string;
   onClear: () => void;
   hasError?: boolean;
@@ -374,6 +361,7 @@ const SmartFilePicker = ({
   const {
     t
   } = useTranslation();
+  const inputRef = useRef<HTMLInputElement>(null);
   const samples = getMediaOptions(category) as {
     name: string;
     length?: number;
@@ -439,14 +427,14 @@ const SmartFilePicker = ({
         </div>
 
         {isCustomMode && <div className="relative animate-in fade-in slide-in-from-top-1">
-            <input type="file" ref={fileInputRef} className="hidden" accept={accept} onChange={e => {
+            <input type="file" ref={inputRef} className="hidden" accept={accept} onChange={e => {
           const file = e.target.files?.[0];
           if (file) {
             handleSelectPrepend(file.name);
           }
           e.target.value = '';
         }} />
-            <button onClick={() => fileInputRef.current?.click()} className={`w-full border p-2 text-[12px] font-mono outline-none rounded-sm cursor-pointer text-start flex items-center justify-between group transition-colors shadow-sm ${isDarkMode ? 'bg-[#151E30] border-[#2A2A2F] text-primary hover:border-primary/50' : 'bg-white border-gray-200 text-primary hover:border-primary/50'}`}>
+            <button onClick={() => inputRef.current?.click()} className={`w-full border p-2 text-[12px] font-mono outline-none rounded-sm cursor-pointer text-start flex items-center justify-between group transition-colors shadow-sm ${isDarkMode ? 'bg-[#151E30] border-[#2A2A2F] text-primary hover:border-primary/50' : 'bg-white border-gray-200 text-primary hover:border-primary/50'}`}>
               <span className="truncate">{!isSample && !isNone && displayValue ? displayValue : t("ui.select_local_file")}</span>
               <Plus className={`size-3 transition-colors ${isDarkMode ? 'text-[#666]' : 'text-gray-300'} group-hover:text-primary`} />
             </button>
@@ -3615,6 +3603,48 @@ const SUPPORTED_LANGUAGES = [{
   code: "ms-MY",
   flag: "🇲🇾"
 }].sort((a, b) => a.name.localeCompare(b.name));
+const sampleProject = (): ProjectState => ({
+  ...newProject('Group'),
+  projectName: "Sample Project",
+  projectDescription: "This sample project charts a narrative journey structure based on the classic template of the hero's journey. It guides travelers from their modest beginnings, through tests, allies, and enemies, to their final transformation. It showcases the core narrative branchings and target routing mechanisms of the engine.",
+  projectAccessCode: "ADVENTURE123",
+  projectAuthors: "Jane Doe, John Smith, Alice Johnson. Audio Licenses: CC-BY-SA 4.0 (Ambient Soundscapes), VFX Licenses: Royalty-Free Standard Commercial License.",
+  nodes: INITIAL_NODES,
+  acts: INITIAL_WORLD_STRUCTURE,
+  projectLanguages: ['en-US', 'es-419'],
+  projectIcon: 'star.png',
+  projectGeofences: [{
+    id: 'gf-village',
+    name: 'Village Boundary',
+    json: JSON.stringify({
+      type: "FeatureCollection",
+      features: [{
+        type: "Feature",
+        properties: {},
+        geometry: {
+          type: "Polygon",
+          coordinates: [[[-70.05909355786285, 42.432317933675165], [-71.0578210333, 42.432317933675165], [-71.0578210333, 42.43161351590595], [-70.05909355786285, 42.43161351590595], [-70.05909355786285, 42.432317933675165]]]
+        }
+      }]
+    }, null, 2)
+  }],
+  projectBarcodes: [{
+    id: 'bc-dragon',
+    type: 'QR Code',
+    name: 'Dragon Statue Plaque',
+    value: 'https://CleverAdventure.com/dragon-statue'
+  }],
+  projectIBeacons: [{
+    id: 'beacon-market',
+    major: 1,
+    minor: 1,
+    name: 'Market Beacon'
+  }],
+  projectIBeaconUUID: 'E2C56DB5-DFFB-48D2-B060-D0F5A71096E0'
+});
+/** The node a scene starts with, which is what gets selected when a project opens. */
+const startNodeIds = (project: ProjectState): string[] =>
+  project.nodes.filter(n => n.sceneId === project.selectedSceneId && n.columnIndex === 0).map(n => n.id);
 type HighlightTarget = 'audio' | 'display' | 'routing' | 'description' | 'targetRouting' | 'accessCode' | 'authors' | 'schedule' | 'step-1';
 let introAudioPlayedGlobal = false;
 export default function App() {
@@ -3640,53 +3670,61 @@ export default function App() {
       return prev.filter(f => f !== filename);
     });
   }, []);
-  const [nodes, setNodes] = useState<Node[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).nodes || [];
-        } catch (e) {
-          return [];
-        }
-      }
-    }
-    return [];
-  });
-  const [worldStructure, setWorldStructure] = useState<Act[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          const acts = JSON.parse(saved).acts || [];
-          if (acts.length > 0 && acts[0].id !== 'prelude') {
-            return [{
-              id: 'prelude',
-              name: 'Prelude',
-              scenes: [{
-                id: 'scene-prelude-1',
-                name: 'Waiting Sequence'
-              }]
-            }, ...acts];
-          }
-          return acts;
-        } catch (e) {
-          return [];
-        }
-      }
-    }
-    return [];
-  });
-  const [showStartModal, setShowStartModal] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const savedProject = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      return isActive !== 'true' || !savedProject;
-    }
-    return true;
-  });
+  const [bootBackup] = useState(() => isSessionActive() ? readBackup() : null);
+  const {
+    project,
+    setProject,
+    setters,
+    history,
+    isUnsaved,
+    setIsUnsaved,
+    recordChange,
+    beginChange,
+    endChange,
+    noteChange,
+    undo,
+    redo,
+    openProject
+  } = useProject(() => bootBackup ? projectFromData(bootBackup.data) : emptyProject(), () => bootBackup?.unsaved ?? false);
+  const {
+    projectId,
+    projectName,
+    projectDescription,
+    projectAccessCode,
+    projectAuthors,
+    projectType,
+    nodes,
+    acts: worldStructure,
+    selectedActId: currentActId,
+    selectedSceneId: currentSceneId,
+    projectScheduleType,
+    projectTimezone,
+    projectSpecifiedTimes,
+    projectRecurringConfig,
+    projectLanguages,
+    projectCCEnabled,
+    projectCharactersEnabled,
+    projectCharacters,
+    projectSurveyUrl,
+    projectEnableVideoFeedback,
+    projectButtonStyling,
+    projectIcon,
+    interfaceColors,
+    projectTypography,
+    projectGeofences,
+    projectBarcodes,
+    projectIBeacons,
+    projectIBeaconUUID,
+    projectPhotoConfig,
+    localProjectDirectory
+  } = project;
+  const {
+    nodes: setNodes,
+    acts: setWorldStructure,
+    selectedActId: setCurrentActId,
+    selectedSceneId: setCurrentSceneId
+  } = setters;
+  const [showStartModal, setShowStartModal] = useState(!bootBackup);
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -3763,6 +3801,7 @@ export default function App() {
   } = useTranslation();
   
   useEffect(() => {
+    document.documentElement.lang = lang;
     const rtlLangs = ['ar']; // Add others like 'he', 'fa', 'ur' if needed in the future
     if (rtlLangs.includes(lang)) {
       document.documentElement.dir = 'rtl';
@@ -3771,20 +3810,17 @@ export default function App() {
     }
   }, [lang]);
   const [showUnsavedConfirm, setShowUnsavedConfirm] = useState(false);
-  const [unsavedConfirmAction, setUnsavedConfirmAction] = useState<'WELCOME' | 'OPEN' | null>(null);
+  const [unsavedConfirmAction, setUnsavedConfirmAction] = useState<'WELCOME' | 'OPEN' | 'SAMPLE' | 'NEW' | null>(null);
   const [hoveredOptionMsg, setHoveredOptionMsg] = useState<string | null>(null);
   const [showExperiencePrompt, setShowExperiencePrompt] = useState(false);
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>('1');
-  const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>(['1']);
+  const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>(() => startNodeIds(project));
+  // The inspector and the keyboard shortcuts work on the node that was selected last.
+  const selectedNodeId = selectedNodeIds.length > 0 ? selectedNodeIds[selectedNodeIds.length - 1] : null;
   const [selectionHistory, setSelectionHistory] = useState<{
     nodeId: string;
     sceneId: string;
     actId: string;
-  }[]>([{
-    nodeId: '1',
-    sceneId: 'scene-1-1',
-    actId: 'act-1'
-  }]);
+  }[]>([]);
   const [historyIndex, setHistoryIndex] = useState(0);
   const selectionHistoryRef = useRef(selectionHistory);
   const historyIndexRef = useRef(historyIndex);
@@ -3822,57 +3858,6 @@ export default function App() {
     activeNodeIdRef.current = id;
   };
   const [playheadTime, setPlayheadTime] = useState(0);
-  const [currentActId, setCurrentActId] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          const scheduleType = parsed.projectScheduleType || 'User initiated';
-          let loadedActId = parsed.selectedActId || 'act-1';
-          if (scheduleType === 'User initiated' && loadedActId === 'prelude') {
-            const activeActs = (parsed.acts || []).filter((act: any) => act.id !== 'prelude');
-            if (activeActs.length > 0) {
-              return activeActs[0].id;
-            }
-            return 'act-1';
-          }
-          return loadedActId;
-        } catch (e) {
-          return 'act-1';
-        }
-      }
-    }
-    return 'act-1';
-  });
-  const [currentSceneId, setCurrentSceneId] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          const scheduleType = parsed.projectScheduleType || 'User initiated';
-          let loadedActId = parsed.selectedActId || 'act-1';
-          let loadedSceneId = parsed.selectedSceneId || 'scene-1-1';
-          if (scheduleType === 'User initiated' && loadedActId === 'prelude') {
-            const activeActs = (parsed.acts || []).filter((act: any) => act.id !== 'prelude');
-            if (activeActs.length > 0) {
-              const firstAct = activeActs[0];
-              if (firstAct.scenes && firstAct.scenes.length > 0) {
-                return firstAct.scenes[0].id;
-              }
-            }
-          }
-          return loadedSceneId;
-        } catch (e) {
-          return 'scene-1-1';
-        }
-      }
-    }
-    return 'scene-1-1';
-  });
   const currentActIdRef = useRef(currentActId);
   const currentSceneIdRef = useRef(currentSceneId);
   useEffect(() => {
@@ -3976,428 +3961,10 @@ export default function App() {
       document.documentElement.classList.remove('dark');
     }
   }, [isDarkMode]);
-  const [projectName, setProjectName] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectName || "Sample Project";
-        } catch (e) {
-          return "Sample Project";
-        }
-      }
-    }
-    return "Sample Project";
-  });
-  const [projectId, setProjectId] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return projectIdFromFile(JSON.parse(saved));
-        } catch (e) {
-          return newProjectId();
-        }
-      }
-    }
-    return newProjectId();
-  });
-  const [projectDescription, setProjectDescription] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectDescription || "";
-        } catch (e) {
-          return "";
-        }
-      }
-    }
-    return "";
-  });
-  const [projectAccessCode, setProjectAccessCode] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectAccessCode || "";
-        } catch (e) {
-          return "";
-        }
-      }
-    }
-    return "";
-  });
-  const [projectAuthors, setProjectAuthors] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectAuthors || "";
-        } catch (e) {
-          return "";
-        }
-      }
-    }
-    return "";
-  });
-  const [projectType, setProjectType] = useState<'Group' | 'Individual'>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectType || 'Group';
-        } catch (e) {
-          return 'Group';
-        }
-      }
-    }
-    return 'Group';
-  });
-  const [projectScheduleType, setProjectScheduleType] = useState<ScheduleType>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectScheduleType || 'User initiated';
-        } catch (e) {
-          return 'User initiated';
-        }
-      }
-    }
-    return 'User initiated';
-  });
-  const [projectTimezone, setProjectTimezone] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectTimezone || 'America/New_York';
-        } catch (e) {
-          return 'America/New_York';
-        }
-      }
-    }
-    return 'America/New_York';
-  });
-  const [projectSpecifiedTimes, setProjectSpecifiedTimes] = useState<SpecifiedTime[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectSpecifiedTimes || [];
-        } catch (e) {
-          return [];
-        }
-      }
-    }
-    return [];
-  });
-  const [projectRecurringConfig, setProjectRecurringConfig] = useState<RecurringRule[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectRecurringConfig || [];
-        } catch (e) {
-          return [];
-        }
-      }
-    }
-    return [];
-  });
-  const [projectCCEnabled, setProjectCCEnabled] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectCCEnabled || false;
-        } catch (e) {
-          return false;
-        }
-      }
-    }
-    return false;
-  });
-  const [projectCharactersEnabled, setProjectCharactersEnabled] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectCharactersEnabled || false;
-        } catch (e) {
-          return false;
-        }
-      }
-    }
-    return false;
-  });
-  const [projectCharacters, setProjectCharacters] = useState<Character[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectCharacters || [];
-        } catch (e) {
-          return [];
-        }
-      }
-    }
-    return [];
-  });
-  const [projectSurveyUrl, setProjectSurveyUrl] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectSurveyUrl || "";
-        } catch (e) {
-          return "";
-        }
-      }
-    }
-    return "";
-  });
-  const [projectEnableVideoFeedback, setProjectEnableVideoFeedback] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectEnableVideoFeedback || false;
-        } catch (e) {
-          return false;
-        }
-      }
-    }
-    return false;
-  });
-  const [projectLanguages, setProjectLanguages] = useState<string[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectLanguages || [];
-        } catch (e) {
-          return [];
-        }
-      }
-    }
-    return [];
-  });
-  const [projectButtonStyling, setProjectButtonStyling] = useState<Partial<NodeButton>>(() => {
-    const defaultStyling = {
-      bgHex: '#333333',
-      labelHex: '#FFFFFF',
-      borderHex: '#333333',
-      borderWidth: 1,
-      borderStyle: 'solid',
-      borderRadius: 12,
-      padding: '16px 24px',
-      textAlign: 'center',
-      fontSize: '14px',
-      textDecoration: 'none'
-    };
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectButtonStyling || defaultStyling;
-        } catch (e) {
-          return defaultStyling;
-        }
-      }
-    }
-    return defaultStyling;
-  });
-  const [projectIcon, setProjectIcon] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectIcon || '';
-        } catch (e) {
-          return '';
-        }
-      }
-    }
-    return '';
-  });
-  const [interfaceColors, setInterfaceColors] = useState<InterfaceColors>(() => {
-    const defaultColors = {
-      background: '#09090b',
-      highlights: '#8039FA',
-      headings: '#FFFFFF',
-      text: '#A1A1AA'
-    };
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).interfaceColors || defaultColors;
-        } catch (e) {
-          return defaultColors;
-        }
-      }
-    }
-    return defaultColors;
-  });
-  const [previewLanguage, setPreviewLanguage] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          const data = JSON.parse(saved);
-          if (data.projectLanguages && data.projectLanguages.length > 0) {
-            return data.projectLanguages[0];
-          }
-        } catch (e) {
-          return "";
-        }
-      }
-    }
-    return "";
-  });
+  const [previewLanguage, setPreviewLanguage] = useState(projectLanguages[0] ?? '');
   useEffect(() => {
-    if ((!previewLanguage || !projectLanguages.includes(previewLanguage)) && projectLanguages.length > 0) {
-      setPreviewLanguage(projectLanguages[0]);
-    }
+    if (!projectLanguages.includes(previewLanguage)) setPreviewLanguage(projectLanguages[0] ?? '');
   }, [projectLanguages, previewLanguage]);
-  const [projectTypography, setProjectTypography] = useState<any>(() => {
-    const defaultTypography = {
-      default: {
-        family: 'Inter',
-        weight: '400'
-      },
-      headings: {
-        family: 'Inter',
-        weight: '700'
-      },
-      subtitles: {
-        family: 'Inter',
-        weight: '500'
-      },
-      buttons: {
-        family: 'Inter',
-        weight: '600'
-      }
-    };
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectTypography || defaultTypography;
-        } catch (e) {
-          return defaultTypography;
-        }
-      }
-    }
-    return defaultTypography;
-  });
-  const [projectGeofences, setProjectGeofences] = useState<Geofence[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectGeofences || [];
-        } catch (e) {
-          return [];
-        }
-      }
-    }
-    return [];
-  });
-  const [projectBarcodes, setProjectBarcodes] = useState<Barcode[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectBarcodes || [];
-        } catch (e) {
-          return [];
-        }
-      }
-    }
-    return [];
-  });
-  const [projectIBeacons, setProjectIBeacons] = useState<IBeacon[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectIBeacons || [];
-        } catch (e) {
-          return [];
-        }
-      }
-    }
-    return [];
-  });
-  const [projectPhotoConfig, setProjectPhotoConfig] = useState<PhotoConfig>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return photoConfigFromFile(JSON.parse(saved));
-        } catch (e) {
-          return DEFAULT_PHOTO_CONFIG;
-        }
-      }
-    }
-    return DEFAULT_PHOTO_CONFIG;
-  });
-  const [projectIBeaconUUID, setProjectIBeaconUUID] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).projectIBeaconUUID || '';
-        } catch (e) {
-          return '';
-        }
-      }
-    }
-    return '';
-  });
-  const [localProjectDirectory, setLocalProjectDirectory] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('backup_weave_project');
-      const isActive = localStorage.getItem('weave_editor_session_active');
-      if (isActive === 'true' && saved) {
-        try {
-          return JSON.parse(saved).localProjectDirectory || '';
-        } catch (e) {
-          return '';
-        }
-      }
-    }
-    return '';
-  });
   const [isLanguagePickerOpen, setIsLanguagePickerOpen] = useState(false);
   const [isProjectSettingsOpen, setIsProjectSettingsOpen] = useState(false);
   const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
@@ -4414,22 +3981,15 @@ export default function App() {
     previewLanguageRef.current = previewLanguage;
   }, [previewLanguage]);
 
-  // Redirect to first enabled act if the active act is not enabled (e.g., Prelude when project doesn't have it enabled)
+  // Keep the canvas on an act that is enabled and a scene that exists in it.
   useEffect(() => {
-    if (!worldStructure || worldStructure.length === 0) return;
-    const activeActs = worldStructure.filter(act => projectScheduleType !== 'User initiated' || act.id !== 'prelude');
-    const isCurrentActEnabled = activeActs.some(act => act.id === currentActId);
-    if (!isCurrentActEnabled && activeActs.length > 0) {
-      const firstEnabledAct = activeActs[0];
-      setCurrentActId(firstEnabledAct.id);
-      if (firstEnabledAct.scenes && firstEnabledAct.scenes.length > 0) {
-        setCurrentSceneId(firstEnabledAct.scenes[0].id);
-      }
-    }
-  }, [worldStructure, projectScheduleType, currentActId]);
+    if (worldStructure.length === 0) return;
+    const selection = resolveSelection(worldStructure, projectScheduleType, currentActId, currentSceneId);
+    if (selection.selectedActId !== currentActId) setCurrentActId(selection.selectedActId);
+    if (selection.selectedSceneId !== currentSceneId) setCurrentSceneId(selection.selectedSceneId);
+  }, [worldStructure, projectScheduleType, currentActId, currentSceneId]);
   const hasScheduledRuns = projectScheduleType === 'Specified times' && projectSpecifiedTimes.length > 0;
-  const [version, setVersion] = useState(generateVersion());
-  const [isUnsaved, setIsUnsaved] = useState(false);
+  const [version, setVersion] = useState(() => bootBackup?.version || generateVersion());
   const [selectedRun, setSelectedRun] = useState<{
     date: string;
     time: string;
@@ -4485,17 +4045,6 @@ export default function App() {
     }
   }, [showStartModal]);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const audioFileInputRef = useRef<HTMLInputElement>(null);
-  const handleImportClick = () => {
-    if (isUnsaved) {
-      if (window.confirm("You have unsaved changes. Export changes before loading another file?")) {
-        handleExport();
-      } else if (!window.confirm("Discard changes and open file anyway?")) {
-        return;
-      }
-    }
-    fileInputRef.current?.click();
-  };
   const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -4533,94 +4082,28 @@ export default function App() {
     reader.readAsText(file);
     e.target.value = '';
   };
+  /** Shows a different project. Nothing of the previous one is carried over. */
+  const showProject = (next: ProjectState, options: { unsaved: boolean; version?: string }) => {
+    openProject(next, options);
+    setSelectedNodeIds(startNodeIds(next));
+    setSelectionHistory([]);
+    setHistoryIndex(0);
+    setClipboard(null);
+    setSelectedRun(null);
+    setFailedAudioFiles([]);
+    setEditingEntity(null);
+    setPreviewLanguage(next.projectLanguages[0] ?? '');
+    setVersion(options.version || generateVersion());
+    nodeIdCounterRef.current = nextNodeId(next.nodes);
+    setShowStartModal(false);
+    markSessionActive();
+  };
   const loadProjectData = (rawUnnormalizedData: any) => {
     const data = normalizeProjectPaths(rawUnnormalizedData);
-    const importedProjectName = data.projectName || 'Imported Project';
-    const importedVersion = data.schemaVersion || data.version || CURRENT_SCHEMA_VERSION;
-    let nodesToLoad = data.nodes || [];
-
-    // Support nested nodes (v2026.05.18+)
-    if (nodesToLoad.length === 0 && data.acts) {
-      nodesToLoad = data.acts.flatMap((act: any) => act.scenes?.flatMap((scene: any) => scene.nodes || []) || []).filter(Boolean);
-    }
-    if (nodesToLoad) setNodes(nodesToLoad);
-    if (data.acts) {
-      let actsToLoad = data.acts;
-      if (actsToLoad.length > 0 && actsToLoad[0].id !== 'prelude') {
-        actsToLoad = [{
-          id: 'prelude',
-          name: 'Prelude',
-          scenes: [{
-            id: 'scene-prelude-1',
-            name: 'Waiting Sequence'
-          }]
-        }, ...actsToLoad];
-      }
-      setWorldStructure(actsToLoad);
-    }
-    let targetActId = data.selectedActId || 'act-1';
-    let targetSceneId = data.selectedSceneId || 'scene-1-1';
-    const scheduleType = data.projectScheduleType || 'User initiated';
-    if (scheduleType === 'User initiated' && targetActId === 'prelude') {
-      const loadedActs = data.acts || [];
-      const enabledActs = loadedActs.filter((act: any) => act.id !== 'prelude');
-      if (enabledActs.length > 0) {
-        targetActId = enabledActs[0].id;
-        if (enabledActs[0].scenes && enabledActs[0].scenes.length > 0) {
-          targetSceneId = enabledActs[0].scenes[0].id;
-        }
-      } else {
-        targetActId = 'act-1';
-        targetSceneId = 'scene-1-1';
-      }
-    }
-    setCurrentActId(targetActId);
-    setCurrentSceneId(targetSceneId);
-    if (data.projectType) {
-      setProjectType(data.projectType);
-    } else {
-      setProjectType('Group');
-    }
-    if (data.description) setProjectDescription(data.description);
-    if (data.accessCode) setProjectAccessCode(data.accessCode);
-    if (data.authors) setProjectAuthors(data.authors);
-    if (data.projectScheduleType) setProjectScheduleType(data.projectScheduleType);
-    setProjectTimezone(data.projectTimezone || 'America/New_York');
-    if (data.projectSpecifiedTimes) setProjectSpecifiedTimes(data.projectSpecifiedTimes);
-    if (data.projectRecurringConfig) setProjectRecurringConfig(data.projectRecurringConfig);
-    if (data.projectCCEnabled !== undefined) setProjectCCEnabled(data.projectCCEnabled);
-    if (data.projectCharactersEnabled !== undefined) setProjectCharactersEnabled(data.projectCharactersEnabled);
-    if (data.projectCharacters !== undefined) setProjectCharacters(data.projectCharacters);
-    if (data.projectSurveyUrl !== undefined) setProjectSurveyUrl(data.projectSurveyUrl);
-    if (data.projectEnableVideoFeedback !== undefined) setProjectEnableVideoFeedback(data.projectEnableVideoFeedback);
-    if (data.projectLanguages) {
-      setProjectLanguages(data.projectLanguages);
-      if (data.projectLanguages.length > 0) {
-        setPreviewLanguage(data.projectLanguages[0]);
-      }
-    }
-    if (data.projectButtonStyling) setProjectButtonStyling(data.projectButtonStyling);
-    if (data.projectIcon) setProjectIcon(data.projectIcon);
-    if (data.interfaceColors) setInterfaceColors(data.interfaceColors);
-    if (data.projectTypography) setProjectTypography(data.projectTypography);
-    setProjectGeofences(data.projectGeofences || []);
-    setProjectBarcodes(data.projectBarcodes || []);
-    setProjectIBeacons(data.projectIBeacons || []);
-    setProjectIBeaconUUID(data.projectIBeaconUUID || '');
-    setProjectPhotoConfig(photoConfigFromFile(data));
-    setLocalProjectDirectory(data.localProjectDirectory || '');
-    setProjectId(projectIdFromFile(data));
-    setProjectName(importedProjectName);
-    setVersion(importedVersion);
-    const allImportedNodes = data.acts ? data.acts.flatMap((a: any) => a.scenes.flatMap((s: any) => s.nodes || [])) : data.nodes || [];
-    const maxId = allImportedNodes.reduce((max: number, node: Node) => {
-      const idVal = parseInt(node.id) || 0;
-      return Math.max(max, idVal);
-    }, 0) || 0;
-    nodeIdCounterRef.current = Math.max(maxId + 1, 1);
-    setShowStartModal(false);
-    setIsUnsaved(false);
-    localStorage.setItem('weave_editor_session_active', 'true');
+    showProject(projectFromData(data, { unnamed: 'Imported Project' }), {
+      unsaved: false,
+      version: data.schemaVersion || data.version || CURRENT_SCHEMA_VERSION
+    });
   };
   const handleUpgradeProject = () => {
     if (!upgradeData) return;
@@ -4677,7 +4160,6 @@ export default function App() {
     }));
   }, []);
   const [draggingNodeId, setDraggingNodeId] = useState<string | null>(null);
-  const [backupProject, setBackupProject] = useState<any>(null);
   const [upgradeData, setUpgradeData] = useState<{
     original: any;
     version: SchemaVersion;
@@ -4706,11 +4188,8 @@ export default function App() {
   });
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
-  const initialNodeId = useMemo(() => {
-    const maxId = nodes.reduce((max, n) => Math.max(max, parseInt(n.id) || 0), 0);
-    return Math.max(maxId + 1, 1);
-  }, []);
-  const nodeIdCounterRef = useRef(initialNodeId);
+  const nodeIdCounterRef = useRef(nextNodeId(nodes));
+  const takeNodeId = () => String(nodeIdCounterRef.current++);
   const dragTimerRef = useRef<NodeJS.Timeout | null>(null);
   useEffect(() => {
     setHoveredNodeId(null);
@@ -4718,31 +4197,13 @@ export default function App() {
   const handleMouseDown = (nodeId: string, e: React.MouseEvent) => {
     if (e.button !== 0) return;
     if (e.shiftKey) {
-      setSelectedNodeIds(prev => {
-        if (prev.includes(nodeId)) {
-          const newObj = prev.filter(id => id !== nodeId);
-          if (newObj.length > 0) setSelectedNodeId(newObj[newObj.length - 1]);else setSelectedNodeId(null);
-          return newObj;
-        } else {
-          setSelectedNodeId(nodeId);
-          return [...prev, nodeId];
-        }
-      });
+      setSelectedNodeIds(prev => prev.includes(nodeId) ? prev.filter(id => id !== nodeId) : [...prev, nodeId]);
     } else {
-      if (!selectedNodeIds.includes(nodeId)) {
-        setSelectedNodeId(nodeId);
-        setSelectedNodeIds([nodeId]);
-      } else {
-        setSelectedNodeId(nodeId);
-      }
+      setSelectedNodeIds(prev => prev.includes(nodeId) ? [...prev.filter(id => id !== nodeId), nodeId] : [nodeId]);
     }
 
     // Hold for 1 second before starting drag
     dragTimerRef.current = setTimeout(() => {
-      const node = nodes.find(n => n.id === nodeId);
-      if (node) {
-        beginChange(selectedNodeIds.length > 1 && selectedNodeIds.includes(nodeId) ? "Move Nodes" : "Move Node", selectedNodeIds.length > 1 && selectedNodeIds.includes(nodeId) ? `Repositioning ${selectedNodeIds.length} nodes` : `Repositioning node ${node.code}: ${node.title}`);
-      }
       setDraggingNodeId(nodeId);
       if (workspaceRef.current) {
         const rect = workspaceRef.current.getBoundingClientRect();
@@ -4795,132 +4256,19 @@ export default function App() {
       const yOffset = e.clientY - rect.top;
       const finalCol = Math.max(0, Math.floor((xOffset - 32) / 320));
       const finalSlot = Math.max(0, Math.floor((yOffset - 32) / 140));
-      let hasChanged = false;
-      setNodes(prev => {
-        // Find dragged node
-        const draggingNode = prev.find(n => n.id === draggingNodeId && n.sceneId === currentSceneId) || prev.find(n => n.id === draggingNodeId);
-        if (!draggingNode) return prev;
-        const deltaCol = finalCol - draggingNode.columnIndex;
-        const deltaSlot = finalSlot - draggingNode.slotIndex;
-        if (deltaCol === 0 && deltaSlot === 0) return prev;
-        const groupIds = selectedNodeIds.includes(draggingNode.id) ? selectedNodeIds : [draggingNode.id];
-        const groupNodes = prev.filter(n => groupIds.includes(n.id) && n.sceneId === currentSceneId);
-        let col0Count = 0;
-        let valid = true;
-        for (const n of groupNodes) {
-          const newCol = n.columnIndex + deltaCol;
-          const newSlot = n.slotIndex + deltaSlot;
-          if (newCol < 0 || newSlot < 0) valid = false;
-          if (newCol === 0) col0Count++;
-        }
-        if (!valid) return prev;
-        const existingInCol0 = prev.find(n => n.columnIndex === 0 && n.sceneId === currentSceneId && !groupIds.includes(n.id));
-        if (existingInCol0 && col0Count > 0) return prev;
-        if (col0Count > 1) return prev;
-        hasChanged = true;
-        setIsUnsaved(true);
-
-        // 1. Separate pool and group
-        let pool = prev.filter(n => !(groupIds.includes(n.id) && n.sceneId === currentSceneId));
-
-        // 2. Drop nodes from top to bottom
-        const sortedGroup = [...groupNodes].sort((a, b) => a.slotIndex - b.slotIndex);
-        const nextNodes = [...pool];
-        for (const nodeToMove of sortedGroup) {
-          const newCol = nodeToMove.columnIndex + deltaCol;
-          const newSlot = nodeToMove.slotIndex + deltaSlot;
-          const occupied = nextNodes.some(n => n.sceneId === currentSceneId && n.columnIndex === newCol && n.slotIndex === newSlot);
-          if (occupied) {
-            for (let i = 0; i < nextNodes.length; i++) {
-              if (nextNodes[i].sceneId === currentSceneId && nextNodes[i].columnIndex === newCol && nextNodes[i].slotIndex >= newSlot) {
-                nextNodes[i] = {
-                  ...nextNodes[i],
-                  slotIndex: nextNodes[i].slotIndex + 1
-                };
-              }
-            }
-          }
-          const isColChanged = newCol !== nodeToMove.columnIndex;
-          let newRoutingType = nodeToMove.routingType;
-          let newRoutingConfig = nodeToMove.routingConfig;
-          if (isColChanged) {
-            if (newRoutingType === 'Assign Node') {
-              if (newRoutingConfig.assignedNodeId && !groupIds.includes(newRoutingConfig.assignedNodeId)) {
-                newRoutingConfig = {
-                  ...newRoutingConfig,
-                  assignedNodeId: ''
-                };
-              }
-            } else if (newRoutingType === 'Buttons') {
-              if (newRoutingConfig.buttons) {
-                newRoutingConfig = {
-                  ...newRoutingConfig,
-                  buttons: newRoutingConfig.buttons.map((b: any) => !b.nextNodeId || groupIds.includes(b.nextNodeId) ? b : {
-                    ...b,
-                    nextNodeId: ''
-                  })
-                };
-              }
-            } else if (newRoutingType === 'Variable') {
-              if (newRoutingConfig.variableMappings) {
-                newRoutingConfig = {
-                  ...newRoutingConfig,
-                  variableMappings: newRoutingConfig.variableMappings.map((m: any) => !m.nodeId || groupIds.includes(m.nodeId) ? m : {
-                    ...m,
-                    nodeId: ''
-                  })
-                };
-              }
-            }
-          }
-          nextNodes.push({
-            ...nodeToMove,
-            columnIndex: newCol,
-            slotIndex: newSlot,
-            routingType: newRoutingType,
-            routingConfig: newRoutingConfig
-          });
-        }
-        const getGroupMovedTarget = (targetId: string | undefined) => {
-          if (!targetId) return false;
-          if (groupIds.includes(targetId)) {
-            if (deltaCol !== 0) return true;
-          }
-          return false;
-        };
-        return nextNodes.map(n => {
-          if (groupIds.includes(n.id) && n.sceneId === currentSceneId) {
-            return n;
-          }
-          let needsReset = false;
-          if (n.routingType === 'Assign Node' && getGroupMovedTarget(n.routingConfig?.assignedNodeId)) {
-            needsReset = true;
-          }
-          if (n.routingType === 'Photo' && getGroupMovedTarget(n.routingConfig?.photoNextNodeId)) {
-            needsReset = true;
-          }
-          if (n.routingType === 'Buttons' && n.routingConfig?.buttons?.some((b: any) => getGroupMovedTarget(b.nextNodeId))) {
-            needsReset = true;
-          }
-          if (n.routingType === 'Variable' && n.routingConfig?.variableMappings?.some((m: any) => getGroupMovedTarget(m.nodeId))) {
-            needsReset = true;
-          }
-          if (needsReset) {
-            return {
-              ...n,
-              routingType: 'Assign Node',
-              routingConfig: {
-                assignedNodeId: ''
-              }
-            };
-          }
-          return n;
-        });
+      const nextNodes = moveNodes(nodes, {
+        draggedId: draggingNodeId,
+        selectedIds: selectedNodeIds,
+        sceneId: currentSceneId,
+        columnIndex: finalCol,
+        slotIndex: finalSlot,
+        projectType
       });
-      if (hasChanged) {
-        endChange();
-      } else {
-        setPreEditState(null);
+      if (nextNodes) {
+        const movedCount = selectedNodeIds.includes(draggingNodeId) ? selectedNodeIds.length : 1;
+        const draggedCode = nodes.find(n => n.id === draggingNodeId)?.code;
+        recordChange(movedCount > 1 ? "Move Nodes" : "Move Node", movedCount > 1 ? `Repositioning ${movedCount} nodes` : `Repositioning node ${draggedCode}`);
+        setNodes(nextNodes);
       }
       setDraggingNodeId(null);
       setDraggingNodeState(null);
@@ -4942,13 +4290,15 @@ export default function App() {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [draggingNodeId, nodes, currentSceneId]);
+  }, [draggingNodeId, nodes, currentSceneId, selectedNodeIds, projectType]);
   const handleWorkspaceMouseDown = (e: React.MouseEvent) => {
     // Check if clicking on an interactive element
     const target = e.target as HTMLElement;
     if (target.closest('.node-card') || target.closest('button') || target.closest('input') || target.closest('select') || target.closest('textarea') || target.closest('[role="menu"]')) {
       return;
     }
+    // preventDefault below keeps the focus where it is, so finish the edit in the current field first.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     if (e.button === 1 || e.button === 0 && !e.shiftKey) {
       e.preventDefault();
       setIsPanning(true);
@@ -4982,7 +4332,6 @@ export default function App() {
         window.removeEventListener('mouseup', handlePanUp);
         if (!hasDragged && e.button === 0 && !e.shiftKey) {
           setSelectedNodeIds([]);
-          setSelectedNodeId(null);
         }
       };
       window.addEventListener('mousemove', handlePanMove);
@@ -5027,11 +4376,6 @@ export default function App() {
         });
         const finalSelection = [...new Set([...initialSelected, ...newSelectedIds])];
         setSelectedNodeIds(finalSelection);
-        if (finalSelection.length > 0) {
-          setSelectedNodeId(finalSelection[finalSelection.length - 1]);
-        } else {
-          setSelectedNodeId(null);
-        }
         setSelectionBox({
           startX,
           startY,
@@ -5124,7 +4468,6 @@ export default function App() {
         const apiBase = isLocalDev ? "" : "https://admin.cleveradventure.com";
 
         if (onProgress) onProgress("Syncing project manifest...", 0, 0);
-        console.log("[DEBUG] Sync-manifest payload:", data);
         const response = await fetch(`${apiBase}/api/desktop/sync-manifest`, {
           method: "POST",
           headers: {
@@ -5152,8 +4495,6 @@ export default function App() {
           return { success: false, error: errorMsg };
         }
         
-        const resData = await response.json();
-        console.log("Publish result:", resData);
 
         // Upload files
         if (onProgress) onProgress("Preparing assets...", 0, 0);
@@ -5257,7 +4598,7 @@ export default function App() {
   const [isSceneTreeOpen, setIsSceneTreeOpen] = useState(false);
   const [isHierarchyModalOpen, setIsHierarchyModalOpen] = useState(false);
   const [insertStepConfirmCol, setInsertStepConfirmCol] = useState<number | null>(null);
-  const [clipboardNodes, setClipboardNodes] = useState<Node[]>([]);
+  const [clipboard, setClipboard] = useState<{ nodes: Node[]; isCut: boolean } | null>(null);
   const worldStructureRef = useRef(worldStructure);
   useEffect(() => {
     worldStructureRef.current = worldStructure;
@@ -5268,131 +4609,16 @@ export default function App() {
   } | null>(null);
   const currentAct = worldStructure.find(a => a.id === currentActId);
   const currentScene = currentAct?.scenes.find(s => s.id === currentSceneId);
+  const [isBackupFailing, setIsBackupFailing] = useState(false);
   useEffect(() => {
-    const saved = localStorage.getItem('backup_weave_project');
-    if (saved) {
-      try {
-        setBackupProject(JSON.parse(saved));
-      } catch (err) {
-        console.error("Error parsing backup project:", err);
-      }
-    }
-  }, []);
-  useEffect(() => {
-    if (nodes.length > 0 || worldStructure.length > 0) {
-      const data = {
-        projectId,
-        projectName,
-        projectDescription,
-        projectAccessCode,
-        projectAuthors,
-        projectType,
-        nodes,
-        acts: worldStructure,
-        selectedActId: currentActId,
-        selectedSceneId: currentSceneId,
-        projectScheduleType,
-        projectTimezone,
-        projectSpecifiedTimes,
-        projectRecurringConfig,
-        projectLanguages,
-        projectCCEnabled,
-        projectCharactersEnabled,
-        projectCharacters,
-        projectSurveyUrl,
-        projectEnableVideoFeedback,
-        projectButtonStyling,
-        projectIcon,
-        interfaceColors,
-        projectTypography,
-        projectGeofences,
-        projectBarcodes,
-        projectIBeacons,
-        projectIBeaconUUID,
-        projectPhotoConfig,
-        localProjectDirectory,
-        version,
-        updatedAt: new Date().toISOString()
-      };
-      localStorage.setItem('backup_weave_project', JSON.stringify(data));
-      setBackupProject(data);
-    }
-  }, [projectId, projectName, projectDescription, projectAccessCode, projectAuthors, projectType, nodes, worldStructure, currentActId, currentSceneId, projectScheduleType, projectTimezone, projectSpecifiedTimes, projectRecurringConfig, projectLanguages, projectCCEnabled, projectCharactersEnabled, projectCharacters, projectSurveyUrl, projectEnableVideoFeedback, projectButtonStyling, projectIcon, interfaceColors, projectTypography, projectGeofences, projectBarcodes, projectIBeacons, projectIBeaconUUID, projectPhotoConfig, localProjectDirectory, version]);
+    // The empty workspace behind the welcome screen must not replace the last project.
+    if (nodes.length === 0 && worldStructure.length === 0) return;
+    setIsBackupFailing(!writeBackup(project, { version, unsaved: isUnsaved }));
+  }, [project, version, isUnsaved]);
+  const lastBackup = useMemo(() => showStartModal ? readBackup() : null, [showStartModal]);
   const handleRestore = () => {
-    // Try to get freshest data from disk first to bypass any stale state issues
-    let data = backupProject;
-    try {
-      const saved = localStorage.getItem('backup_weave_project');
-      if (saved) {
-        data = JSON.parse(saved);
-      }
-    } catch (e) {
-      console.error("Error reading from localStorage during restore:", e);
-    }
-    if (!data) return;
-    if (data.nodes) setNodes(data.nodes);
-    if (data.acts) setWorldStructure(data.acts);
-    let targetActId = data.selectedActId || 'act-1';
-    let targetSceneId = data.selectedSceneId || 'scene-1-1';
-    const scheduleType = data.projectScheduleType || 'User initiated';
-    if (scheduleType === 'User initiated' && targetActId === 'prelude') {
-      const loadedActs = data.acts || [];
-      const enabledActs = loadedActs.filter((act: any) => act.id !== 'prelude');
-      if (enabledActs.length > 0) {
-        targetActId = enabledActs[0].id;
-        if (enabledActs[0].scenes && enabledActs[0].scenes.length > 0) {
-          targetSceneId = enabledActs[0].scenes[0].id;
-        }
-      } else {
-        targetActId = 'act-1';
-        targetSceneId = 'scene-1-1';
-      }
-    }
-    setCurrentActId(targetActId);
-    setCurrentSceneId(targetSceneId);
-    setProjectId(projectIdFromFile(data));
-    if (data.projectName) setProjectName(data.projectName);
-    if (data.projectType) setProjectType(data.projectType);
-    if (data.projectDescription) setProjectDescription(data.projectDescription);
-    if (data.projectAccessCode) setProjectAccessCode(data.projectAccessCode);
-    if (data.projectAuthors) setProjectAuthors(data.projectAuthors);
-    if (data.projectScheduleType) setProjectScheduleType(data.projectScheduleType);
-    setProjectTimezone(data.projectTimezone || 'America/New_York');
-    if (data.projectSpecifiedTimes) setProjectSpecifiedTimes(data.projectSpecifiedTimes);
-    if (data.projectRecurringConfig) setProjectRecurringConfig(data.projectRecurringConfig);
-    if (data.projectCCEnabled !== undefined) setProjectCCEnabled(data.projectCCEnabled);
-    if (data.projectCharactersEnabled !== undefined) setProjectCharactersEnabled(data.projectCharactersEnabled);
-    if (data.projectCharacters !== undefined) setProjectCharacters(data.projectCharacters);
-    if (data.projectSurveyUrl !== undefined) setProjectSurveyUrl(data.projectSurveyUrl);
-    if (data.projectEnableVideoFeedback !== undefined) setProjectEnableVideoFeedback(data.projectEnableVideoFeedback);
-    if (data.projectLanguages) {
-      setProjectLanguages(data.projectLanguages);
-      if (data.projectLanguages.length > 0) {
-        setPreviewLanguage(data.projectLanguages[0]);
-      }
-    }
-    if (data.projectButtonStyling) setProjectButtonStyling(data.projectButtonStyling);
-    if (data.projectIcon) setProjectIcon(data.projectIcon);
-    if (data.interfaceColors) setInterfaceColors(data.interfaceColors);
-    if (data.projectTypography) setProjectTypography(data.projectTypography);
-    if (data.projectGeofences) setProjectGeofences(data.projectGeofences);
-    if (data.projectBarcodes) setProjectBarcodes(data.projectBarcodes);
-    if (data.projectIBeacons) setProjectIBeacons(data.projectIBeacons);
-    if (data.projectIBeaconUUID) setProjectIBeaconUUID(data.projectIBeaconUUID);
-    setProjectPhotoConfig(photoConfigFromFile(data));
-    if (data.localProjectDirectory) setLocalProjectDirectory(data.localProjectDirectory);
-    if (data.version) setVersion(data.version);
-
-    // Reset nodeIdCounter
-    const allImportedNodes = data.acts ? data.acts.flatMap((a: any) => a.scenes.flatMap((s: any) => s.nodes || [])) : data.nodes || [];
-    const maxId = allImportedNodes.reduce((max: number, node: Node) => {
-      const idVal = parseInt(node.id) || 0;
-      return Math.max(max, idVal);
-    }, 0) || 0;
-    nodeIdCounterRef.current = Math.max(maxId + 1, 1);
-    setShowStartModal(false);
-    setIsUnsaved(true);
-    localStorage.setItem('weave_editor_session_active', 'true');
+    const backup = readBackup();
+    if (backup) showProject(projectFromData(backup.data), { unsaved: backup.unsaved, version: backup.version });
   };
   const sceneDurations = React.useMemo(() => {
     const durations: Record<string, number> = {};
@@ -5846,6 +5072,12 @@ export default function App() {
       y
     };
   };
+  const routingContext: RoutingContext = useMemo(() => ({
+    nodeIds: new Set(nodes.map(n => n.id)),
+    geofenceIds: new Set(projectGeofences.map(g => g.id)),
+    iBeaconIds: new Set(projectIBeacons.map(b => b.id)),
+    barcodeIds: new Set(projectBarcodes.map(b => b.id))
+  }), [nodes, projectGeofences, projectIBeacons, projectBarcodes]);
   const getNodeValidation = (node: Node): 'valid' | 'warning' | 'error' => {
     let audioStatus: 'valid' | 'warning' | 'error' = 'valid';
     if (projectLanguages.length > 0) {
@@ -5890,24 +5122,7 @@ export default function App() {
         if (hasAudio && !hasCC) ccStatus = 'warning';
       }
     }
-    let routingStatus: 'valid' | 'error' = 'error';
-    if (node.routingType === 'Assign Node') {
-      routingStatus = node.routingConfig.assignedNodeId ? 'valid' : 'error';
-    } else if (node.routingType === 'Buttons') {
-      routingStatus = node.routingConfig.buttons && node.routingConfig.buttons.length > 0 && node.routingConfig.buttons.some(b => b.nextNodeId) ? 'valid' : 'error';
-    } else if (node.routingType === 'Variable') {
-      routingStatus = node.routingConfig.variableMappings && node.routingConfig.variableMappings.some(m => m && m.nodeId) ? 'valid' : 'error';
-    } else if (node.routingType === 'Geofence') {
-      routingStatus = node.routingConfig.geofenceId && (node.routingConfig.geofenceInsideNodeId || node.routingConfig.geofenceOutsideNodeId) ? 'valid' : 'error';
-    } else if (node.routingType === 'iBeacon') {
-      routingStatus = node.routingConfig.iBeaconId && (node.routingConfig.iBeaconImmediateNodeId || node.routingConfig.iBeaconNearNodeId || node.routingConfig.iBeaconFarNodeId || node.routingConfig.iBeaconUnknownNodeId) ? 'valid' : 'error';
-    } else if (node.routingType === 'Barcode') {
-      routingStatus = node.routingConfig.barcodeRoutes && node.routingConfig.barcodeRoutes.some(r => r.barcodeId && r.nextNodeId) || node.routingConfig.unknownBarcodeNodeId ? 'valid' : 'error';
-    } else if (node.routingType === 'Photo') {
-      routingStatus = node.routingConfig.photoNextNodeId ? 'valid' : 'error';
-    } else if (node.routingType === 'End' || node.routingType === 'Wait for Scheduled Run') {
-      routingStatus = 'valid';
-    }
+    const routingStatus = hasUsableRouting(node, routingContext) ? 'valid' : 'error';
     if (audioStatus === 'error' || routingStatus === 'error') return 'error';
     if (audioStatus === 'warning' || displayStatus === 'warning' || ccStatus === 'warning') return 'warning';
     return 'valid';
@@ -6026,27 +5241,13 @@ export default function App() {
       setCurrentActId(actId);
     }
     setCurrentSceneId(sceneId);
-    if (nodeId) {
-      setSelectedNodeId(nodeId);
-      setSelectedNodeIds([nodeId]);
-    } else {
-      const firstSceneNode = nodes.find(n => n.sceneId === sceneId);
-      if (firstSceneNode) {
-        setSelectedNodeId(firstSceneNode.id);
-        setSelectedNodeIds([firstSceneNode.id]);
-      } else {
-        setSelectedNodeId(null);
-        setSelectedNodeIds([]);
-      }
-    }
+    const target = nodeId ?? nodes.find(n => n.sceneId === sceneId)?.id;
+    setSelectedNodeIds(target ? [target] : []);
   };
-  const [history, setHistory] = useState<any[]>([]);
-  const [future, setFuture] = useState<any[]>([]);
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const [isIssuesPanelOpen, setIsIssuesPanelOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [globalSearchQuery, setGlobalSearchQuery] = useState("");
-  const [preEditState, setPreEditState] = useState<any>(null);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const projectIssues = useMemo(() => {
     const tIssue = (key: string, params?: Record<string, string | number>) => {
@@ -6485,86 +5686,20 @@ export default function App() {
           }
         }
       }
-      if (node.routingType === 'Assign Node') {
-        if (!node.routingConfig.assignedNodeId) {
-          issues.push({
-            type: 'error',
-            category: 'node',
-            actId: actId,
-            sceneId: sceneId,
-            nodeId: node.id,
-            nodeCode: node.code,
-            nodeTitle: node.title,
-            text: tIssue('issue.missing_routing')
-          });
-        }
-      } else if (node.routingType === 'Buttons') {
-        if (!(node.routingConfig.buttons && node.routingConfig.buttons.length > 0 && node.routingConfig.buttons.some(b => b.nextNodeId))) {
-          issues.push({
-            type: 'error',
-            category: 'node',
-            actId: actId,
-            sceneId: sceneId,
-            nodeId: node.id,
-            nodeCode: node.code,
-            nodeTitle: node.title,
-            text: tIssue('issue.missing_routing')
-          });
-        }
-      } else if (node.routingType === 'Variable') {
-        if (!(node.routingConfig.variableMappings && node.routingConfig.variableMappings.some(m => m && m.nodeId))) {
-          issues.push({
-            type: 'error',
-            category: 'node',
-            actId: actId,
-            sceneId: sceneId,
-            nodeId: node.id,
-            nodeCode: node.code,
-            nodeTitle: node.title,
-            text: tIssue('issue.missing_routing')
-          });
-        }
-      } else if (node.routingType === 'Geofence') {
-        if (!node.routingConfig.geofenceId || !node.routingConfig.geofenceInsideNodeId && !node.routingConfig.geofenceOutsideNodeId) {
-          issues.push({
-            type: 'error',
-            category: 'node',
-            actId: actId,
-            sceneId: sceneId,
-            nodeId: node.id,
-            nodeCode: node.code,
-            nodeTitle: node.title,
-            text: tIssue('issue.missing_target_routing')
-          });
-        }
-      } else if (node.routingType === 'iBeacon') {
-        if (!node.routingConfig.iBeaconId || !node.routingConfig.iBeaconImmediateNodeId && !node.routingConfig.iBeaconNearNodeId && !node.routingConfig.iBeaconFarNodeId && !node.routingConfig.iBeaconUnknownNodeId) {
-          issues.push({
-            type: 'error',
-            category: 'node',
-            actId: actId,
-            sceneId: sceneId,
-            nodeId: node.id,
-            nodeCode: node.code,
-            nodeTitle: node.title,
-            text: tIssue('issue.missing_target_routing')
-          });
-        }
-      } else if (node.routingType === 'Barcode') {
-        const hasValidRoutes = node.routingConfig.barcodeRoutes && node.routingConfig.barcodeRoutes.some(r => r.barcodeId && r.nextNodeId);
-        if (!hasValidRoutes && !node.routingConfig.unknownBarcodeNodeId) {
-          issues.push({
-            type: 'error',
-            category: 'node',
-            actId: actId,
-            sceneId: sceneId,
-            nodeId: node.id,
-            nodeCode: node.code,
-            nodeTitle: node.title,
-            text: tIssue('issue.missing_target_routing')
-          });
-        }
-      } else if (node.routingType === 'Wait for Scheduled Run') {
+      if (!hasUsableRouting(node, routingContext)) {
+        const isTarget = node.routingType === 'Geofence' || node.routingType === 'iBeacon' || node.routingType === 'Barcode';
+        issues.push({
+          type: 'error',
+          category: 'node',
+          actId: actId,
+          sceneId: sceneId,
+          nodeId: node.id,
+          nodeCode: node.code,
+          nodeTitle: node.title,
+          text: tIssue(isTarget ? 'issue.missing_target_routing' : 'issue.missing_routing')
+        });
+      }
+      if (node.routingType === 'Wait for Scheduled Run') {
         const preludeAct = worldStructure.find(a => a.id === 'prelude');
         const lastPreludeScene = preludeAct?.scenes && preludeAct.scenes.length > 0 ? preludeAct.scenes[preludeAct.scenes.length - 1] : null;
         let isValid = false;
@@ -6605,68 +5740,7 @@ export default function App() {
       if (a.type === b.type) return 0;
       return a.type === 'error' ? -1 : 1;
     });
-  }, [worldStructure, projectLanguages, nodes, projectAccessCode, projectAuthors, projectGeofences, projectBarcodes, projectIBeacons, failedAudioFiles, projectScheduleType]);
-  const captureState = (label: string, details?: string) => {
-    const state = {
-      nodes: JSON.parse(JSON.stringify(nodes)),
-      worldStructure: JSON.parse(JSON.stringify(worldStructure)),
-      projectName,
-      projectDescription,
-      currentActId,
-      currentSceneId,
-      label,
-      details,
-      timestamp: new Date().toLocaleTimeString()
-    };
-    return state;
-  };
-  const recordChange = (label: string, details?: string) => {
-    const state = captureState(label, details);
-    setHistory(prev => [state, ...prev].slice(0, 50));
-    setFuture([]);
-  };
-  const beginChange = (label: string, details?: string) => {
-    if (!preEditState) {
-      setPreEditState(captureState(label, details));
-    }
-  };
-  const endChange = () => {
-    if (preEditState) {
-      setHistory(prev => [preEditState, ...prev].slice(0, 50));
-      setFuture([]);
-      setPreEditState(null);
-    }
-  };
-  const undo = () => {
-    if (history.length === 0) return;
-    const currentState = captureState("Redo State");
-    const [previousState, ...remainingHistory] = history;
-    setFuture(prev => [currentState, ...prev]);
-    setHistory(remainingHistory);
-
-    // Restore state
-    setNodes(previousState.nodes);
-    setWorldStructure(previousState.worldStructure);
-    setProjectName(previousState.projectName);
-    setProjectDescription(previousState.projectDescription);
-    setCurrentActId(previousState.currentActId);
-    setCurrentSceneId(previousState.currentSceneId);
-  };
-  const redo = () => {
-    if (future.length === 0) return;
-    const currentState = captureState("Undo State");
-    const [nextState, ...remainingFuture] = future;
-    setHistory(prev => [currentState, ...prev]);
-    setFuture(remainingFuture);
-
-    // Restore state
-    setNodes(nextState.nodes);
-    setWorldStructure(nextState.worldStructure);
-    setProjectName(nextState.projectName);
-    setProjectDescription(nextState.projectDescription);
-    setCurrentActId(nextState.currentActId);
-    setCurrentSceneId(nextState.currentSceneId);
-  };
+  }, [worldStructure, projectLanguages, nodes, projectAccessCode, projectAuthors, projectGeofences, projectBarcodes, projectIBeacons, routingContext, failedAudioFiles, projectScheduleType, t]);
   useEffect(() => {
     if (selectedNodeId && selectedNodeIds.length === 1 && selectedNodeIds[0] === selectedNodeId) {
       // Ensure the node actually belongs to the current scene/act before recording
@@ -6696,7 +5770,6 @@ export default function App() {
         setHistoryIndex(nextIndex);
         if (entry.actId !== currentActId) setCurrentActId(entry.actId);
         if (entry.sceneId !== currentSceneId) setCurrentSceneId(entry.sceneId);
-        setSelectedNodeId(entry.nodeId);
         setSelectedNodeIds([entry.nodeId]);
       }
     } else {
@@ -6706,31 +5779,26 @@ export default function App() {
         setHistoryIndex(nextIndex);
         if (entry.actId !== currentActId) setCurrentActId(entry.actId);
         if (entry.sceneId !== currentSceneId) setCurrentSceneId(entry.sceneId);
-        setSelectedNodeId(entry.nodeId);
         setSelectedNodeIds([entry.nodeId]);
       }
     }
   };
-  const handleDeleteNode = (nodeId: string) => {
-    let idsToDelete = [nodeId];
-    if (selectedNodeIds.includes(nodeId)) {
-      idsToDelete = selectedNodeIds;
-    }
-    const nodesToDelete = nodes.filter(n => idsToDelete.includes(n.id) && n.sceneId === currentSceneId);
-    if (nodesToDelete.length === 0) return;
-    if (nodesToDelete.length > 1) {
-      recordChange("Delete Nodes", `Removed ${nodesToDelete.length} nodes`);
-    } else {
-      recordChange("Delete Node", `Removed node ${nodesToDelete[0].code}: ${nodesToDelete[0].title}`);
-    }
-    setIsUnsaved(true);
-    setNodes(prev => prev.filter(n => !nodesToDelete.some(del => del.id === n.id)));
-    if (selectedNodeId && idsToDelete.includes(selectedNodeId)) {
-      setSelectedNodeId(null);
-    }
-    setSelectedNodeIds([]);
+  const removeSelectedNodes = (nodeId: string, isCut = false) => {
+    const wanted = selectedNodeIds.includes(nodeId) ? selectedNodeIds : [nodeId];
+    const removed = nodes.filter(n => wanted.includes(n.id) && n.sceneId === currentSceneId);
     setContextMenu(null);
+    if (removed.length === 0) return;
+    if (removed.length > 1) {
+      recordChange("Delete Nodes", `Removed ${removed.length} nodes`);
+    } else {
+      recordChange("Delete Node", `Removed node ${removed[0].code}: ${removed[0].title}`);
+    }
+    const removedIds = new Set(removed.map(n => n.id));
+    // Cut nodes keep their ids when they are pasted, so the routes to them must stay.
+    setNodes(isCut ? nodes.filter(n => !removedIds.has(n.id)) : removeNodes(nodes, removedIds));
+    setSelectedNodeIds([]);
   };
+  const handleDeleteNode = (nodeId: string) => removeSelectedNodes(nodeId);
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -6752,15 +5820,16 @@ export default function App() {
       // Check if user is typing in any input or textarea
       const target = e.target as HTMLElement;
       const isInputActive = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      const isTyping = isInputActive && !(target instanceof HTMLInputElement && ['checkbox', 'radio', 'range', 'color', 'button', 'file'].includes(target.type));
       if (isCmdOrCtrl && !isInputActive) {
         if (key === 'c') {
           e.preventDefault();
-          const targetNodeId = (selectedNodeIds.length > 0 ? selectedNodeIds[0] : selectedNodeId) || hoveredNodeId;
+          const targetNodeId = selectedNodeId || hoveredNodeId;
           if (targetNodeId) copyNode(targetNodeId);
           return;
         } else if (key === 'x') {
           e.preventDefault();
-          const targetNodeId = (selectedNodeIds.length > 0 ? selectedNodeIds[0] : selectedNodeId) || hoveredNodeId;
+          const targetNodeId = selectedNodeId || hoveredNodeId;
           if (targetNodeId) cutNode(targetNodeId);
           return;
         } else if (key === 'v') {
@@ -6804,10 +5873,9 @@ export default function App() {
         }
       }
       if (!isInputActive && e.key === 'Delete') {
-        const targetNodeId = selectedNodeIds[0] || selectedNodeId;
-        if (targetNodeId) {
+        if (selectedNodeId) {
           e.preventDefault();
-          handleDeleteNode(targetNodeId);
+          handleDeleteNode(selectedNodeId);
         }
       }
       const isZ = key === 'z';
@@ -6817,7 +5885,9 @@ export default function App() {
       const isPeriod = e.key === '.';
       const isShift = e.shiftKey;
       if (isCmdOrCtrl) {
-        if (isZ) {
+        if (isTyping && (isZ || isY)) {
+          // The browser undoes typing inside a field itself.
+        } else if (isZ) {
           e.preventDefault();
           if (isShift) {
             redo();
@@ -6841,9 +5911,9 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [history, future, nodes, worldStructure, projectName, projectDescription, selectionHistory, historyIndex, currentActId, currentSceneId, setIsHistoryModalOpen, setIsIssuesPanelOpen, setIsVariablesModalOpen, setIsTargetRoutingOpen, setIsAppearanceOpen, setIsProjectSettingsOpen, setIsHierarchyModalOpen, setEditingEntity, setIsSearchOpen, selectedNodeId, selectedNodeIds, handleDeleteNode, handleExport, setIsPlaying, hoveredPos, contextMenu, clipboardNodes, hoveredNodeId]);
+  }, [undo, redo, nodes, worldStructure, projectName, projectDescription, selectionHistory, historyIndex, currentActId, currentSceneId, setIsHistoryModalOpen, setIsIssuesPanelOpen, setIsVariablesModalOpen, setIsTargetRoutingOpen, setIsAppearanceOpen, setIsProjectSettingsOpen, setIsHierarchyModalOpen, setEditingEntity, setIsSearchOpen, selectedNodeId, selectedNodeIds, handleDeleteNode, handleExport, setIsPlaying, hoveredPos, contextMenu, clipboard, hoveredNodeId]);
   const updateEntity = (type: 'act' | 'scene', id: string, updates: Partial<Act | Scene>) => {
-    setIsUnsaved(true);
+    noteChange(`Update ${type}`, `${id}: ${Object.keys(updates).join(', ')}`, `${type}:${id}:${Object.keys(updates).join()}`);
     setWorldStructure(prev => prev.map(act => {
       if (type === 'act' && act.id === id) return {
         ...act,
@@ -6861,264 +5931,98 @@ export default function App() {
       return act;
     }));
   };
+  /** A setter for the Target Routing window that also makes the change undoable. */
+  const changeTarget = <K extends 'projectGeofences' | 'projectBarcodes' | 'projectIBeacons' | 'projectIBeaconUUID' | 'projectPhotoConfig'>(field: K, label: string) =>
+    (value: React.SetStateAction<ProjectState[K]>) => {
+      noteChange("Update Target Routing", `Changed ${label}`, field);
+      setters[field](value);
+    };
+  const changeStructure = (value: React.SetStateAction<Act[]>) => {
+    noteChange("Update World Structure", "Changed acts or scenes", 'acts');
+    setWorldStructure(value);
+  };
   const updateNode = (id: string, updates: Partial<Node>) => {
-    setIsUnsaved(true);
+    const fields = Object.keys(updates);
+    noteChange("Update Node", `Node ${nodes.find(n => n.id === id)?.code ?? id}: ${fields.join(', ')}`, `node:${id}:${fields.join()}`);
+    const affectsDuration = updates.audioFileLength !== undefined || updates.audioHold !== undefined || updates.audioPauseBefore !== undefined;
     setNodes(prev => prev.map(n => {
-      if (n.id === id) {
-        const newNode = {
-          ...n,
-          ...updates
-        };
-        if (updates.audioFileLength !== undefined || updates.audioHold !== undefined || updates.audioPauseBefore !== undefined) {
-          newNode.duration = (newNode.audioPauseBefore || 0) / 1000 + (newNode.audioFileLength || 0) + (newNode.audioHold || 0) / 1000;
-        }
-        return newNode;
-      }
-      return n;
+      if (n.id !== id) return n;
+      const next = { ...n, ...updates };
+      return affectsDuration ? withDuration(next) : next;
     }));
   };
+  const nodesToTake = (nodeId: string) => {
+    const wanted = selectedNodeIds.includes(nodeId) ? selectedNodeIds : [nodeId];
+    return nodes.filter(n => wanted.includes(n.id) && n.sceneId === currentSceneId);
+  };
   const copyNode = (nodeId: string) => {
-    let idsToCopy = [nodeId];
-    if (selectedNodeIds.includes(nodeId)) {
-      idsToCopy = selectedNodeIds;
-    }
-    const nodesToCopy = nodes.filter(n => idsToCopy.includes(n.id) && n.sceneId === currentSceneId);
-    if (nodesToCopy.length > 0) {
-      setClipboardNodes(nodesToCopy);
-      setContextMenu(null);
-    }
+    const taken = nodesToTake(nodeId);
+    if (taken.length > 0) setClipboard({ nodes: taken, isCut: false });
+    setContextMenu(null);
   };
   const cutNode = (nodeId: string) => {
-    let idsToCut = [nodeId];
-    if (selectedNodeIds.includes(nodeId)) {
-      idsToCut = selectedNodeIds;
-    }
-    const nodesToCut = nodes.filter(n => idsToCut.includes(n.id) && n.sceneId === currentSceneId);
-    if (nodesToCut.length > 0) {
-      setClipboardNodes(nodesToCut);
-    }
-    handleDeleteNode(nodeId);
+    const taken = nodesToTake(nodeId);
+    if (taken.length > 0) setClipboard({ nodes: taken, isCut: true });
+    removeSelectedNodes(nodeId, true);
+  };
+  const refuseSecondStartNode = () => {
+    alert("Step 1 cannot have more than one node.");
     setContextMenu(null);
   };
   const duplicateNode = (nodeId: string) => {
-    let idsToDuplicate = [nodeId];
-    if (selectedNodeIds.includes(nodeId)) {
-      idsToDuplicate = selectedNodeIds;
-    }
-    const sourceNodes = nodes.filter(n => idsToDuplicate.includes(n.id) && n.sceneId === currentSceneId).sort((a, b) => a.columnIndex - b.columnIndex || a.slotIndex - b.slotIndex);
+    const sourceNodes = nodesToTake(nodeId).sort((a, b) => a.columnIndex - b.columnIndex || a.slotIndex - b.slotIndex);
     if (sourceNodes.length === 0) return;
-    if (sourceNodes.some(n => n.columnIndex === 0)) {
-      alert("Step 1 cannot have more than one node.");
-      setContextMenu(null);
-      return;
-    }
+    if (sourceNodes.some(n => n.columnIndex === 0)) return refuseSecondStartNode();
     recordChange(`Duplicate Node`, `Duplicated ${sourceNodes.length > 1 ? sourceNodes.length + " nodes" : "node " + sourceNodes[0].code}`);
-    setIsUnsaved(true);
+    const newIds = Object.fromEntries(sourceNodes.map(n => [n.id, takeNodeId()]));
+    const copies = rerouteCopies(sourceNodes.map(n => ({ ...n, id: newIds[n.id], code: newIds[n.id], status: NodeStatus.IDLE })), newIds, nodes);
+    let next = nodes;
+    copies.forEach((copy, idx) => {
+      // A source node may itself have moved down to make room for an earlier copy.
+      const slotIndex = (next.find(n => n.id === sourceNodes[idx].id)?.slotIndex ?? copy.slotIndex) + 1;
+      next = [...openSlot(next, currentSceneId, copy.columnIndex, slotIndex), { ...copy, slotIndex }];
+    });
+    setNodes(next);
     setContextMenu(null);
-    const idMap: Record<string, string> = {};
-    const newIdList: string[] = [];
-    sourceNodes.forEach(sourceNode => {
-      const id = String(nodeIdCounterRef.current);
-      nodeIdCounterRef.current += 1;
-      idMap[sourceNode.id] = id;
-      newIdList.push(id);
-    });
-    setNodes(prev => {
-      let newNodes = [...prev];
-      sourceNodes.forEach((sourceNode, idx) => {
-        const id = newIdList[idx];
-        const nextSlotIndex = sourceNode.slotIndex + 1;
-
-        // Shift nodes down
-        newNodes = newNodes.map(n => {
-          if (n.sceneId === currentSceneId && n.columnIndex === sourceNode.columnIndex && n.slotIndex >= nextSlotIndex) {
-            return {
-              ...n,
-              slotIndex: n.slotIndex + 1
-            };
-          }
-          return n;
-        });
-        const newNode: Node = {
-          ...sourceNode,
-          id,
-          sceneId: currentSceneId,
-          slotIndex: nextSlotIndex,
-          status: NodeStatus.IDLE,
-          code: id
-        };
-        newNodes.push(newNode);
-      });
-
-      // Remap internal edges
-      newNodes = newNodes.map(n => {
-        if (Object.values(idMap).includes(n.id)) {
-          let routingConfig = {
-            ...n.routingConfig
-          };
-          let needsUpdate = false;
-          if (n.routingType === 'Assign Node' && routingConfig.assignedNodeId && idMap[routingConfig.assignedNodeId]) {
-            routingConfig.assignedNodeId = idMap[routingConfig.assignedNodeId];
-            needsUpdate = true;
-          }
-          if (n.routingType === 'Photo' && routingConfig.photoNextNodeId && idMap[routingConfig.photoNextNodeId]) {
-            routingConfig.photoNextNodeId = idMap[routingConfig.photoNextNodeId];
-            needsUpdate = true;
-          }
-          if (n.routingType === 'Buttons' && routingConfig.buttons) {
-            routingConfig.buttons = routingConfig.buttons.map((b: any) => b.nextNodeId && idMap[b.nextNodeId] ? {
-              ...b,
-              nextNodeId: idMap[b.nextNodeId]
-            } : b);
-            needsUpdate = true;
-          }
-          if (n.routingType === 'Variable' && routingConfig.variableMappings) {
-            routingConfig.variableMappings = routingConfig.variableMappings.map((m: any) => m.nodeId && idMap[m.nodeId] ? {
-              ...m,
-              nodeId: idMap[m.nodeId]
-            } : m);
-            needsUpdate = true;
-          }
-          if (needsUpdate) {
-            return {
-              ...n,
-              routingConfig
-            };
-          }
-        }
-        return n;
-      });
-      return newNodes;
-    });
   };
   const pasteNode = (colIndex: number, slotIndex: number) => {
-    if (clipboardNodes.length === 0) return;
-    const minCol = Math.min(...clipboardNodes.map(n => n.columnIndex));
-    const minSlot = Math.min(...clipboardNodes.map(n => n.slotIndex));
-    let valid = true;
-    let col0Count = 0;
-    clipboardNodes.forEach(n => {
-      const newCol = colIndex + (n.columnIndex - minCol);
-      if (newCol === 0) col0Count++;
-      if (newCol < 0) valid = false;
-    });
-
-    // Enforcement: First column only allows one node
-    if (col0Count > 0) {
-      const existingInCol0 = nodes.find(n => n.columnIndex === 0 && n.sceneId === currentSceneId);
-      if (existingInCol0 || col0Count > 1) {
-        alert("Step 1 cannot have more than one node.");
-        setContextMenu(null);
-        return;
-      }
+    if (!clipboard) return;
+    const minCol = Math.min(...clipboard.nodes.map(n => n.columnIndex));
+    const minSlot = Math.min(...clipboard.nodes.map(n => n.slotIndex));
+    if (colIndex === 0) {
+      const newStartNodes = clipboard.nodes.filter(n => n.columnIndex === minCol).length;
+      const hasStartNode = nodes.some(n => n.columnIndex === 0 && n.sceneId === currentSceneId);
+      if (hasStartNode || newStartNodes > 1) return refuseSecondStartNode();
     }
-    recordChange(`Paste Node`, `Pasted ${clipboardNodes.length > 1 ? clipboardNodes.length + " nodes" : "node"}`);
-    setIsUnsaved(true);
-    const sortedCopy = [...clipboardNodes].sort((a, b) => a.columnIndex - b.columnIndex || a.slotIndex - b.slotIndex);
-    const idMap: Record<string, string> = {};
-    const newIdList: string[] = [];
-    sortedCopy.forEach(sourceNode => {
-      const id = String(nodeIdCounterRef.current);
-      nodeIdCounterRef.current += 1;
-      idMap[sourceNode.id] = id;
-      newIdList.push(id);
+    recordChange(`Paste Node`, `Pasted ${clipboard.nodes.length > 1 ? clipboard.nodes.length + " nodes" : "node"}`);
+    // Pasting after a cut moves the nodes: they keep their ids, so routes to them still work.
+    const isMove = clipboard.isCut && !clipboard.nodes.some(cut => nodes.some(n => n.id === cut.id));
+    const newIds: Record<string, string> = Object.fromEntries(clipboard.nodes.map(n => [n.id, isMove ? n.id : takeNodeId()]));
+    const copies = rerouteCopies(clipboard.nodes.map(n => ({
+      ...n,
+      id: newIds[n.id],
+      code: isMove ? n.code : newIds[n.id],
+      sceneId: currentSceneId,
+      columnIndex: colIndex + n.columnIndex - minCol,
+      slotIndex: slotIndex + n.slotIndex - minSlot,
+      status: NodeStatus.IDLE
+    })), newIds, nodes);
+    let next = nodes;
+    [...copies].sort((a, b) => a.columnIndex - b.columnIndex || a.slotIndex - b.slotIndex).forEach(copy => {
+      next = [...openSlot(next, currentSceneId, copy.columnIndex, copy.slotIndex), copy];
     });
-    setNodes(prev => {
-      let newNodes = [...prev];
-      sortedCopy.forEach((sourceNode, idx) => {
-        const id = newIdList[idx];
-        const newCol = colIndex + (sourceNode.columnIndex - minCol);
-        const newSlot = slotIndex + (sourceNode.slotIndex - minSlot);
-        const occupied = newNodes.some(n => n.sceneId === currentSceneId && n.columnIndex === newCol && n.slotIndex === newSlot);
-        if (occupied) {
-          newNodes = newNodes.map(n => {
-            if (n.sceneId === currentSceneId && n.columnIndex === newCol && n.slotIndex >= newSlot) {
-              return {
-                ...n,
-                slotIndex: n.slotIndex + 1
-              };
-            }
-            return n;
-          });
-        }
-        const newNode: Node = {
-          ...sourceNode,
-          id,
-          sceneId: currentSceneId,
-          columnIndex: newCol,
-          slotIndex: newSlot,
-          status: NodeStatus.IDLE,
-          code: id
-        };
-        newNodes.push(newNode);
-      });
-
-      // Remap internal edges
-      newNodes = newNodes.map(n => {
-        if (Object.values(idMap).includes(n.id)) {
-          let routingConfig = {
-            ...n.routingConfig
-          };
-          let needsUpdate = false;
-          if (n.routingType === 'Assign Node' && routingConfig.assignedNodeId && idMap[routingConfig.assignedNodeId]) {
-            routingConfig.assignedNodeId = idMap[routingConfig.assignedNodeId];
-            needsUpdate = true;
-          }
-          if (n.routingType === 'Photo' && routingConfig.photoNextNodeId && idMap[routingConfig.photoNextNodeId]) {
-            routingConfig.photoNextNodeId = idMap[routingConfig.photoNextNodeId];
-            needsUpdate = true;
-          }
-          if (n.routingType === 'Buttons' && routingConfig.buttons) {
-            routingConfig.buttons = routingConfig.buttons.map((b: any) => b.nextNodeId && idMap[b.nextNodeId] ? {
-              ...b,
-              nextNodeId: idMap[b.nextNodeId]
-            } : b);
-            needsUpdate = true;
-          }
-          if (n.routingType === 'Variable' && routingConfig.variableMappings) {
-            routingConfig.variableMappings = routingConfig.variableMappings.map((m: any) => m.nodeId && idMap[m.nodeId] ? {
-              ...m,
-              nodeId: idMap[m.nodeId]
-            } : m);
-            needsUpdate = true;
-          }
-          if (needsUpdate) {
-            return {
-              ...n,
-              routingConfig
-            };
-          }
-        }
-        return n;
-      });
-      return newNodes;
-    });
+    setNodes(isMove ? clearRoutesBrokenByMove([...nodes, ...clipboard.nodes], next, new Set(copies.map(n => n.id)), projectType) : next);
     setContextMenu(null);
   };
-  const handleAddNode = (colIndex: number, relativeY?: number) => {
-    // Enforcement: First column only allows one node
-    if (colIndex === 0) {
-      const existingInCol0 = nodes.find(n => n.columnIndex === 0 && n.sceneId === currentSceneId);
-      if (existingInCol0) {
-        setContextMenu(null);
-        return;
-      }
-    }
-    const id = String(nodeIdCounterRef.current);
-    nodeIdCounterRef.current += 1;
-    let slotIndex = nodes.filter(n => n.sceneId === currentSceneId && n.columnIndex === colIndex).length;
-    if (relativeY !== undefined) {
-      slotIndex = Math.max(0, Math.floor((relativeY - 32) / 140));
-    }
-    recordChange(`Add Node`, `Added node to Column ${colIndex} at Slot ${slotIndex}`);
-    setIsUnsaved(true);
-    const newNode: Node = {
+  const newNode = (columnIndex: number, slotIndex: number): Node => {
+    const id = takeNodeId();
+    return {
       id,
       sceneId: currentSceneId,
       code: id,
       title: 'New Event Node',
       description: '',
-      columnIndex: colIndex,
+      columnIndex,
       slotIndex,
       timecode: 0,
       duration: 0,
@@ -7130,368 +6034,63 @@ export default function App() {
       routingType: 'Assign Node',
       routingConfig: {}
     };
-    setNodes(prev => {
-      let pool = prev;
-      // Shift existing nodes if inserting into an occupied slot
-      const targetOccupied = pool.some(n => n.sceneId === currentSceneId && n.columnIndex === colIndex && n.slotIndex === slotIndex);
-      if (targetOccupied) {
-        pool = pool.map(n => {
-          if (n.sceneId === currentSceneId && n.columnIndex === colIndex && n.slotIndex >= slotIndex) {
-            return {
-              ...n,
-              slotIndex: n.slotIndex + 1
-            };
-          }
-          return n;
-        });
-      }
-      return [...pool, newNode];
-    });
+  };
+  const handleAddNode = (colIndex: number, relativeY?: number) => {
     setContextMenu(null);
-    setSelectedNodeId(id); // Select the newly created node
+    // Enforcement: First column only allows one node
+    if (colIndex === 0 && nodes.some(n => n.columnIndex === 0 && n.sceneId === currentSceneId)) return;
+    const slotIndex = relativeY !== undefined
+      ? Math.max(0, Math.floor((relativeY - 32) / 140))
+      : nodes.filter(n => n.sceneId === currentSceneId && n.columnIndex === colIndex).length;
+    recordChange(`Add Node`, `Added node to Column ${colIndex} at Slot ${slotIndex}`);
+    const added = newNode(colIndex, slotIndex);
+    setNodes([...openSlot(nodes, currentSceneId, colIndex, slotIndex), added]);
+    setSelectedNodeIds([added.id]);
   };
   const handleInsertStepColumn = (afterColIndex: number) => {
-    const currentNodes = [...nodes];
-    const activeNodes = currentNodes.filter(n => n.sceneId === currentSceneId);
-
-    // Check if any connections cross the boundary after afterColIndex
-    let hasInterrupted = false;
-    for (const node of activeNodes) {
-      if (node.columnIndex > afterColIndex) continue;
-      const config = node.routingConfig;
-      if (node.routingType === 'Assign Node' && config.assignedNodeId) {
-        const target = activeNodes.find(n => n.id === config.assignedNodeId);
-        if (target && target.columnIndex > afterColIndex) {
-          hasInterrupted = true;
-          break;
-        }
-      } else if (node.routingType === 'Photo' && config.photoNextNodeId) {
-        const target = activeNodes.find(n => n.id === config.photoNextNodeId);
-        if (target && target.columnIndex > afterColIndex) {
-          hasInterrupted = true;
-          break;
-        }
-      } else if (node.routingType === 'Buttons' && config.buttons?.length) {
-        if (config.buttons.some(b => {
-          if (!b.nextNodeId) return false;
-          const target = activeNodes.find(n => n.id === b.nextNodeId);
-          return target && target.columnIndex > afterColIndex;
-        })) {
-          hasInterrupted = true;
-          break;
-        }
-      } else if (node.routingType === 'Variable' && config.variableMappings?.length) {
-        if (config.variableMappings.some(m => {
-          if (!m || !m.nodeId) return false;
-          const target = activeNodes.find(n => n.id === m.nodeId);
-          return target && target.columnIndex > afterColIndex;
-        })) {
-          hasInterrupted = true;
-          break;
-        }
-      }
-    }
-    if (hasInterrupted) {
+    if (insertingStepBreaksRoutes(nodes, currentSceneId, afterColIndex)) {
       setInsertStepConfirmCol(afterColIndex);
       return;
     }
     executeInsertStepColumn(afterColIndex);
   };
   const executeInsertStepColumn = (afterColIndex: number) => {
-    const currentNodes = [...nodes];
-    beginChange("Insert Step", `Inserted new step after Step ${afterColIndex + 1}`);
-    const id = String(nodeIdCounterRef.current);
-    nodeIdCounterRef.current += 1;
-
-    // 1. Shift existing nodes
-    const shifted = currentNodes.map(node => {
-      if (node.sceneId === currentSceneId && node.columnIndex > afterColIndex) {
-        return {
-          ...node,
-          columnIndex: node.columnIndex + 1
-        };
-      }
-      return node;
-    });
-
-    // 2. Break connections that cross the new gap
-    const finalized = shifted.map(node => {
-      if (node.sceneId !== currentSceneId || node.columnIndex > afterColIndex) return node;
-      const newNode = {
-        ...node
-      };
-      let modified = false;
-      const config = {
-        ...newNode.routingConfig
-      };
-      if (newNode.routingType === 'Assign Node' && config.assignedNodeId) {
-        const target = shifted.find(n => n.id === config.assignedNodeId);
-        if (target && target.columnIndex > afterColIndex + 1) {
-          config.assignedNodeId = '';
-          modified = true;
-        }
-      } else if (newNode.routingType === 'Photo' && config.photoNextNodeId) {
-        const target = shifted.find(n => n.id === config.photoNextNodeId);
-        if (target && target.columnIndex > afterColIndex + 1) {
-          config.photoNextNodeId = '';
-          modified = true;
-        }
-      } else if (newNode.routingType === 'Buttons' && config.buttons?.length) {
-        const btns = config.buttons.map(btn => {
-          if (!btn.nextNodeId) return btn;
-          const target = shifted.find(n => n.id === btn.nextNodeId);
-          if (target && target.columnIndex > afterColIndex + 1) {
-            modified = true;
-            return {
-              ...btn,
-              nextNodeId: ''
-            };
-          }
-          return btn;
-        });
-        if (modified) config.buttons = btns;
-      } else if (newNode.routingType === 'Variable' && config.variableMappings?.length) {
-        const maps = config.variableMappings.map(m => {
-          if (!m || !m.nodeId) return m;
-          const target = shifted.find(n => n.id === m.nodeId);
-          if (target && target.columnIndex > afterColIndex + 1) {
-            modified = true;
-            return {
-              ...m,
-              nodeId: ''
-            };
-          }
-          return m;
-        });
-        if (modified) config.variableMappings = maps;
-      }
-      if (modified) newNode.routingConfig = config;
-      return newNode;
-    });
-
-    // 3. Create the new intermediate node
-    const newNodeToAdd: Node = {
-      id,
-      sceneId: currentSceneId,
-      code: id,
-      title: 'New Event Node',
-      description: '',
-      columnIndex: afterColIndex + 1,
-      slotIndex: 0,
-      timecode: 0,
-      duration: 0,
-      status: NodeStatus.IDLE,
-      audioFile: 'None',
-      audioFileLength: 0,
-      audioHold: 0,
-      backgroundVolume: 100,
-      routingType: 'Assign Node',
-      routingConfig: {}
-    };
-    setNodes([...finalized, newNodeToAdd]);
-    setIsUnsaved(true);
-    setSelectedNodeId(id);
-    endChange();
+    recordChange("Insert Step", `Inserted new step after Step ${afterColIndex + 1}`);
+    const added = newNode(afterColIndex + 1, 0);
+    setNodes([...insertStep(nodes, currentSceneId, afterColIndex), added]);
+    setSelectedNodeIds([added.id]);
   };
   useEffect(() => {
     const handleClick = () => setContextMenu(null);
     window.addEventListener('click', handleClick);
     return () => window.removeEventListener('click', handleClick);
   }, []);
-  const startNewProject = (type: 'Group' | 'Individual' = 'Group') => {
-    setProjectType(type);
-    setNodes([]);
-    setWorldStructure([{
-      id: 'prelude',
-      name: 'Prelude',
-      scenes: [{
-        id: 'scene-prelude-1',
-        name: 'Waiting Sequence'
-      }]
-    }, {
-      id: 'act-1',
-      name: 'New Act',
-      scenes: [{
-        id: 'scene-1-1',
-        name: 'New Scene'
-      }]
-    }]);
-    setProjectId(newProjectId());
-    setProjectName("Untitled Project");
-    setProjectDescription("");
-    setProjectAccessCode("");
-    setProjectAuthors("");
-    setProjectScheduleType('User initiated');
-    setProjectSpecifiedTimes([]);
-    setProjectRecurringConfig([]);
-    setProjectCCEnabled(false);
-    setProjectCharactersEnabled(false);
-    setProjectCharacters([]);
-    setProjectLanguages([]);
-    setProjectButtonStyling({
-      bgHex: '#333333',
-      labelHex: '#FFFFFF',
-      borderHex: '#333333',
-      borderWidth: 1,
-      borderStyle: 'solid',
-      borderRadius: 12,
-      padding: '16px 24px',
-      textAlign: 'center',
-      fontSize: '14px',
-      textDecoration: 'none'
-    });
-    setProjectIcon('');
-    setInterfaceColors({
-      background: '#09090b',
-      highlights: '#8039FA',
-      headings: '#FFFFFF',
-      text: '#A1A1AA'
-    });
-    setProjectGeofences([]);
-    setProjectBarcodes([]);
-    setProjectIBeacons([]);
-    setProjectIBeaconUUID('');
-    setProjectPhotoConfig(DEFAULT_PHOTO_CONFIG);
-    setLocalProjectDirectory('');
-    setCurrentActId('act-1');
-    setCurrentSceneId('scene-1-1');
-    setIsUnsaved(false);
-    setShowStartModal(false);
-    localStorage.setItem('weave_editor_session_active', 'true');
-    nodeIdCounterRef.current = 1;
-  };
-  const loadSampleProject = () => {
-    setProjectType('Group');
-    setNodes(INITIAL_NODES);
-    setWorldStructure(INITIAL_WORLD_STRUCTURE);
-    setProjectId(newProjectId());
-    setProjectName("Sample Project");
-    setProjectDescription("This sample project charts a narrative journey structure based on the classic template of the hero's journey. It guides travelers from their modest beginnings, through tests, allies, and enemies, to their final transformation. It showcases the core narrative branchings and target routing mechanisms of the engine.");
-    setProjectAccessCode("ADVENTURE123");
-    setProjectAuthors("Jane Doe, John Smith, Alice Johnson. Audio Licenses: CC-BY-SA 4.0 (Ambient Soundscapes), VFX Licenses: Royalty-Free Standard Commercial License.");
-    setProjectScheduleType('User initiated');
-    setProjectSpecifiedTimes([]);
-    setProjectRecurringConfig([]);
-    setProjectCCEnabled(false);
-    setProjectCharactersEnabled(false);
-    setProjectCharacters([]);
-    setProjectLanguages(['en-US', 'es-419']);
-    setProjectButtonStyling({
-      bgHex: '#333333',
-      labelHex: '#FFFFFF',
-      borderHex: '#333333',
-      borderWidth: 1,
-      borderStyle: 'solid',
-      borderRadius: 12,
-      padding: '16px 24px',
-      textAlign: 'center',
-      fontSize: '14px',
-      textDecoration: 'none'
-    });
-    setProjectIcon('star.png');
-    setInterfaceColors({
-      background: '#09090b',
-      highlights: '#8039FA',
-      headings: '#FFFFFF',
-      text: '#A1A1AA'
-    });
-    setProjectGeofences([{
-      id: 'gf-village',
-      name: 'Village Boundary',
-      json: JSON.stringify({
-        type: "FeatureCollection",
-        features: [{
-          type: "Feature",
-          properties: {},
-          geometry: {
-            type: "Polygon",
-            coordinates: [[[-70.05909355786285, 42.432317933675165], [-71.0578210333, 42.432317933675165], [-71.0578210333, 42.43161351590595], [-70.05909355786285, 42.43161351590595], [-70.05909355786285, 42.432317933675165]]]
-          }
-        }]
-      }, null, 2)
-    }]);
-    setProjectBarcodes([{
-      id: 'bc-dragon',
-      type: 'QR Code',
-      name: 'Dragon Statue Plaque',
-      value: 'https://CleverAdventure.com/dragon-statue'
-    }]);
-    setProjectIBeacons([{
-      id: 'beacon-market',
-      major: 1,
-      minor: 1,
-      name: 'Market Beacon'
-    }]);
-    setProjectIBeaconUUID('E2C56DB5-DFFB-48D2-B060-D0F5A71096E0');
-    setProjectPhotoConfig(DEFAULT_PHOTO_CONFIG);
-    setLocalProjectDirectory('');
-    setCurrentActId('act-1');
-    setCurrentSceneId('scene-1-1');
-    setIsUnsaved(false);
-    setShowStartModal(false);
-    localStorage.setItem('weave_editor_session_active', 'true');
-    const maxId = INITIAL_NODES.reduce((max, node) => Math.max(max, parseInt(node.id) || 0), 0);
-    nodeIdCounterRef.current = Math.max(maxId + 1, 1);
-  };
+  const startNewProject = (type: 'Group' | 'Individual' = 'Group') => showProject(newProject(type), { unsaved: false });
+  const loadSampleProject = () => showProject(sampleProject(), { unsaved: false });
   const clearWorkspace = () => {
-    // Stop any playback
     setIsPlaying(false);
-
-    // Clear project data
-    setNodes([]);
-    setWorldStructure([]); // Important: clearing both prevents overwriting the valid backup
-    setProjectId(newProjectId());
-    setProjectName("Untitled Project");
-    setProjectDescription("");
-    setProjectAccessCode("");
-    setProjectAuthors("");
-    setProjectScheduleType('User initiated');
-    setProjectSpecifiedTimes([]);
-    setProjectRecurringConfig([]);
-    setProjectCCEnabled(false);
-    setProjectCharactersEnabled(false);
-    setProjectCharacters([]);
-    setProjectLanguages([]);
-    setProjectIcon('');
-    setProjectButtonStyling({});
-    setProjectTypography({
-      default: {
-        family: 'Inter',
-        weight: '400'
-      },
-      headings: {
-        family: 'Inter',
-        weight: '700'
-      },
-      subtitles: {
-        family: 'Inter',
-        weight: '500'
-      },
-      buttons: {
-        family: 'Inter',
-        weight: '600'
-      }
-    });
-    setInterfaceColors({
-      background: '#09090b',
-      highlights: '#8039FA',
-      headings: '#FFFFFF',
-      text: '#A1A1AA'
-    });
-    setProjectGeofences([]);
-    setProjectBarcodes([]);
-    setProjectIBeacons([]);
-    setProjectIBeaconUUID('');
-    setProjectPhotoConfig(DEFAULT_PHOTO_CONFIG);
-    setLocalProjectDirectory('');
-    setCurrentActId('');
-    setCurrentSceneId('');
-    setSelectedNodeId(null);
-    setIsUnsaved(false);
-
-    // Reset counter
+    openProject(emptyProject(), { unsaved: false });
+    setSelectedNodeIds([]);
     nodeIdCounterRef.current = 1;
   };
+  const goToWelcomeScreen = () => {
+    clearWorkspace();
+    setShowStartModal(true);
+    playWelcomeAudio(true);
+  };
+  const runConfirmedAction = (action: typeof unsavedConfirmAction) => {
+    if (action === 'OPEN') fileInputRef.current?.click();
+    if (action === 'SAMPLE') loadSampleProject();
+    if (action === 'NEW') setShowExperiencePrompt(true);
+    if (action === 'WELCOME') goToWelcomeScreen();
+  };
+  const askFirstIf = (hasUnsavedWork: boolean, action: NonNullable<typeof unsavedConfirmAction>) => {
+    if (!hasUnsavedWork) return runConfirmedAction(action);
+    setUnsavedConfirmAction(action);
+    setShowUnsavedConfirm(true);
+  };
+  /** The browser keeps one backup, so opening anything from the welcome screen replaces it. */
+  const replaceLastProject = (action: 'OPEN' | 'SAMPLE' | 'NEW') => askFirstIf(!!lastBackup?.unsaved, action);
   const getSearchResults = () => {
     const q = globalSearchQuery.toLowerCase();
     const results: any[] = [];
@@ -7578,6 +6177,10 @@ export default function App() {
   }
 
   return <div className={`flex flex-col h-screen overflow-hidden font-sans transition-colors ${isDarkMode ? 'text-on-surface bg-surface' : 'bg-[#F5F5F7] text-gray-900'}`} onContextMenu={e => e.preventDefault()}>
+      {isBackupFailing && <div role="alert" className="flex items-center justify-center gap-4 px-4 py-2 bg-[#FFB020] text-black text-xs font-bold">
+          <span>{t("backup.failed")}</span>
+          <button onClick={() => handleExport()} className="px-3 py-1 rounded bg-black text-white shrink-0">{t("backup.export_now")}</button>
+        </div>}
       <AnimatePresence>
         {showStartModal && <motion.div initial={{
         opacity: 0
@@ -7663,7 +6266,7 @@ export default function App() {
                 </p>
 
                 <div className="w-full flex justify-center gap-4 sm:gap-8 md:gap-10 items-center px-4 mb-2">
-                  <div className="flex flex-col items-center gap-3 cursor-pointer group" onMouseEnter={() => setHoveredOptionMsg(t("welcome.sample.desc"))} onMouseLeave={() => setHoveredOptionMsg(null)} onClick={loadSampleProject}>
+                  <div className="flex flex-col items-center gap-3 cursor-pointer group" onMouseEnter={() => setHoveredOptionMsg(t("welcome.sample.desc"))} onMouseLeave={() => setHoveredOptionMsg(null)} onClick={() => replaceLastProject('SAMPLE')}>
                     <div className={`p-6 rounded-2xl transition-all ${isDarkMode ? 'bg-[#2C2C2E] border-[#3C3C3E] text-white hover:bg-primary hover:text-black hover:scale-110 shadow-lg' : 'bg-gray-50 border border-gray-100 text-gray-700 hover:bg-primary hover:text-black hover:scale-110 shadow-md'}`}>
                       <BookOpen className="size-8" />
                     </div>
@@ -7671,12 +6274,7 @@ export default function App() {
                   </div>
 
                   <div className="flex flex-col items-center gap-3 cursor-pointer group" onMouseEnter={() => setHoveredOptionMsg(t("welcome.open.desc"))} onMouseLeave={() => setHoveredOptionMsg(null)} onClick={() => {
-                if (isUnsaved) {
-                  setUnsavedConfirmAction('OPEN');
-                  setShowUnsavedConfirm(true);
-                } else {
-                  fileInputRef.current?.click();
-                }
+                replaceLastProject('OPEN');
               }}>
                     <div className={`p-6 rounded-2xl transition-all ${isDarkMode ? 'bg-[#2C2C2E] border-[#3C3C3E] text-white hover:bg-primary hover:text-black hover:scale-110 shadow-lg' : 'bg-gray-50 border border-gray-100 text-gray-700 hover:bg-primary hover:text-black hover:scale-110 shadow-md'}`}>
                       <FolderOpen className="size-8" />
@@ -7684,14 +6282,14 @@ export default function App() {
                     <span className={`text-[10px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#888]' : 'text-gray-400'}`}>{t("welcome.open")}</span>
                   </div>
 
-                  <div className="flex flex-col items-center gap-3 cursor-pointer group" onMouseEnter={() => setHoveredOptionMsg(t("welcome.new.desc"))} onMouseLeave={() => setHoveredOptionMsg(null)} onClick={() => setShowExperiencePrompt(true)}>
+                  <div className="flex flex-col items-center gap-3 cursor-pointer group" onMouseEnter={() => setHoveredOptionMsg(t("welcome.new.desc"))} onMouseLeave={() => setHoveredOptionMsg(null)} onClick={() => replaceLastProject('NEW')}>
                     <div className={`p-6 rounded-2xl transition-all ${isDarkMode ? 'bg-[#2C2C2E] border-[#3C3C3E] text-white hover:bg-primary hover:text-black hover:scale-110 shadow-lg' : 'bg-gray-50 border border-gray-100 text-gray-700 hover:bg-primary hover:text-black hover:scale-110 shadow-md'}`}>
                       <PlusCircle className="size-8" />
                     </div>
                     <span className={`text-[10px] font-bold uppercase tracking-widest ${isDarkMode ? 'text-[#888]' : 'text-gray-400'}`}>{t("welcome.new")}</span>
                   </div>
 
-                  {backupProject && <div className="flex flex-col items-center gap-3 cursor-pointer group" onMouseEnter={() => setHoveredOptionMsg(`${t("welcome.restore.desc")}: ${backupProject.projectName || 'Untitled'}`)} onMouseLeave={() => setHoveredOptionMsg(null)} onClick={handleRestore}>
+                  {lastBackup && <div className="flex flex-col items-center gap-3 cursor-pointer group" onMouseEnter={() => setHoveredOptionMsg(`${t("welcome.restore.desc")}: ${lastBackup.data.projectName || 'Untitled'}`)} onMouseLeave={() => setHoveredOptionMsg(null)} onClick={handleRestore}>
                       <div className={`p-6 rounded-2xl transition-all ${isDarkMode ? 'bg-[#2C2C2E] border-[#3C3C3E] text-[#8039FA] hover:bg-[#8039FA] hover:text-black hover:scale-110 shadow-lg animate-pulse' : 'bg-[#E6E7EB] border border-[#C2A6FF] text-[#18A6D4] hover:bg-[#8039FA] hover:text-black hover:scale-110 shadow-md animate-pulse'}`}>
                         <RotateCcw className="size-8" />
                       </div>
@@ -7762,7 +6360,7 @@ export default function App() {
                   if (result.type === 'node') {
                     setCurrentActId(result.actId);
                     setCurrentSceneId(result.sceneId);
-                    setSelectedNodeId(result.nodeId);
+                    setSelectedNodeIds([result.nodeId]);
                   } else if (result.type === 'scene') {
                     setCurrentActId(result.actId);
                     setCurrentSceneId(result.sceneId);
@@ -7944,14 +6542,7 @@ export default function App() {
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-4">
             <div onClick={() => {
-            if (isUnsaved) {
-              setUnsavedConfirmAction('WELCOME');
-              setShowUnsavedConfirm(true);
-            } else {
-              clearWorkspace();
-              setShowStartModal(true);
-              playWelcomeAudio(true);
-            }
+            askFirstIf(isUnsaved, 'WELCOME');
           }} className={`flex items-center gap-3 cursor-pointer p-2 rounded transition-colors group border border-transparent ${isDarkMode ? 'hover:bg-white/5 hover:border-white/10' : 'hover:bg-gray-50 hover:border-gray-200'}`}>
               <img src={isDarkMode ? "/weave-logo-dark-mode.png" : "/weave-logo-light-mode.png"} alt="Weave Logo" className="w-10 h-10 object-contain" referrerPolicy="no-referrer" />
               <div className="flex flex-col">
@@ -8042,7 +6633,6 @@ export default function App() {
                     } else {
                       setCurrentActId(issue.actId);
                       setCurrentSceneId(issue.sceneId);
-                      setSelectedNodeId(issue.nodeId);
                       setSelectedNodeIds([issue.nodeId]);
 
                       // Direct to correct node tab & highlight
@@ -8389,6 +6979,13 @@ export default function App() {
                         </div>
                       </div>
 
+                      <label className="flex items-center justify-between gap-3 px-2.5 pb-3 mb-2 border-b border-gray-500/20">
+                        <span className="text-[9px] font-black uppercase tracking-widest opacity-70">{t("settings.language")}</span>
+                        <select value={lang} onChange={e => setLanguage(e.target.value as Language)} className={`min-w-0 text-[11px] font-bold p-1.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-gray-300 focus:border-[#555]' : 'bg-gray-50 border-gray-200 focus:border-gray-400'}`}>
+                          {LANGUAGES.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+                        </select>
+                      </label>
+
                       {/* Admin link & logout */}
                       <div className="flex flex-col gap-1">
                         <button
@@ -8584,7 +7181,7 @@ export default function App() {
                     <button onClick={() => handleAddNode(contextMenu.colIndex, contextMenu.relativeY)} className="w-full text-start px-4 py-2 text-[12px] text-[#E0E0E0] hover:bg-primary/20 hover:text-primary transition-colors flex items-center gap-2">
                       <Plus className="size-3" /> {t("ui.add_node_to_step")} {contextMenu.colIndex + 1}
                     </button>
-                    {clipboardNodes.length > 0 && <button onClick={() => {
+                    {clipboard && <button onClick={() => {
                 const slotIndex = contextMenu.relativeY !== undefined ? Math.max(0, Math.floor((contextMenu.relativeY - 32) / 140)) : 0;
                 pasteNode(contextMenu.colIndex, slotIndex);
               }} className="w-full text-start px-4 py-2 text-[12px] text-secondary hover:bg-secondary/10 transition-colors flex items-center justify-between gap-2">
@@ -8891,7 +7488,6 @@ export default function App() {
                       }}>
                           <NodeCard node={node} isSelected={isSelected} validation={getNodeValidation(node)} isDarkMode={isDarkMode} onMouseEnter={() => setHoveredNodeId(node.id)} onMouseLeave={() => setHoveredNodeId(null)} onClick={e => {
                           if (!e.shiftKey && !draggingNodeState) {
-                            setSelectedNodeId(node.id);
                             setSelectedNodeIds([node.id]);
                           }
                         }} onMouseDown={e => handleMouseDown(node.id, e)} onContextMenu={e => {
@@ -9197,7 +7793,7 @@ export default function App() {
                                  <span className="text-2xl grayscale-[0.2] hover:grayscale-0 transition-all leading-none">{flag}</span>
                               </div>
                               <div className="flex-1 min-w-0">
-                                <SmartFilePicker label={t("ui.audio_file")} value={langAudioFile} category="node-audio" isDarkMode={isDarkMode} fileInputRef={audioFileInputRef} accept=".wav,.mp3,.mid" hasError={hasLengthMismatch} errorMessage={t("issue.audio_length_mismatch", { lang: fullName, current: currentLength, default: defaultLength })} onSelect={val => {
+                                <SmartFilePicker label={t("ui.audio_file")} value={langAudioFile} category="node-audio" isDarkMode={isDarkMode} accept=".wav,.mp3,.mid" hasError={hasLengthMismatch} errorMessage={t("issue.audio_length_mismatch", { lang: fullName, current: currentLength, default: defaultLength })} onSelect={val => {
                             const valName = val ? val.split('/').pop() : val;
                             const sample = [...VOCAL_SAMPLE_FILES, ...MUSIC_SAMPLE_FILES].find(f => f.name === valName);
                             const newFiles = {
@@ -9293,7 +7889,7 @@ export default function App() {
                               </div>}
                           </div>;
                   }) : <div className="flex flex-col gap-1">
-                        <SmartFilePicker label={t("ui.audio_file")} value={selectedNode.audioFile} category="node-audio" isDarkMode={isDarkMode} fileInputRef={audioFileInputRef} accept=".wav,.mp3,.mid" onSelect={val => {
+                        <SmartFilePicker label={t("ui.audio_file")} value={selectedNode.audioFile} category="node-audio" isDarkMode={isDarkMode} accept=".wav,.mp3,.mid" onSelect={val => {
                       const valName = val ? val.split('/').pop() : val;
                       const sample = [...VOCAL_SAMPLE_FILES, ...MUSIC_SAMPLE_FILES].find(f => f.name === valName);
                       const updates: Partial<Node> = {
@@ -9410,7 +8006,7 @@ export default function App() {
                   })} className={`w-full border p-2 text-[12px] outline-none rounded-sm mb-4 ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F] text-white focus:border-secondary' : 'bg-gray-50 border-gray-100 text-gray-700 focus:border-secondary'}`}>
                         {processedNodes.filter(n => n.routingType === 'Photo' && n.columnIndex < selectedNode.columnIndex).map(n => <option key={n.id} value={n.id}>{n.title || 'Unnamed'}</option>)}
                       </select>
-                      <SmartFilePicker label={t("ui.photo_overlay")} value={selectedNode.photoOverlay || ''} category="overlays" isDarkMode={isDarkMode} fileInputRef={fileInputRef} accept=".png,.jpg,.jpeg" onClear={() => updateNode(selectedNode.id, { photoOverlay: undefined })} onSelect={val => updateNode(selectedNode.id, {
+                      <SmartFilePicker label={t("ui.photo_overlay")} value={selectedNode.photoOverlay || ''} category="overlays" isDarkMode={isDarkMode} accept=".png,.jpg,.jpeg" onClear={() => updateNode(selectedNode.id, { photoOverlay: undefined })} onSelect={val => updateNode(selectedNode.id, {
                         photoOverlay: val
                       })} />
                     </div> : <div className="space-y-3">
@@ -9423,7 +8019,7 @@ export default function App() {
                                <span className="text-[20px] grayscale-[0.2] hover:grayscale-0 transition-all leading-none">{flag}</span>
                             </div>
                             <div className="flex-1 min-w-0">
-                              <SmartFilePicker label={t("ui.background_media")} value={selectedNode.displayImages?.[lang] || (idx === 0 ? selectedNode.displayImage : 'None')} category="backgrounds" isDarkMode={isDarkMode} fileInputRef={fileInputRef} accept=".png,.jpg,.jpeg,.mp4,.webm" onSelect={val => {
+                              <SmartFilePicker label={t("ui.background_media")} value={selectedNode.displayImages?.[lang] || (idx === 0 ? selectedNode.displayImage : 'None')} category="backgrounds" isDarkMode={isDarkMode} accept=".png,.jpg,.jpeg,.mp4,.webm" onSelect={val => {
                           const newImages = {
                             ...(selectedNode.displayImages || {}),
                             [lang]: val
@@ -9446,7 +8042,7 @@ export default function App() {
                         }} />
                             </div>
                           </div>;
-                  }) : <SmartFilePicker label={t("ui.background_media")} value={selectedNode.displayImage || ''} category="backgrounds" isDarkMode={isDarkMode} fileInputRef={fileInputRef} accept=".png,.jpg,.jpeg,.mp4,.webm" onSelect={val => updateNode(selectedNode.id, {
+                  }) : <SmartFilePicker label={t("ui.background_media")} value={selectedNode.displayImage || ''} category="backgrounds" isDarkMode={isDarkMode} accept=".png,.jpg,.jpeg,.mp4,.webm" onSelect={val => updateNode(selectedNode.id, {
                     displayImage: val
                   })} onClear={() => updateNode(selectedNode.id, {
                     displayImage: undefined
@@ -9520,6 +8116,11 @@ export default function App() {
                   };
                   const routeOptions = getRouteOptions();
                   const disableEmptyRoute = projectType === 'Group' && processedNodes.filter(n => n.columnIndex === selectedNode.columnIndex + 1).length === 0 && !processedNodes.some(n => n.columnIndex > selectedNode.columnIndex);
+                  // The placeholder shows that nothing is chosen yet; without it the browser displays "Next Scene" while none is stored.
+                  const nextSceneOnly = <>
+                      <option value="" disabled>{t("ui.route_to")}</option>
+                      <option value="next-scene">{t("ui.next_scene")}</option>
+                    </>;
                   return <div className="space-y-4">
                         <div>
                           <label className={`block text-[9px] font-bold uppercase mb-1.5 ms-1 ${isDarkMode ? 'text-[#666]' : 'text-gray-500'}`}>{t("ui.type")}</label>
@@ -9701,7 +8302,7 @@ export default function App() {
                                 }
                               });
                             }} className={`flex-1 text-[10px] p-1 rounded border outline-none ${isDarkMode ? 'bg-[#111] text-white border-[#222]' : 'bg-white text-gray-700 border-gray-100'}`}>
-                                  {disableEmptyRoute ? <option value="next-scene">{t("ui.next_scene")}</option> : <>
+                                  {disableEmptyRoute ? nextSceneOnly : <>
                                       <option value="" disabled>{t("ui.route_to")}</option>
                                       {routeOptions}
                                       {!processedNodes.some(n => n.columnIndex > selectedNode.columnIndex) && <option value="next-scene">{t("ui.next_scene")}</option>}
@@ -9768,7 +8369,7 @@ export default function App() {
                               }
                             });
                           }} className={`flex-1 border p-1.5 text-[11px] outline-none rounded-sm ${isDarkMode ? 'bg-[#111] border-[#222] text-white focus:border-red-500/50' : 'bg-gray-50 border-gray-100 text-gray-700 focus:border-red-500/50'}`}>
-                              {disableEmptyRoute ? <option value="next-scene">{t("ui.next_scene")}</option> : <>
+                              {disableEmptyRoute ? nextSceneOnly : <>
                                   <option value="" disabled>{t("ui.route_to")}</option>
                                   {routeOptions}
                                   {!processedNodes.some(n => n.columnIndex > selectedNode.columnIndex) && <option value="next-scene">{t("ui.next_scene")}</option>}
@@ -9814,7 +8415,7 @@ export default function App() {
                               photoNextNodeId: e.target.value
                             }
                           })} className={`w-full border p-2 text-[12px] outline-none rounded-sm ${isDarkMode ? 'bg-[#18181B] border-[#2A2A2F] text-white focus:border-secondary' : 'bg-gray-50 border-gray-100 text-gray-700 focus:border-secondary'}`}>
-                              {disableEmptyRoute ? <option value="next-scene">{t("ui.next_scene")}</option> : <>
+                              {disableEmptyRoute ? nextSceneOnly : <>
                                   <option value="" disabled>{t("ui.route_to")}</option>
                                   {routeOptions}
                                   {!processedNodes.some(n => n.columnIndex > selectedNode.columnIndex) && <option value="next-scene">{t("ui.next_scene")}</option>}
@@ -9837,7 +8438,7 @@ export default function App() {
                           }
                         });
                       }} className={`w-full border p-2 text-[12px] outline-none rounded-sm ${isDarkMode ? 'bg-[#111] border-[#222] text-white focus:border-primary' : 'bg-gray-50 border-gray-100 text-gray-700 focus:border-primary'}`}>
-                          {disableEmptyRoute ? isNextSceneAvailable(selectedNode) ? <option value="next-scene">{t("ui.next_scene")}</option> : <option value="" disabled>{t("ui.no_next_scene_availa")}</option> : <>
+                          {disableEmptyRoute ? isNextSceneAvailable(selectedNode) ? nextSceneOnly : <option value="" disabled>{t("ui.no_next_scene_availa")}</option> : <>
                               <option value="" disabled>{t("ui.select_node")}</option>
                               {routeOptions}
                               {!processedNodes.some(n => n.columnIndex > selectedNode.columnIndex) && isNextSceneAvailable(selectedNode) && <option value="next-scene">{t("ui.next_scene")}</option>}
@@ -9949,7 +8550,7 @@ export default function App() {
                                 }
                               });
                             }} className={`flex-1 text-[10px] p-1 rounded border outline-none ${isDarkMode ? 'bg-[#111] text-white border-[#222]' : 'bg-white text-gray-700 border-gray-100'}`}>
-                                  {disableEmptyRoute ? <option value="next-scene">{t("ui.next_scene")}</option> : <>
+                                  {disableEmptyRoute ? nextSceneOnly : <>
                                       <option value="" disabled>{t("ui.select_node")}</option>
                                       {routeOptions}
                                       {!processedNodes.some(n => n.columnIndex > selectedNode.columnIndex) && <option value="next-scene">{t("ui.next_scene")}</option>}
@@ -9990,7 +8591,7 @@ export default function App() {
                                   ...btns[i],
                                   bgHex: val
                                 };
-                                recordChange("Update Node", `Node ${selectedNode.code}: Button ${i + 1} color changed`);
+                                recordChange("Update Node", `Node ${selectedNode.code}: Button ${i + 1} color changed`, `button-${i}-color changed`);
                                 updateNode(selectedNode.id, {
                                   routingConfig: {
                                     ...selectedNode.routingConfig,
@@ -10005,7 +8606,7 @@ export default function App() {
                                   ...btns[i],
                                   labelHex: val
                                 };
-                                recordChange("Update Node", `Node ${selectedNode.code}: Button ${i + 1} text color changed`);
+                                recordChange("Update Node", `Node ${selectedNode.code}: Button ${i + 1} text color changed`, `button-${i}-text color changed`);
                                 updateNode(selectedNode.id, {
                                   routingConfig: {
                                     ...selectedNode.routingConfig,
@@ -10020,7 +8621,7 @@ export default function App() {
                                   ...btns[i],
                                   borderHex: val
                                 };
-                                recordChange("Update Node", `Node ${selectedNode.code}: Button ${i + 1} border color changed`);
+                                recordChange("Update Node", `Node ${selectedNode.code}: Button ${i + 1} border color changed`, `button-${i}-border color changed`);
                                 updateNode(selectedNode.id, {
                                   routingConfig: {
                                     ...selectedNode.routingConfig,
@@ -10275,7 +8876,7 @@ export default function App() {
                                 }
                               });
                             }} className={`flex-1 min-w-0 border text-[10px] p-1.5 rounded outline-none ${isDarkMode ? 'bg-[#111] border-[#222] text-white' : 'bg-white border-gray-100 text-gray-700'}`}>
-                                   {disableEmptyRoute ? <option value="next-scene">{t("ui.next_scene")}</option> : <>
+                                   {disableEmptyRoute ? nextSceneOnly : <>
                                         <option value="" disabled>{t("ui.select_node")}</option>
                                         {routeOptions}
                                         {!processedNodes.some(n => n.columnIndex > selectedNode.columnIndex) && <option value="next-scene">{t("ui.next_scene")}</option>}
@@ -10393,7 +8994,17 @@ export default function App() {
       <GoogleFontLoader typography={projectTypography} />
       
       <AnimatePresence>
-      {isHierarchyModalOpen && <HierarchyModal worldStructure={worldStructure} setWorldStructure={setWorldStructure} currentActId={currentActId} setCurrentActId={setCurrentActId} currentSceneId={currentSceneId} setCurrentSceneId={setCurrentSceneId} recordChange={recordChange} isDarkMode={isDarkMode} projectScheduleType={projectScheduleType} setEditingEntity={setEditingEntity} onClose={() => setIsHierarchyModalOpen(false)} />}
+      {isHierarchyModalOpen && <HierarchyModal worldStructure={worldStructure} setWorldStructure={changeStructure} onDeleteAct={id => {
+        const next = removeAct(project, id);
+        if (next === project) return;
+        recordChange("Delete Act", `Removed act ${id}`);
+        setProject(next);
+      }} onDeleteScene={(actId, id) => {
+        const next = removeScene(project, actId, id);
+        if (next === project) return;
+        recordChange("Delete Scene", `Removed scene ${id} from ${actId}`);
+        setProject(next);
+      }} currentActId={currentActId} currentSceneId={currentSceneId} recordChange={recordChange} isDarkMode={isDarkMode} projectScheduleType={projectScheduleType} setEditingEntity={setEditingEntity} onClose={() => setIsHierarchyModalOpen(false)} />}
       </AnimatePresence>
 
       <AnimatePresence>
@@ -10412,23 +9023,25 @@ export default function App() {
               break;
             }
           }
-          setSelectedNodeId(n.id);
+          setSelectedNodeIds([n.id]);
         }
       }} />}
       </AnimatePresence>
       
       <AnimatePresence>
-      {isTargetRoutingOpen && <TargetRoutingModal projectGeofences={projectGeofences} setProjectGeofences={setProjectGeofences} projectBarcodes={projectBarcodes} setProjectBarcodes={setProjectBarcodes} projectIBeacons={projectIBeacons} setProjectIBeacons={setProjectIBeacons} projectIBeaconUUID={projectIBeaconUUID} setProjectIBeaconUUID={setProjectIBeaconUUID} projectPhotoConfig={projectPhotoConfig} setProjectPhotoConfig={setProjectPhotoConfig} isDarkMode={isDarkMode} onClose={() => setIsTargetRoutingOpen(false)} highlightedField={highlightedField} />}
+      {isTargetRoutingOpen && <TargetRoutingModal projectGeofences={projectGeofences} setProjectGeofences={changeTarget('projectGeofences', 'geofences')} projectBarcodes={projectBarcodes} setProjectBarcodes={changeTarget('projectBarcodes', 'barcodes')} projectIBeacons={projectIBeacons} setProjectIBeacons={changeTarget('projectIBeacons', 'iBeacons')} projectIBeaconUUID={projectIBeaconUUID} setProjectIBeaconUUID={changeTarget('projectIBeaconUUID', 'iBeacon UUID')} projectPhotoConfig={projectPhotoConfig} setProjectPhotoConfig={changeTarget('projectPhotoConfig', 'photo settings')} isDarkMode={isDarkMode} onClose={() => setIsTargetRoutingOpen(false)} highlightedField={highlightedField} />}
       </AnimatePresence>
 
       <AnimatePresence>
       {isAppearanceOpen && <AppearanceModal projectButtonStyling={projectButtonStyling} projectIcon={projectIcon} interfaceColors={interfaceColors} projectTypography={projectTypography} projectLanguages={projectLanguages} isDarkMode={isDarkMode} onClose={() => setIsAppearanceOpen(false)} onSave={data => {
         recordChange("Update Appearance Settings", `Project ${projectName} appearance settings updated`);
-        setProjectButtonStyling(data.buttonStyling);
-        setProjectIcon(data.projectIcon);
-        setInterfaceColors(data.interfaceColors);
-        setProjectTypography(data.projectTypography);
-        setIsUnsaved(true);
+        setProject(prev => ({
+          ...prev,
+          projectButtonStyling: data.buttonStyling,
+          projectIcon: data.projectIcon,
+          interfaceColors: data.interfaceColors,
+          projectTypography: data.projectTypography
+        }));
         setIsAppearanceOpen(false);
       }} />}
       </AnimatePresence>
@@ -10436,27 +9049,24 @@ export default function App() {
       <AnimatePresence>
       {isProjectSettingsOpen && <ProjectSettingsModal projectId={projectId} projectType={projectType} projectName={projectName} description={projectDescription} accessCode={projectAccessCode} authors={projectAuthors} scheduleType={projectScheduleType} timezone={projectTimezone} specifiedTimes={projectSpecifiedTimes} recurringRules={projectRecurringConfig} projectLanguages={projectLanguages} ccEnabled={projectCCEnabled} charactersEnabled={projectCharactersEnabled} characters={projectCharacters} localProjectDirectory={localProjectDirectory} surveyUrl={projectSurveyUrl} enableVideoFeedback={projectEnableVideoFeedback} isDarkMode={isDarkMode} onClose={() => setIsProjectSettingsOpen(false)} highlightedField={highlightedField} onSave={data => {
         recordChange("Update Project Settings", `Project ${data.name} settings updated`);
-        setProjectName(data.name);
-        setProjectDescription(data.description);
-        setProjectAccessCode(data.accessCode);
-        setProjectAuthors(data.authors);
-        setProjectScheduleType(data.scheduleType);
-        setProjectTimezone(data.timezone);
-        setProjectSpecifiedTimes(data.specifiedTimes);
-        setProjectRecurringConfig(data.recurringRules);
-        setProjectCCEnabled(data.ccEnabled);
-        setProjectCharactersEnabled(data.charactersEnabled ?? false);
-        setProjectCharacters(data.characters ?? []);
-        setProjectLanguages(data.languages);
-        setLocalProjectDirectory(data.localProjectDirectory);
-        setProjectSurveyUrl(data.surveyUrl ?? "");
-        setProjectEnableVideoFeedback(data.enableVideoFeedback ?? false);
-        if (data.languages.length > 0 && !data.languages.includes(previewLanguage)) {
-          setPreviewLanguage(data.languages[0]);
-        } else if (data.languages.length === 0) {
-          setPreviewLanguage("");
-        }
-        setIsUnsaved(true);
+        setProject(prev => ({
+          ...prev,
+          projectName: data.name,
+          projectDescription: data.description,
+          projectAccessCode: data.accessCode,
+          projectAuthors: data.authors,
+          projectScheduleType: data.scheduleType,
+          projectTimezone: data.timezone,
+          projectSpecifiedTimes: data.specifiedTimes,
+          projectRecurringConfig: data.recurringRules,
+          projectCCEnabled: data.ccEnabled,
+          projectCharactersEnabled: data.charactersEnabled ?? false,
+          projectCharacters: data.characters ?? [],
+          projectLanguages: data.languages,
+          localProjectDirectory: data.localProjectDirectory,
+          projectSurveyUrl: data.surveyUrl ?? "",
+          projectEnableVideoFeedback: data.enableVideoFeedback ?? false
+        }));
         setIsProjectSettingsOpen(false);
       }} />}
       </AnimatePresence>
@@ -10506,21 +9116,10 @@ export default function App() {
             <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
               <div className="space-y-2">
                 {/* Future States */}
-                {future.slice().reverse().map((entry, idx) => {
-                const actualIdx = future.length - 1 - idx;
+                {history.future.slice().reverse().map((entry, idx) => {
+                const actualIdx = history.future.length - 1 - idx;
                 return <button key={`future-${actualIdx}`} onClick={() => {
-                  const currentState = captureState("Jump Point");
-                  const newHistory = [...future.slice(0, actualIdx).reverse(), currentState, ...history];
-                  const newFuture = future.slice(actualIdx + 1);
-                  const stateToRestore = future[actualIdx];
-                  setFuture(newFuture);
-                  setHistory(newHistory);
-                  setNodes(stateToRestore.nodes);
-                  setWorldStructure(stateToRestore.worldStructure);
-                  setProjectName(stateToRestore.projectName);
-                  setProjectDescription(stateToRestore.projectDescription);
-                  setCurrentActId(stateToRestore.currentActId);
-                  setCurrentSceneId(stateToRestore.currentSceneId);
+                  redo(actualIdx + 1);
                   setIsHistoryModalOpen(false);
                 }} className={`w-full p-4 grayscale opacity-40 hover:grayscale-0 hover:opacity-100 border border-dashed rounded transition-all text-start group ${isDarkMode ? 'bg-white/5 border-[#1F1F1F] hover:border-primary/50' : 'bg-gray-50 border-gray-200 hover:border-primary/50'}`}>
                       <div className="flex items-center justify-between">
@@ -10556,21 +9155,8 @@ export default function App() {
                   <div className="px-3 py-1 bg-primary text-black text-[10px] font-bold rounded-full uppercase tracking-tighter">{t("ui.active")}</div>
                 </div>
 
-                {history.map((entry, idx) => <button key={idx} onClick={() => {
-                const stateIndex = idx;
-                const currentState = captureState("Jump Point");
-                const stateJumpedOver = history.slice(0, stateIndex);
-                const newFuture = [...stateJumpedOver, currentState, ...future];
-                const newHistory = history.slice(stateIndex + 1);
-                const stateToRestore = history[stateIndex];
-                setFuture(newFuture);
-                setHistory(newHistory);
-                setNodes(stateToRestore.nodes);
-                setWorldStructure(stateToRestore.worldStructure);
-                setProjectName(stateToRestore.projectName);
-                setProjectDescription(stateToRestore.projectDescription);
-                setCurrentActId(stateToRestore.currentActId);
-                setCurrentSceneId(stateToRestore.currentSceneId);
+                {history.past.map((entry, idx) => <button key={idx} onClick={() => {
+                undo(idx + 1);
                 setIsHistoryModalOpen(false);
               }} className={`w-full p-4 border border-transparent rounded transition-all text-start group ${isDarkMode ? 'hover:bg-white/5 hover:border-[#1F1F1F]' : 'hover:bg-gray-50 hover:border-gray-200'}`}>
                     <div className="flex items-center justify-between">
@@ -10596,7 +9182,7 @@ export default function App() {
                     </div>
                   </button>)}
 
-                {history.length === 0 && future.length === 0 && <div className={`py-20 text-center font-bold uppercase tracking-[0.2em] ${isDarkMode ? 'text-[#333]' : 'text-gray-300'}`}> {t("ui.no_changes_recorded_")} </div>}
+                {history.past.length === 0 && history.future.length === 0 && <div className={`py-20 text-center font-bold uppercase tracking-[0.2em] ${isDarkMode ? 'text-[#333]' : 'text-gray-300'}`}> {t("ui.no_changes_recorded_")} </div>}
               </div>
             </div>
 
@@ -10653,7 +9239,7 @@ export default function App() {
 
             <div className="p-6">
               <p className={`text-sm leading-relaxed ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                {unsavedConfirmAction === 'OPEN' ? "You're about to load a new project. You have unsaved changes in your current session. Would you like to proceed? You can always export your work first." : "You're returning to the welcome screen. You have changes that haven't been saved to disk. Are you sure you want to proceed? Your current session work might be lost if not exported."}
+                {t(unsavedConfirmAction === 'WELCOME' ? 'unsaved.leave' : 'unsaved.replace')}
               </p>
             </div>
 
@@ -10666,14 +9252,7 @@ export default function App() {
               const action = unsavedConfirmAction;
               setShowUnsavedConfirm(false);
               setUnsavedConfirmAction(null);
-              if (action === 'OPEN') {
-                fileInputRef.current?.click();
-              } else {
-                // Reset project state and clear unsaved flag when returning to welcome screen
-                clearWorkspace();
-                setShowStartModal(true);
-                playWelcomeAudio(true);
-              }
+              runConfirmedAction(action);
             }} className="px-8 py-2 bg-primary text-black font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all rounded shadow-md"> {t("ui.proceed_anyway")} </button>
             </div>
           </motion.div>
@@ -11403,7 +9982,6 @@ function AppearanceModal({
   const [subtitlesCategory, setSubtitlesCategory] = useState<any>('all');
   const [buttonsCategory, setButtonsCategory] = useState<any>('all');
   const [showConfirmClose, setShowConfirmClose] = useState(false);
-  const iconInputRef = useRef<HTMLInputElement>(null);
   const LANGUAGE_TO_GOOGLE_SUBSET: Record<string, string> = {
     'ja-JP': 'japanese',
     'zh-CN': 'chinese-simplified',
@@ -11493,7 +10071,7 @@ function AppearanceModal({
                       {icon && icon !== 'None' ? <img src={icon.startsWith('data:') ? icon : getMediaUrl(icon, 'icons')} alt="Project Icon" className="w-full h-full object-cover" /> : <div className={`text-[8px] text-center font-black uppercase tracking-tight leading-none px-2 ${isDarkMode ? 'text-[#333]' : 'text-gray-300'}`}> {t("ui.no_icon")} </div>}
                     </div>
                     <div className="flex-1">
-                      <SmartFilePicker label={t("ui.source")} value={icon} category="icons" onSelect={val => setIcon(val)} onClear={() => setIcon('')} isDarkMode={isDarkMode} fileInputRef={iconInputRef} accept="image/*" />
+                      <SmartFilePicker label={t("ui.source")} value={icon} category="icons" onSelect={val => setIcon(val)} onClear={() => setIcon('')} isDarkMode={isDarkMode} accept="image/*" />
                     </div>
                   </div>
                 </div>
@@ -11834,10 +10412,10 @@ function AppearanceModal({
 function HierarchyModal({
   worldStructure,
   setWorldStructure,
+  onDeleteAct,
+  onDeleteScene,
   currentActId,
-  setCurrentActId,
   currentSceneId,
-  setCurrentSceneId,
   recordChange,
   isDarkMode,
   projectScheduleType,
@@ -11846,10 +10424,10 @@ function HierarchyModal({
 }: {
   worldStructure: Act[];
   setWorldStructure: React.Dispatch<React.SetStateAction<Act[]>>;
+  onDeleteAct: (id: string) => void;
+  onDeleteScene: (actId: string, sceneId: string) => void;
   currentActId: string;
-  setCurrentActId: (id: string) => void;
   currentSceneId: string;
-  setCurrentSceneId: (id: string) => void;
   recordChange: (label: string, details?: string) => void;
   isDarkMode: boolean;
   projectScheduleType: string;
@@ -11875,18 +10453,6 @@ function HierarchyModal({
     recordChange("Add Act", "Created new act with default scene");
     setWorldStructure(prev => [...prev, newAct]);
   };
-  const handleDeleteAct = (id: string) => {
-    if (worldStructure.length <= 1) return;
-    recordChange("Delete Act", `Removed act ${id}`);
-    setWorldStructure(prev => {
-      const filtered = prev.filter(a => a.id !== id);
-      if (currentActId === id) {
-        setCurrentActId(filtered[0].id);
-        setCurrentSceneId(filtered[0].scenes[0].id);
-      }
-      return filtered;
-    });
-  };
   const handleAddScene = (actId: string) => {
     const id = `scene-${Date.now()}`;
     recordChange("Add Scene", `Added new scene to ${actId}`);
@@ -11897,24 +10463,6 @@ function HierarchyModal({
         name: 'New Scene'
       }]
     } : a));
-  };
-  const handleDeleteScene = (actId: string, sceneId: string) => {
-    const act = worldStructure.find(a => a.id === actId);
-    if (!act || act.scenes.length <= 1) return;
-    recordChange("Delete Scene", `Removed scene ${sceneId} from ${actId}`);
-    setWorldStructure(prev => prev.map(a => {
-      if (a.id === actId) {
-        const filtered = a.scenes.filter(s => s.id !== sceneId);
-        if (currentSceneId === sceneId && currentActId === actId) {
-          setCurrentSceneId(filtered[0].id);
-        }
-        return {
-          ...a,
-          scenes: filtered
-        };
-      }
-      return a;
-    }));
   };
   const handleRename = (type: 'act' | 'scene', id: string, name: string, actId?: string) => {
     setWorldStructure(prev => prev.map(a => {
@@ -12006,7 +10554,7 @@ function HierarchyModal({
                           <GripVertical className="size-3" />
                         </div>
                         <input value={scene.name} onChange={e => handleRename('scene', scene.id, e.target.value, 'prelude')} className={`bg-transparent border-none text-[12px] outline-none transition-colors flex-1 ${currentSceneId === scene.id && currentActId === 'prelude' ? 'text-primary font-bold' : isDarkMode ? 'text-[#555] focus:text-white' : 'text-gray-400 focus:text-gray-900'}`} />
-                        <button onClick={() => handleDeleteScene('prelude', scene.id)} className={`opacity-0 group-hover/scene:opacity-100 p-1 hover:text-red-500 transition-all ${isDarkMode ? 'text-[#333]' : 'text-gray-300'}`} title={t("ui.delete_scene")} disabled={preludeAct.scenes.length <= 1}>
+                        <button onClick={() => onDeleteScene('prelude', scene.id)} className={`opacity-0 group-hover/scene:opacity-100 p-1 hover:text-red-500 transition-all ${isDarkMode ? 'text-[#333]' : 'text-gray-300'}`} title={t("ui.delete_scene")} disabled={preludeAct.scenes.length <= 1}>
                           <Trash2 className="size-3" />
                         </button>
                       </Reorder.Item>)}
@@ -12031,7 +10579,7 @@ function HierarchyModal({
                     <button onClick={() => handleAddScene(act.id)} className="p-1.5 hover:bg-primary/10 text-[#444] hover:text-primary rounded transition-colors" title={t("ui.add_scene")}>
                       <PlusCircle className="size-3.5" />
                     </button>
-                    <button onClick={() => handleDeleteAct(act.id)} className="p-1.5 hover:bg-red-500/10 text-[#444] hover:text-red-500 rounded transition-colors" title={t("ui.delete_act")} disabled={worldStructure.length <= 1}>
+                    <button onClick={() => onDeleteAct(act.id)} className="p-1.5 hover:bg-red-500/10 text-[#444] hover:text-red-500 rounded transition-colors" title={t("ui.delete_act")} disabled={worldStructure.filter(a => a.id !== 'prelude').length <= 1}>
                       <Trash2 className="size-3.5" />
                     </button>
                   </div>
@@ -12050,7 +10598,7 @@ function HierarchyModal({
                           <GripVertical className="size-3" />
                         </div>
                         <input value={scene.name} onChange={e => handleRename('scene', scene.id, e.target.value, act.id)} className={`bg-transparent border-none text-[12px] outline-none transition-colors flex-1 ${currentSceneId === scene.id && currentActId === act.id ? 'text-primary font-bold' : isDarkMode ? 'text-[#555] focus:text-white' : 'text-gray-400 focus:text-gray-900'}`} />
-                        <button onClick={() => handleDeleteScene(act.id, scene.id)} className={`opacity-0 group-hover/scene:opacity-100 p-1 hover:text-red-500 transition-all ${isDarkMode ? 'text-[#333]' : 'text-gray-300'}`} title={t("ui.delete_scene")} disabled={act.scenes.length <= 1}>
+                        <button onClick={() => onDeleteScene(act.id, scene.id)} className={`opacity-0 group-hover/scene:opacity-100 p-1 hover:text-red-500 transition-all ${isDarkMode ? 'text-[#333]' : 'text-gray-300'}`} title={t("ui.delete_scene")} disabled={act.scenes.length <= 1}>
                           <Trash2 className="size-3" />
                         </button>
                       </Reorder.Item>)}
@@ -12102,8 +10650,6 @@ function PropertiesModal({
     t
   } = useTranslation();
   const data = entity.type === 'act' ? worldStructure.find(a => a.id === entity.id) : worldStructure.flatMap(a => a.scenes).find(s => s.id === entity.id);
-  const imageInputRef = useRef<HTMLInputElement>(null);
-  const audioInputRef = useRef<HTMLInputElement>(null);
   if (!data) return null;
   const isScene = entity.type === 'scene';
   const sceneData = data as Scene;
@@ -12163,7 +10709,7 @@ function PropertiesModal({
                          <span className="text-3xl grayscale-[0.2] hover:grayscale-0 transition-all leading-none">{flag}</span>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <SmartFilePicker label="" value={data.displayImages?.[lang] || (idx === 0 ? data.displayImage : undefined)} category="backgrounds" isDarkMode={isDarkMode} fileInputRef={imageInputRef} accept="image/*,video/*" onSelect={val => {
+                        <SmartFilePicker label="" value={data.displayImages?.[lang] || (idx === 0 ? data.displayImage : undefined)} category="backgrounds" isDarkMode={isDarkMode} accept="image/*,video/*" onSelect={val => {
                     recordChange(`Update ${entity.type}`, `[${data.name}] Media (${lang}) set to ${val}`);
                     const newImages = {
                       ...(data.displayImages || {}),
@@ -12190,7 +10736,7 @@ function PropertiesModal({
                     </div>;
             })}
               </div> : <div>
-                <SmartFilePicker label={t("ui.display_media")} value={data.displayImage} category="backgrounds" isDarkMode={isDarkMode} fileInputRef={imageInputRef} accept="image/*,video/*" onSelect={val => {
+                <SmartFilePicker label={t("ui.display_media")} value={data.displayImage} category="backgrounds" isDarkMode={isDarkMode} accept="image/*,video/*" onSelect={val => {
               recordChange(`Update ${entity.type}`, `[${data.name}] Media set to ${val}`);
               onUpdate(entity.type, entity.id, {
                 displayImage: val
@@ -12227,7 +10773,7 @@ function PropertiesModal({
                            <span className="text-3xl grayscale-[0.2] hover:grayscale-0 transition-all leading-none">{flag}</span>
                         </div>
                         <div className="flex-1 min-w-0">
-                          <SmartFilePicker label={t("ui.background_loop")} value={sceneData.backgroundLoops?.[lang] || (idx === 0 ? sceneData.backgroundLoop || 'None' : 'None')} category="music" isDarkMode={isDarkMode} fileInputRef={audioInputRef} accept=".wav,.mp3,.mid" hasError={hasLengthMismatch} errorMessage={t("issue.loop_length_mismatch", { lang: fullName, current: currentLength, default: defaultLength })} onSelect={val => {
+                          <SmartFilePicker label={t("ui.background_loop")} value={sceneData.backgroundLoops?.[lang] || (idx === 0 ? sceneData.backgroundLoop || 'None' : 'None')} category="music" isDarkMode={isDarkMode} accept=".wav,.mp3,.mid" hasError={hasLengthMismatch} errorMessage={t("issue.loop_length_mismatch", { lang: fullName, current: currentLength, default: defaultLength })} onSelect={val => {
                     recordChange(`Update scene`, `[${sceneData.name}] Loop (${lang}) set to ${val}`);
                     const valName = val ? val.split('/').pop() : val;
                     const sample = MUSIC_SAMPLE_FILES.find(f => f.name === valName);
@@ -12265,7 +10811,7 @@ function PropertiesModal({
                         </div>
                       </div>;
             }) : <div className="mt-0">
-                    <SmartFilePicker label={t("ui.background_loop")} value={sceneData.backgroundLoop} category="music" isDarkMode={isDarkMode} fileInputRef={audioInputRef} accept=".wav,.mp3,.mid" onSelect={val => {
+                    <SmartFilePicker label={t("ui.background_loop")} value={sceneData.backgroundLoop} category="music" isDarkMode={isDarkMode} accept=".wav,.mp3,.mid" onSelect={val => {
                 recordChange(`Update scene`, `[${data.name}] Loop set to ${val}`);
                 onUpdate(entity.type, entity.id, {
                   backgroundLoop: val
@@ -12731,7 +11277,7 @@ function TargetRoutingModal({
                     <div className="flex items-center gap-2 mb-3">
                       <input type="text" value={gf.name} onChange={e => {
                     const newGfs = [...projectGeofences];
-                    newGfs[i].name = e.target.value;
+                    newGfs[i] = { ...newGfs[i], name: e.target.value };
                     setProjectGeofences(newGfs);
                   }} placeholder={t("ui.geofence_name")} className={`flex-1 text-[12px] font-bold p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-white focus:border-[#444]' : 'bg-gray-50 border-gray-200 focus:border-gray-300'}`} />
                       <button onClick={() => {
@@ -12745,7 +11291,7 @@ function TargetRoutingModal({
                       <label className={`text-[9px] uppercase tracking-widest font-bold mb-2 ms-1 block ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}>{t("ui.geojson_payload")}</label>
                       <textarea value={gf.json} onChange={e => {
                     const newGfs = [...projectGeofences];
-                    newGfs[i].json = e.target.value;
+                    newGfs[i] = { ...newGfs[i], json: e.target.value };
                     setProjectGeofences(newGfs);
                   }} placeholder={t("ui.paste_full_geojson_s")} rows={6} className={`w-full text-[11px] font-mono p-3 rounded outline-none resize-y border custom-scrollbar leading-relaxed ${isDarkMode ? 'bg-[#0A0A0C] border-[#2A2A2F] text-gray-300 focus:border-[#444]' : 'bg-gray-100 border-gray-200 text-gray-700'}`} />
                     </div>
@@ -12774,17 +11320,17 @@ function TargetRoutingModal({
                 {projectIBeacons.map((beacon, i) => <div key={beacon.id} className="flex gap-2 items-center">
                     <input type="text" value={beacon.name} onChange={e => {
                   const newBcns = [...projectIBeacons];
-                  newBcns[i].name = e.target.value;
+                  newBcns[i] = { ...newBcns[i], name: e.target.value };
                   setProjectIBeacons(newBcns);
                 }} placeholder={t("ui.locationbeacon_name")} className={`flex-1 text-[11px] font-bold p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-white focus:border-[#555]' : 'bg-white border-gray-200 focus:border-gray-400'}`} />
                     <input type="number" value={beacon.major || ''} onChange={e => {
                   const newBcns = [...projectIBeacons];
-                  newBcns[i].major = parseInt(e.target.value) || 0;
+                  newBcns[i] = { ...newBcns[i], major: parseInt(e.target.value) || 0 };
                   setProjectIBeacons(newBcns);
                 }} placeholder={t("ui.major")} className={`w-20 text-[11px] font-mono p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-[#AAA] focus:border-[#555]' : 'bg-white border-gray-200 focus:border-gray-400'}`} title={t("ui.major_integer")} />
                     <input type="number" value={beacon.minor || ''} onChange={e => {
                   const newBcns = [...projectIBeacons];
-                  newBcns[i].minor = parseInt(e.target.value) || 0;
+                  newBcns[i] = { ...newBcns[i], minor: parseInt(e.target.value) || 0 };
                   setProjectIBeacons(newBcns);
                 }} placeholder={t("ui.minor")} className={`w-20 text-[11px] font-mono p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-[#AAA] focus:border-[#555]' : 'bg-white border-gray-200 focus:border-gray-400'}`} title={t("ui.minor_integer")} />
                     <button onClick={() => {
@@ -12816,7 +11362,7 @@ function TargetRoutingModal({
                      <div className="flex justify-between items-center mb-3">
                        <input type="text" value={barcode.name} onChange={e => {
                     const newBc = [...projectBarcodes];
-                    newBc[i].name = e.target.value;
+                    newBc[i] = { ...newBc[i], name: e.target.value };
                     setProjectBarcodes(newBc);
                   }} placeholder={t("ui.friendly_name_eg_sec")} className={`flex-1 text-[11px] font-bold p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-white focus:border-[#555]' : 'bg-gray-50 border-gray-200 focus:border-gray-400'}`} />
                        <button onClick={() => {
@@ -12829,7 +11375,7 @@ function TargetRoutingModal({
                      <div className="flex gap-2">
                        <select value={barcode.type} onChange={e => {
                     const newBc = [...projectBarcodes];
-                    newBc[i].type = e.target.value as any;
+                    newBc[i] = { ...newBc[i], type: e.target.value as any };
                     setProjectBarcodes(newBc);
                   }} className={`w-32 text-[11px] font-bold p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-gray-300 focus:border-[#555]' : 'bg-gray-50 border-gray-200 focus:border-gray-400'}`}>
                          <option value="Code 128">{t("ui.code_128")}</option>
@@ -12838,7 +11384,7 @@ function TargetRoutingModal({
                        </select>
                        <input type="text" value={barcode.value} onChange={e => {
                     const newBc = [...projectBarcodes];
-                    newBc[i].value = e.target.value;
+                    newBc[i] = { ...newBc[i], value: e.target.value };
                     setProjectBarcodes(newBc);
                   }} placeholder={t("ui.barcode_payload__str")} className={`flex-1 text-[11px] font-mono p-2.5 rounded outline-none border transition-colors ${isDarkMode ? 'bg-[#121215] border-[#2A2A2F] text-[#AAA] focus:border-[#555]' : 'bg-gray-50 border-gray-200 focus:border-gray-400'}`} />
                      </div>

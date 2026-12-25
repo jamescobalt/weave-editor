@@ -443,5 +443,14 @@
   "ui.survey_btn",
   "ui.or",
   "ui.video_testimonial_btn",
-  "ui.photo_overlay"
+  "ui.photo_overlay",
+  "unsaved.leave",
+  "unsaved.replace",
+  "backup.failed",
+  "backup.export_now",
+  "crash.title",
+  "crash.desc",
+  "crash.download",
+  "crash.reload",
+  "crash.welcome"
 ]
