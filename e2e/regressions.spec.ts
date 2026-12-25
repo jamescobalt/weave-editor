@@ -31,6 +31,26 @@ test.describe('undo', () => {
     await expect(card(page, 'Awakening')).toBeVisible();
   });
 
+  test('a rename finished by closing the scene settings with Escape is its own undo step', async ({ page }) => {
+    await openSample(page);
+    await page.getByRole('button', { name: /The Ordinary World/i }).first().click();
+    await page.getByText('World Hierarchy').waitFor();
+    const row = page.locator('.group\\/scene', { hasText: 'The Ordinary World' });
+    await row.hover();
+    await row.getByRole('button').last().click();
+    const name = page.getByText('Label', { exact: true }).locator('xpath=following::input[1]');
+    await name.fill('Home');
+    await page.keyboard.press('Escape');
+    await expect(page.getByText('Scene Settings')).toHaveCount(0);
+    const sceneNames = async () => (await saved(page)).acts.flatMap((act: any) => act.scenes).map((scene: any) => scene.name);
+    await expect.poll(sceneNames).toContain('Home');
+    await page.keyboard.press('Control+h');
+    await expect(page.getByText(/Name changed/)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await undo(page);
+    await expect.poll(sceneNames).toContain('The Ordinary World');
+  });
+
   test('undo while typing leaves other changes alone', async ({ page }) => {
     await openSample(page);
     await selectNode(page, 'The Baker');
@@ -245,6 +265,10 @@ test('a full browser storage shows a warning instead of a blank page', async ({ 
   await nameField(page).fill('A considerably longer name than there is room for');
   await expect(card(page, 'A considerably longer name')).toBeVisible();
   await expect(page.getByText(/could not back up your latest changes/)).toBeVisible();
+  await page.locator('header img, header svg').first().click();
+  await expect(page.getByRole('button', { name: 'Proceed Anyway' })).toBeVisible();
+  await expect(page.getByText(/could not back up your latest changes/)).toHaveCount(2);
+  await expect(page.getByText(/choose Restore/)).toHaveCount(0);
 });
 
 test('the interface language can be changed and is remembered', async ({ page }) => {
@@ -258,4 +282,17 @@ test('the interface language can be changed and is remembered', async ({ page })
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   await expect(page.getByText('Nombre del nodo', { exact: true })).toBeVisible();
+});
+
+test('dragging follows the pointer in a right-to-left language', async ({ page }) => {
+  await open(page, project([node('1', 1, 0), node('2', 2, 0)]));
+  await page.evaluate(() => localStorage.setItem('weave_language', 'ar'));
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await dragCard(page, 'Card 2', 0, 0);
+  await page.waitForTimeout(300);
+  expect((await savedNode(page, '2')).columnIndex).toBe(1);
+  // Steps run from right to left.
+  await dragCard(page, 'Card 2', -1, 1);
+  await expect.poll(async () => { const { columnIndex, slotIndex } = await savedNode(page, '2'); return [columnIndex, slotIndex]; }).toEqual([2, 1]);
 });

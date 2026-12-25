@@ -35,8 +35,8 @@ interface Publication extends Destination {
   manifest: string;
   assets: Asset[];
   wipe: boolean;
-  /** Publish although some files can't be read. */
-  allowMissing?: boolean;
+  /** Files that may be missing from a wiped bucket, because the user was told that they can't be read. */
+  allowMissing?: string[];
   /** Runs once it is certain that the project will be sent. */
   onBeforeSend?: () => void;
 }
@@ -142,7 +142,7 @@ export async function publishProject(publication: Publication): Promise<PublishR
     if (file) contents.set(path, file);
     else missing.push({ path, category, reason: 'unreadable' });
   }
-  if (wipe && missing.length > 0 && !publication.allowMissing) return { status: 'missing', failed: missing };
+  if (wipe && missing.some(({ path }) => !publication.allowMissing?.includes(path))) return { status: 'missing', failed: missing };
 
   publication.onBeforeSend?.();
   onProgress?.({ phase: 'manifest' });

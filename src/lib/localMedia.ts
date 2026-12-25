@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { canonicalValue, resolvePath } from './localPaths';
+import { isAmbiguous, resolvePath } from './localPaths';
 
 /**
  * The folder on the visitor's computer that holds a project's own media.
@@ -14,8 +14,8 @@ export interface LocalMedia {
   /** Media files in the folder, relative to it, sorted. */
   paths: string[];
   isRemembered: boolean;
-  /** Goes up each time the visitor chooses a folder. */
-  chosenCount: number;
+  /** Goes up each time files were found or changed. */
+  filesVersion: number;
 }
 
 type FolderHandle = FileSystemDirectoryHandle & {
@@ -28,7 +28,7 @@ type PickerWindow = Window & { showDirectoryPicker?(options: { id: string; mode:
 const MEDIA_FILE = /\.(wav|mp3|ogg|oga|m4a|aac|flac|mid|vtt|srt|png|jpe?g|gif|webp|svg|avif|mp4|webm|mov)$/i;
 const MAX_DEPTH = 6;
 
-let media: LocalMedia = { projectId: '', status: 'none', name: '', paths: [], isRemembered: false, chosenCount: 0 };
+let media: LocalMedia = { projectId: '', status: 'none', name: '', paths: [], isRemembered: false, filesVersion: 0 };
 let folder: FolderHandle | null = null;
 let files = new Map<string, File>();
 const urls = new Map<File, string>();
@@ -70,15 +70,22 @@ const withStore = <T,>(mode: IDBTransactionMode, use: (store: IDBObjectStore) =>
     };
   });
 
+const canRead = async (directory: FolderHandle): Promise<boolean> =>
+  ((await directory.queryPermission?.({ mode: 'read' })) ?? 'granted') === 'granted';
+
 async function readFolder(directory: FolderHandle, prefix = '', depth = 0, found = new Map<string, File>()): Promise<Map<string, File>> {
   const entries: (FileSystemDirectoryHandle | FileSystemFileHandle)[] = [];
   for await (const entry of directory.values()) entries.push(entry);
   await Promise.all(entries.map(async (entry) => {
     if (entry.name.startsWith('.') || entry.name === 'node_modules') return;
-    if (entry.kind === 'directory') {
-      if (depth < MAX_DEPTH) await readFolder(entry as FolderHandle, `${prefix}${entry.name}/`, depth + 1, found);
-    } else if (MEDIA_FILE.test(entry.name)) {
-      found.set(prefix + entry.name, await (entry as FileSystemFileHandle).getFile());
+    try {
+      if (entry.kind === 'directory') {
+        if (depth < MAX_DEPTH) await readFolder(entry as FolderHandle, `${prefix}${entry.name}/`, depth + 1, found);
+      } else if (MEDIA_FILE.test(entry.name)) {
+        found.set(prefix + entry.name, await (entry as FileSystemFileHandle).getFile());
+      }
+    } catch {
+      // A file another program is just replacing, or a folder without access, must not hide all the others.
     }
   }));
   return found;
@@ -88,8 +95,15 @@ async function readFolder(directory: FolderHandle, prefix = '', depth = 0, found
 export async function rescanLocalFolder(): Promise<void> {
   const directory = folder;
   if (!directory || media.status !== 'ready') return;
-  const found = await readFolder(directory).catch(() => new Map<string, File>());
-  if (folder !== directory) return;
+  if (!(await canRead(directory))) {
+    // Browsers can take access back while the page is open.
+    if (folder !== directory) return;
+    setFiles(new Map());
+    publish({ status: 'locked', paths: [] });
+    return;
+  }
+  const found = await readFolder(directory).catch(() => null);
+  if (!found || folder !== directory) return;
   let hasChanged = found.size !== files.size;
   for (const [path, file] of found) {
     const known = files.get(path);
@@ -98,7 +112,7 @@ export async function rescanLocalFolder(): Promise<void> {
   }
   if (!hasChanged) return;
   setFiles(found);
-  publish({ paths: [...found.keys()].sort() });
+  publish({ paths: [...found.keys()].sort(), filesVersion: media.filesVersion + 1 });
 }
 
 /** Switches to the folder that was last chosen for this project, if any. */
@@ -109,10 +123,10 @@ export async function openLocalMedia(projectId: string): Promise<void> {
   publish({ projectId, status: 'none', name: '', paths: [], isRemembered: false });
   const remembered: FolderHandle | undefined = await withStore('readonly', (store) => store.get(projectId)).catch(() => undefined);
   if (!remembered || media.projectId !== projectId || folder) return;
-  const permission = (await remembered.queryPermission?.({ mode: 'read' })) ?? 'granted';
+  const isAllowed = await canRead(remembered);
   if (media.projectId !== projectId || folder) return;
   folder = remembered;
-  if (permission === 'granted') {
+  if (isAllowed) {
     publish({ status: 'ready', name: remembered.name, isRemembered: true });
     await rescanLocalFolder();
   } else {
@@ -143,18 +157,21 @@ export async function chooseLocalFolder(): Promise<void> {
   const { projectId } = media;
   const showPicker = (window as PickerWindow).showDirectoryPicker;
   if (showPicker) {
+    let picked: FolderHandle | undefined;
     try {
-      const picked = await showPicker.call(window, { id: 'weave-media', mode: 'read' });
-      const found = await readFolder(picked);
+      picked = await showPicker.call(window, { id: 'weave-media', mode: 'read' });
+    } catch (error) {
+      if ((error as DOMException).name === 'AbortError') return;
+      // Embedded pages may not open this picker; the file input below still works there.
+    }
+    if (picked) {
+      const found = await readFolder(picked).catch(() => new Map<string, File>());
       if (media.projectId !== projectId) return;
       const isRemembered = await withStore('readwrite', (store) => store.put(picked, projectId)).then(() => true, () => false);
       folder = picked;
       setFiles(found);
-      publish({ status: 'ready', name: picked.name, paths: [...found.keys()].sort(), isRemembered, chosenCount: media.chosenCount + 1 });
+      publish({ status: 'ready', name: picked.name, paths: [...found.keys()].sort(), isRemembered, filesVersion: media.filesVersion + 1 });
       return;
-    } catch (error) {
-      if ((error as DOMException).name === 'AbortError') return;
-      // Embedded pages may not open this picker; the file input below still works there.
     }
   }
   const picked = await pickWithInput();
@@ -165,7 +182,7 @@ export async function chooseLocalFolder(): Promise<void> {
     .filter(([path]) => MEDIA_FILE.test(path)));
   folder = null;
   setFiles(found);
-  publish({ status: 'ready', name, paths: [...found.keys()].sort(), isRemembered: false, chosenCount: media.chosenCount + 1 });
+  publish({ status: 'ready', name, paths: [...found.keys()].sort(), isRemembered: false, filesVersion: media.filesVersion + 1 });
 }
 
 export async function forgetLocalFolder(): Promise<void> {
@@ -179,6 +196,10 @@ export async function forgetLocalFolder(): Promise<void> {
 export const localPath = (assetPath: string): string | undefined =>
   media.status === 'ready' ? resolvePath(media.paths, assetPath) : undefined;
 
+/** Whether the folder has several files that an asset path could stand for. */
+export const isLocalPathAmbiguous = (assetPath: string): boolean =>
+  media.status === 'ready' && isAmbiguous(media.paths, assetPath);
+
 export const localFile = (assetPath: string): File | undefined => {
   const path = localPath(assetPath);
   return path === undefined ? undefined : files.get(path);
@@ -191,6 +212,3 @@ export function localUrl(assetPath: string): string | undefined {
   urls.set(file, url);
   return url;
 }
-
-/** What to store in the project for a file in the folder. */
-export const localAssetPath = (path: string, category: string): string => canonicalValue(media.paths, path, category);

@@ -478,5 +478,6 @@
   "media.disconnect": "Desconectar",
   "media.your_folder": "Tu carpeta: {name}",
   "media.not_found": "{file} no está en la carpeta de medios, así que no se puede reproducir ni publicar.",
-  "media.no_folder": "Para reproducir y publicar {file}, elige la carpeta donde está."
+  "media.no_folder": "Para reproducir y publicar {file}, elige la carpeta donde está.",
+  "media.ambiguous": "La carpeta de medios tiene más de un {file}. Elige el correcto en la lista."
 }

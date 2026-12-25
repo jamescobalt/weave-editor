@@ -47,7 +47,9 @@ describe('publishing', () => {
     expect(await publishProject(publication({ wipe: true, onBeforeSend }))).toEqual({ status: 'missing', failed });
     expect(requests).toEqual([]);
     expect(onBeforeSend).not.toHaveBeenCalled();
-    expect(await publishProject(publication({ wipe: true, allowMissing: true }))).toEqual({ status: 'incomplete', failed, total: 2 });
+    expect(await publishProject(publication({ wipe: true, allowMissing: ['music/b.mp3'] }))).toEqual({ status: 'missing', failed });
+    expect(requests).toEqual([]);
+    expect(await publishProject(publication({ wipe: true, allowMissing: ['music/a.mp3'] }))).toEqual({ status: 'incomplete', failed, total: 2 });
     expect(requests).toEqual(['manifest', 'music/b.mp3']);
   });
 

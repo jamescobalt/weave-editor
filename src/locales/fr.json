@@ -478,5 +478,6 @@
   "media.disconnect": "Déconnecter",
   "media.your_folder": "Votre dossier : {name}",
   "media.not_found": "{file} n'est pas dans le dossier multimédia et ne peut donc être ni lu ni publié.",
-  "media.no_folder": "Pour lire et publier {file}, choisissez le dossier qui le contient."
+  "media.no_folder": "Pour lire et publier {file}, choisissez le dossier qui le contient.",
+  "media.ambiguous": "Le dossier multimédia contient plusieurs fichiers {file}. Choisissez le bon dans la liste."
 }

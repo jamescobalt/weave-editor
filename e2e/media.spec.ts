@@ -17,15 +17,23 @@ const wav = (seconds: number): number[] => {
 const provideFolder = (page: Page, files: Record<string, number[]>) => page.addInitScript(async (contents) => {
   (window as any).showDirectoryPicker = async () => {
     const root = await navigator.storage.getDirectory();
-    const folder = await root.getDirectoryHandle('My Story', { create: true });
-    for (const [path, bytes] of Object.entries(contents)) {
+    const folder: any = await root.getDirectoryHandle('My Story', { create: true });
+    const put = async (path: string, bytes: number[]) => {
       const names = path.split('/');
       let directory = folder;
       for (const name of names.slice(0, -1)) directory = await directory.getDirectoryHandle(name, { create: true });
       const writer = await (await directory.getFileHandle(names.at(-1)!, { create: true })).createWritable();
       await writer.write(new Uint8Array(bytes));
       await writer.close();
-    }
+    };
+    for (const [path, bytes] of Object.entries(contents)) await put(path, bytes);
+    // One file that can't be read, as when another program is just saving it.
+    const values = folder.values.bind(folder);
+    folder.values = async function* () {
+      yield* values();
+      yield { kind: 'file', name: 'broken.wav', getFile: async () => { throw new DOMException('gone', 'NotFoundError'); } };
+    };
+    Object.assign(window, { mediaFolder: folder, putInFolder: put });
     return folder;
   };
 }, files);
@@ -40,7 +48,7 @@ test.describe('media folder', () => {
     await audioPicker(page).selectOption('custom');
     await page.getByRole('button', { name: 'Choose media folder' }).click();
     await audioPicker(page).selectOption({ label: 'forest/intro.wav' });
-    await expect.poll(() => savedNode(page, '1')).toMatchObject({ audioFile: 'music/intro.wav', audioFileLength: 2.5, duration: 2.5 });
+    await expect.poll(() => savedNode(page, '1')).toMatchObject({ audioFile: 'music/forest/intro.wav', audioFileLength: 2.5, duration: 2.5 });
     await expect(page.locator('wave-audio-path-player')).toHaveAttribute('src', /^blob:/);
     await page.reload();
     await selectNode(page, 'Card 1');
@@ -57,6 +65,61 @@ test.describe('media folder', () => {
     await expect.poll(async () => (await savedNode(page, '1')).audioFileLength).toBe(3);
     await page.keyboard.press('Control+z');
     await expect.poll(async () => (await savedNode(page, '1')).audioFileLength).toBe(15);
+  });
+
+  test('a file from the folder is heard in the preview', async ({ page }) => {
+    await provideFolder(page, { 'intro.wav': wav(2.5) });
+    await page.addInitScript(() => {
+      const heard: number[] = [];
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, ...args: any) {
+        if (this.buffer) heard.push(Math.round(this.buffer.duration * 10) / 10);
+        return start.apply(this, args);
+      };
+      Object.assign(window, { heard });
+    });
+    await open(page, project([node('1', 1, 0, { audioFile: 'music/intro.wav', audioFileLength: 15, duration: 15 })]));
+    await selectNode(page, 'Card 1');
+    await page.getByRole('button', { name: 'Choose media folder' }).click();
+    await expect.poll(async () => (await savedNode(page, '1')).audioFileLength).toBe(2.5);
+    await page.getByTitle('Run (Ctrl+R)').click();
+    await expect.poll(() => page.evaluate(() => (window as any).heard)).toContain(2.5);
+  });
+
+  test('files added or recorded again while the editor is open are noticed', async ({ page }) => {
+    await provideFolder(page, { 'es/intro.wav': wav(2) });
+    await open(page, project([node('1', 1, 0), node('2', 2, 0, { audioFile: 'music/intro.wav', audioFileLength: 15 })]));
+    await selectNode(page, 'Card 1');
+    await audioPicker(page).selectOption('custom');
+    await page.getByRole('button', { name: 'Choose media folder' }).click();
+    await audioPicker(page).selectOption({ label: 'es/intro.wav' });
+    await expect.poll(async () => (await savedNode(page, '1')).audioFileLength).toBe(2);
+    await page.evaluate(async (files) => {
+      for (const [path, bytes] of Object.entries(files)) await (window as any).putInFolder(path, bytes);
+      window.dispatchEvent(new Event('focus'));
+    }, { 'es/intro.wav': wav(4), 'en/intro.wav': wav(1) });
+    await expect.poll(async () => (await savedNode(page, '1')).audioFileLength).toBe(4);
+    await expect(audioPicker(page)).toHaveValue('local:es/intro.wav');
+    await selectNode(page, 'Card 2');
+    await expect(page.getByText('The media folder has more than one intro.wav.')).toBeVisible();
+  });
+
+  test('access that the browser takes back can be allowed again', async ({ page }) => {
+    await provideFolder(page, { 'intro.wav': wav(2) });
+    await open(page, project([node('1', 1, 0, { audioFile: 'music/intro.wav', audioFileLength: 15 })]));
+    await selectNode(page, 'Card 1');
+    await page.getByRole('button', { name: 'Choose media folder' }).click();
+    await expect(audioPicker(page)).toHaveValue('local:intro.wav');
+    await page.evaluate(() => {
+      let permission = 'prompt';
+      Object.assign((window as any).mediaFolder, {
+        queryPermission: async () => permission,
+        requestPermission: async () => (permission = 'granted'),
+      });
+      window.dispatchEvent(new Event('focus'));
+    });
+    await page.getByRole('button', { name: /Allow access/ }).click();
+    await expect(audioPicker(page)).toHaveValue('local:intro.wav');
   });
 
   test('a file outside the folder is pointed out', async ({ page }) => {

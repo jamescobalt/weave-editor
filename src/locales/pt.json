@@ -478,5 +478,6 @@
   "media.disconnect": "Desconectar",
   "media.your_folder": "Sua pasta: {name}",
   "media.not_found": "{file} não está na pasta de mídia, por isso não pode ser reproduzido nem publicado.",
-  "media.no_folder": "Para reproduzir e publicar {file}, escolha a pasta em que ele está."
+  "media.no_folder": "Para reproduzir e publicar {file}, escolha a pasta em que ele está.",
+  "media.ambiguous": "A pasta de mídia tem mais de um {file}. Escolha o correto na lista."
 }

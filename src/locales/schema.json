@@ -478,5 +478,6 @@
   "media.disconnect",
   "media.your_folder",
   "media.not_found",
-  "media.no_folder"
+  "media.no_folder",
+  "media.ambiguous"
 ]

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, FolderOpen, Plus } from 'lucide-react';
 import { useTranslation } from '../i18n';
-import { chooseLocalFolder, localAssetPath, localPath, unlockLocalFolder, useLocalMedia } from '../lib/localMedia';
+import { chooseLocalFolder, isLocalPathAmbiguous, localPath, unlockLocalFolder, useLocalMedia } from '../lib/localMedia';
+import { canonicalValue } from '../lib/localPaths';
 import { assetFolder, assetPath, getMediaOptions, isSampleFile, MediaCategory } from '../lib/media';
 
 const LOCAL = 'local:';
@@ -30,12 +31,15 @@ export default function SmartFilePicker({ value, onSelect, category, isDarkMode,
   const media = useLocalMedia();
   const inputRef = useRef<HTMLInputElement>(null);
   const samples = getMediaOptions(category);
-  const localFiles = media.paths.filter((path) => isAccepted(path, accept) && !isSampleFile(path));
+  /** What the project stores for a file in the folder. */
+  const valueFor = (path: string) => canonicalValue(path, assetFolder(path, category));
+  const localFiles = media.paths.filter((path) => isAccepted(path, accept) && !isSampleFile(valueFor(path)));
   const isNone = !value || value === 'None';
   const displayValue = isNone ? undefined : value.split('/').pop();
-  const isSample = !!displayValue && samples.some((sample) => sample.name === displayValue);
-  const ownFile = isNone || isSample ? undefined : assetPath(value, category);
-  const connectedPath = ownFile && localPath(ownFile);
+  const path = isNone ? undefined : assetPath(value, category);
+  const connectedPath = path && !isSampleFile(path) ? localPath(path) : undefined;
+  const isSample = !!path && !connectedPath && path.split('/').length === 2 && samples.some((sample) => sample.name === displayValue);
+  const ownFile = isSample ? undefined : path;
   const isListed = !!connectedPath && localFiles.includes(connectedPath);
   const [isCustomMode, setIsCustomMode] = useState(!isNone && !isSample);
   useEffect(() => {
@@ -48,10 +52,8 @@ export default function SmartFilePicker({ value, onSelect, category, isDarkMode,
     setIsCustomMode(choice === 'custom');
     if (choice === 'custom') return;
     if (choice === 'none') onClear();
-    else if (choice.startsWith(LOCAL)) {
-      const path = choice.slice(LOCAL.length);
-      onSelect(localAssetPath(path, assetFolder(path, category)));
-    } else onSelect(assetPath(choice, category));
+    else if (choice.startsWith(LOCAL)) onSelect(valueFor(choice.slice(LOCAL.length)));
+    else onSelect(assetPath(choice, category));
   };
   const linkClass = 'flex items-center gap-1.5 text-[10px] font-bold text-primary hover:underline text-start';
 
@@ -66,7 +68,8 @@ export default function SmartFilePicker({ value, onSelect, category, isDarkMode,
             <option value="custom">{t("ui.custom_file_local")}</option>
             <option value="none">{t("ui.none")}</option>
             {localFiles.length > 0 && <optgroup label={t("media.your_folder", { name: media.name })}>
-              {localFiles.map(path => <option key={path} value={LOCAL + path}>{path}</option>)}
+              {/* 'a.mp3' and 'music/a.mp3' are stored alike, so only the one that is found can be chosen. */}
+              {localFiles.map(path => <option key={path} value={LOCAL + path} disabled={localPath(valueFor(path)) !== path}>{path}</option>)}
             </optgroup>}
             <optgroup label={t("ui.sample_library")}>
               {samples.map(({ name, length }) => {
@@ -91,7 +94,7 @@ export default function SmartFilePicker({ value, onSelect, category, isDarkMode,
               <span className="truncate">{ownFile ? displayValue : t("ui.select_local_file")}</span>
               <Plus className={`size-3 transition-colors ${isDarkMode ? 'text-[#666]' : 'text-gray-300'} group-hover:text-primary`} />
             </button>
-            {ownFile && media.status === 'ready' && <p role="status" className="text-[10px] leading-relaxed text-[#FF5252]">{t("media.not_found", { file: displayValue! })}</p>}
+            {ownFile && media.status === 'ready' && <p role="status" className="text-[10px] leading-relaxed text-[#FF5252]">{t(isLocalPathAmbiguous(ownFile) ? "media.ambiguous" : "media.not_found", { file: displayValue! })}</p>}
             {ownFile && media.status === 'none' && <p className={`text-[10px] leading-relaxed ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>{t("media.no_folder", { file: displayValue! })}</p>}
             {media.status === 'locked'
               ? <button onClick={() => unlockLocalFolder()} className={linkClass}><FolderOpen className="size-3 shrink-0" />{t("media.reconnect", { name: media.name })}</button>

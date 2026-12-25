@@ -97,7 +97,7 @@ import { isSessionActive, markSessionActive, readBackup, writeBackup } from './l
 import { useProject } from './lib/useProject';
 import { collectAssets, publishProject, uploadAssets, FailedFile, PublishProgress, PublishResult } from './lib/publish';
 import { getMediaUrl, isMediaReachable, measureDuration, MUSIC_SAMPLE_FILES, readAsset, SFX_SAMPLE_FILES, VOCAL_SAMPLE_FILES } from './lib/media';
-import { localFile, openLocalMedia, rescanLocalFolder, unlockLocalFolder, useLocalMedia } from './lib/localMedia';
+import { openLocalMedia, rescanLocalFolder, unlockLocalFolder, useLocalMedia } from './lib/localMedia';
 import { nextStep, nodeTiming, startNodeOf } from './lib/playback';
 import LocalMediaPanel from './components/LocalMediaPanel';
 import PublishModal from './components/PublishModal';
@@ -2795,14 +2795,15 @@ function MobilePreview({
         const prevNode = nodes.find(n => n.id === prevNodeId);
         if (prevNode?.routingType === 'Photo') {
           setFlashActive(true);
-          const t = setTimeout(() => {
-            setFlashActive(false);
-          }, 450);
-          return () => clearTimeout(t);
         }
       }
     }
   }, [activeNodeId, nodes]);
+  useEffect(() => {
+    if (!flashActive) return;
+    const timer = setTimeout(() => setFlashActive(false), 450);
+    return () => clearTimeout(timer);
+  }, [flashActive]);
   const currentNode = React.useMemo(() => {
     return nodes.find(n => n.id === activeNodeId) || null;
   }, [activeNodeId, nodes]);
@@ -3415,6 +3416,10 @@ const startNodeIds = (project: ProjectState): string[] =>
   project.nodes.filter(n => n.sceneId === project.selectedSceneId && n.columnIndex === 0).map(n => n.id);
 type HighlightTarget = 'audio' | 'display' | 'routing' | 'description' | 'targetRouting' | 'accessCode' | 'authors' | 'schedule' | 'step-1';
 let introAudioPlayedGlobal = false;
+/** How far the pointer is from the edge of the canvas where step 1 starts: the right one in right-to-left languages. */
+const canvasX = (clientX: number, rect: DOMRect): number =>
+  document.documentElement.dir === 'rtl' ? rect.right - clientX : clientX - rect.left;
+
 export default function App() {
   const generateVersion = () => {
     const now = new Date();
@@ -3887,25 +3892,27 @@ export default function App() {
     window.addEventListener('focus', rescan);
     return () => window.removeEventListener('focus', rescan);
   }, []);
+  /** The nodes with the measured length of every audio file in the media folder. The same array when nothing differs. */
+  const withMeasuredAudio = async (): Promise<Node[]> => {
+    const ownFiles = [...new Set(nodesRef.current.flatMap(n => [n.audioFile, ...Object.values(n.audioFiles ?? {})]))]
+      .filter(file => file && file !== 'None' && getMediaUrl(file, 'node-audio').startsWith('blob:'));
+    const lengths = await Promise.all(ownFiles.map(async file => [file, await measureDuration(getMediaUrl(file, 'node-audio'))] as const));
+    const next = nodesRef.current.map(n => lengths.reduce((node, [file, seconds]) => file && seconds ? withAudioLength(node, file, seconds) : node, n));
+    return next.every((n, i) => n === nodesRef.current[i]) ? nodesRef.current : next;
+  };
   useEffect(() => {
-    // Files picked before the folder was known got a guessed length.
-    if (localMedia.chosenCount === 0) return;
+    // Files picked before they could be read got a guessed length, and files can be recorded again.
+    if (localMedia.filesVersion === 0) return;
     let isCurrent = true;
-    const measure = async () => {
-      const ownFiles = [...new Set(nodesRef.current.flatMap(n => [n.audioFile, ...Object.values(n.audioFiles ?? {})]))]
-        .filter(file => file && file !== 'None' && localFile(file));
-      const lengths = await Promise.all(ownFiles.map(async file => [file, await measureDuration(getMediaUrl(file, 'node-audio'))] as const));
-      if (!isCurrent) return;
-      const next = nodesRef.current.map(n => lengths.reduce((node, [file, seconds]) => file && seconds ? withAudioLength(node, file, seconds) : node, n));
-      if (next.every((n, i) => n === nodesRef.current[i])) return;
+    withMeasuredAudio().then(next => {
+      if (!isCurrent || next === nodesRef.current) return;
       recordChange("Update Audio Lengths", `Measured the audio in ${localMedia.name}`);
       setNodes(next);
-    };
-    measure();
+    });
     return () => {
       isCurrent = false;
     };
-  }, [localMedia.chosenCount]);
+  }, [localMedia.filesVersion, localMedia.projectId]);
   /** Replaces a guessed length once the browser knows how long the picked file is. Belongs to the pick, so it is no undo step of its own. */
   const measureAudio = async (file: string) => {
     const seconds = await measureDuration(getMediaUrl(file, 'node-audio'));
@@ -3979,7 +3986,7 @@ export default function App() {
       setDraggingNodeId(nodeId);
       if (workspaceRef.current) {
         const rect = workspaceRef.current.getBoundingClientRect();
-        const x = e.clientX - rect.left;
+        const x = canvasX(e.clientX, rect);
         const y = e.clientY - rect.top;
         setDraggingNodeState({
           id: nodeId,
@@ -3993,7 +4000,7 @@ export default function App() {
     const handleMouseMove = (e: MouseEvent) => {
       if (!draggingNodeId || !workspaceRef.current) return;
       const rect = workspaceRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left;
+      const x = canvasX(e.clientX, rect);
       const y = e.clientY - rect.top;
       const dragX = x - 110;
       const dragY = y - 45;
@@ -4024,7 +4031,7 @@ export default function App() {
         return;
       }
       const rect = workspaceRef.current.getBoundingClientRect();
-      const xOffset = e.clientX - rect.left;
+      const xOffset = canvasX(e.clientX, rect);
       const yOffset = e.clientY - rect.top;
       const finalCol = Math.max(0, Math.floor((xOffset - 32) / 320));
       const finalSlot = Math.max(0, Math.floor((yOffset - 32) / 140));
@@ -4115,7 +4122,7 @@ export default function App() {
       // Start selection box with Shift key held
       if (!workspaceRef.current) return;
       const rect = workspaceRef.current.getBoundingClientRect();
-      const startX = e.clientX - rect.left;
+      const startX = canvasX(e.clientX, rect);
       const startY = e.clientY - rect.top;
       let initialSelected = [...selectedNodeIds];
       setSelectionBox({
@@ -4128,7 +4135,7 @@ export default function App() {
       const handleSelectMove = (eMove: MouseEvent) => {
         if (!workspaceRef.current) return;
         const currentRect = workspaceRef.current.getBoundingClientRect();
-        const currentX = eMove.clientX - currentRect.left;
+        const currentX = canvasX(eMove.clientX, currentRect);
         const currentY = eMove.clientY - currentRect.top;
         const minX = Math.min(startX, currentX);
         const maxX = Math.max(startX, currentX);
@@ -4165,7 +4172,7 @@ export default function App() {
       window.addEventListener('mouseup', handleSelectUp);
     }
   };
-  const buildExport = (target: 'Production' | 'Test' | 'Local') => {
+  const buildExport = (target: 'Production' | 'Test' | 'Local', exportedNodes = nodes) => {
     const buildVersion = generateVersion();
     const data = normalizeProjectPaths({
       projectId: projectIdForTarget(projectId, target),
@@ -4178,7 +4185,7 @@ export default function App() {
         ...act,
         scenes: act.scenes.map(scene => ({
           ...scene,
-          nodes: nodes.filter(n => n.sceneId === scene.id)
+          nodes: exportedNodes.filter(n => n.sceneId === scene.id)
         }))
       })),
       selectedActId: currentActId,
@@ -4234,10 +4241,10 @@ export default function App() {
       onProgress
     };
   };
-  const handlePublish = async (target: 'Production' | 'Test', options: { wipe: boolean; allowMissing: boolean }, onProgress: (progress: PublishProgress) => void): Promise<PublishResult> => {
-    await unlockLocalFolder();
+  const handlePublish = async (target: 'Production' | 'Test', options: { wipe: boolean; allowMissing: string[] }, onProgress: (progress: PublishProgress) => void): Promise<PublishResult> => {
     await rescanLocalFolder();
-    const { data, json, download } = buildExport(target);
+    await unlockLocalFolder();
+    const { data, json, download } = buildExport(target, await withMeasuredAudio());
     return publishProject({
       ...publishDestination(target, onProgress),
       ...options,
@@ -4247,8 +4254,8 @@ export default function App() {
     });
   };
   const handlePublishRetry = async (target: 'Production' | 'Test', failed: FailedFile[], onProgress: (progress: PublishProgress) => void): Promise<PublishResult> => {
-    await unlockLocalFolder();
     await rescanLocalFolder();
+    await unlockLocalFolder();
     return uploadAssets(publishDestination(target, onProgress), failed);
   };
   const [isSceneTreeOpen, setIsSceneTreeOpen] = useState(false);
@@ -5614,6 +5621,7 @@ export default function App() {
   const clearWorkspace = () => {
     setIsPlaying(false);
     openProject(emptyProject(), { unsaved: false });
+    setIsBackupFailing(false);
     setSelectedNodeIds([]);
     nodeIdCounterRef.current = 1;
   };
@@ -6701,7 +6709,7 @@ export default function App() {
             </div>
               {contextMenu && <div className="fixed bg-[#151E30] border border-[#333339] shadow-2xl py-1 z-[1000] rounded-sm min-w-[160px]" style={{
             top: contextMenu.y,
-            insetInlineStart: contextMenu.x
+            left: contextMenu.x
           }}>
                 {contextMenu.nodeId ? <>
                     {(() => {
@@ -6740,7 +6748,7 @@ export default function App() {
             <div className="relative p-8" ref={workspaceRef} onMouseMove={e => {
             if (draggingNodeId || isPanning || selectionBox || !workspaceRef.current) return;
             const rect = workspaceRef.current.getBoundingClientRect();
-            const x = e.clientX - rect.left;
+            const x = canvasX(e.clientX, rect);
             const y = e.clientY - rect.top;
             const colIndex = Math.max(0, Math.floor((x - 32) / 320));
             const slotIndex = Math.max(0, Math.floor((y - 32) / 140));
@@ -8784,7 +8792,7 @@ export default function App() {
 
             <div className="p-6">
               <p className={`text-sm leading-relaxed ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                {t(unsavedConfirmAction === 'WELCOME' ? 'unsaved.leave' : 'unsaved.replace')}
+                {t(unsavedConfirmAction !== 'WELCOME' ? 'unsaved.replace' : isBackupFailing ? 'backup.failed' : 'unsaved.leave')}
               </p>
             </div>
 
@@ -10158,6 +10166,8 @@ function PropertiesModal({
     t
   } = useTranslation();
   const data = entity.type === 'act' ? worldStructure.find(a => a.id === entity.id) : worldStructure.flatMap(a => a.scenes).find(s => s.id === entity.id);
+  // Closing with Escape removes the focused field without a blur, which would leave its edit open.
+  React.useEffect(() => endChange, [endChange]);
   if (!data) return null;
   const isScene = entity.type === 'scene';
   const sceneData = data as Scene;

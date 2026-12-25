@@ -1,11 +1,14 @@
 import type { Node } from '../types';
-import { clearRoutesTo, mapRoutingTargets, NEXT_SCENE } from './routing';
+import { clearRoutesTo, mapRoutingTargets, NEXT_SCENE, routingTargets } from './routing';
 
 export type ProjectType = 'Group' | 'Individual';
 
-/** The first number above every id in use. New nodes count up from here. */
+/**
+ * The first number above every id in use. New nodes count up from here. Ids that only a route mentions
+ * count too, or a new node would inherit the routes to a node that is gone.
+ */
 export const nextNodeId = (nodes: Node[]): number =>
-  nodes.reduce((max, node) => Math.max(max, parseInt(node.id, 10) || 0), 0) + 1;
+  Math.max(0, ...nodes.flatMap((node) => [node.id, ...routingTargets(node)]).map((id) => parseInt(id, 10) || 0)) + 1;
 
 /**
  * Gives every node its own id. Older versions could hand out an id twice after

@@ -67,6 +67,7 @@ describe('ids', () => {
   it('counts on from the highest id, including ids with a letter', () => {
     expect(nextNodeId([node('2', 0, 0), node('51A', 0, 0)])).toBe(52);
     expect(nextNodeId([])).toBe(1);
+    expect(nextNodeId([{ ...node('2', 0, 0), routingType: 'Assign Node', routingConfig: { assignedNodeId: '55' } }])).toBe(56);
   });
 
   it('gives a repeated id a new one and leaves the rest alone', () => {

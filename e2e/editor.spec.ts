@@ -1,5 +1,5 @@
 import {
-  addNodeAt, allNodes, card, expect, exportProject, goToWelcome, nameField, openFile, openSample, redo, sampleFile,
+  addNodeAt, card, expect, exportProject, goToWelcome, nameField, openFile, openSample, redo, sampleFile,
   saved, savedNode, selectNode, startNewProject, test, undo, welcomeTile,
 } from './helpers';
 
@@ -64,12 +64,8 @@ test('opening a file and exporting it again keeps its content', async ({ page })
   await openFile(page, original);
   await expect(card(page, 'Awakening')).toBeVisible();
   const exported = await exportProject(page);
-  const changesOnEveryExport = { version: '', exportedAt: '', localProjectDirectory: '', acts: [] };
-  const withoutPrelude = (file: any) => file.acts.filter((act: any) => act.id !== 'prelude');
+  const changesOnEveryExport = { version: '', exportedAt: '', localProjectDirectory: '' };
   expect({ ...exported, ...changesOnEveryExport }).toEqual({ ...original, ...changesOnEveryExport });
-  expect(withoutPrelude(exported).map((act: any) => [act.id, act.name, act.scenes.map((s: any) => s.id)]))
-    .toEqual(withoutPrelude(original).map((act: any) => [act.id, act.name, act.scenes.map((s: any) => s.id)]));
-  expect(allNodes(exported)).toEqual(allNodes(original));
 });
 
 test('a file that is not a project is refused', async ({ page }) => {

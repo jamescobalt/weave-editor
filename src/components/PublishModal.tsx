@@ -36,7 +36,7 @@ export default function PublishModal({ isDarkMode, onClose, currentUser, onExpor
   onClose: () => void;
   currentUser: CurrentUser | null;
   onExport: () => void;
-  onPublish: (target: Target, options: { wipe: boolean; allowMissing: boolean }, onProgress: (progress: PublishProgress) => void) => Promise<PublishResult>;
+  onPublish: (target: Target, options: { wipe: boolean; allowMissing: string[] }, onProgress: (progress: PublishProgress) => void) => Promise<PublishResult>;
   onRetry: (target: Target, failed: FailedFile[], onProgress: (progress: PublishProgress) => void) => Promise<PublishResult>;
 }) {
   const { t } = useTranslation();
@@ -58,7 +58,7 @@ export default function PublishModal({ isDarkMode, onClose, currentUser, onExpor
       setStep({ name: 'result', result: { status: 'failed' } });
     }
   };
-  const publish = (allowMissing = false) => {
+  const publish = (allowMissing: string[] = []) => {
     if (publishTarget === 'Local') return;
     run((onProgress) => onPublish(publishTarget, { wipe: wipeAndReplace, allowMissing }, onProgress));
   };
@@ -126,7 +126,7 @@ export default function PublishModal({ isDarkMode, onClose, currentUser, onExpor
         {result?.status === 'missing' && (
           <Panel tone="yellow" title={t('publish.missing_title')} actions={<>
             <PanelButton onClick={() => setStep({ name: 'choose' })}>{t('ui.cancel')}</PanelButton>
-            <PanelButton isDanger onClick={() => publish(true)}>{t('publish.without_files')}</PanelButton>
+            <PanelButton isDanger onClick={() => publish(result.failed.map(({ path }) => path))}>{t('publish.without_files')}</PanelButton>
           </>}>
             <p className="max-w-[420px]">{t('publish.missing_desc')}</p>
             {fileList(result.failed)}

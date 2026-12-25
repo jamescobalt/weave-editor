@@ -478,5 +478,6 @@
   "media.disconnect": "Disconnect",
   "media.your_folder": "Your folder: {name}",
   "media.not_found": "{file} is not in the media folder, so it can't be played or published.",
-  "media.no_folder": "To play and publish {file}, choose the folder it is in."
+  "media.no_folder": "To play and publish {file}, choose the folder it is in.",
+  "media.ambiguous": "The media folder has more than one {file}. Choose the right one from the list."
 }

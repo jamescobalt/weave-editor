@@ -478,5 +478,6 @@
   "media.disconnect": "Bağlantıyı kes",
   "media.your_folder": "Klasörünüz: {name}",
   "media.not_found": "{file} medya klasöründe değil, bu yüzden oynatılamaz veya yayınlanamaz.",
-  "media.no_folder": "{file} dosyasını oynatmak ve yayınlamak için bulunduğu klasörü seçin."
+  "media.no_folder": "{file} dosyasını oynatmak ve yayınlamak için bulunduğu klasörü seçin.",
+  "media.ambiguous": "Medya klasöründe birden fazla {file} var. Listeden doğru olanı seçin."
 }

@@ -478,5 +478,6 @@
   "media.disconnect": "接続を解除",
   "media.your_folder": "あなたのフォルダー: {name}",
   "media.not_found": "{file} はメディアフォルダーにないため、再生も公開もできません。",
-  "media.no_folder": "{file} を再生・公開するには、そのファイルがあるフォルダーを選択してください。"
+  "media.no_folder": "{file} を再生・公開するには、そのファイルがあるフォルダーを選択してください。",
+  "media.ambiguous": "メディアフォルダーに {file} が複数あります。リストから正しいファイルを選んでください。"
 }

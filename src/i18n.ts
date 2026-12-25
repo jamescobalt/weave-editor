@@ -487,7 +487,8 @@ export const translations: Record<Language, Record<string, string>> = {
   "media.disconnect": "Disconnect",
   "media.your_folder": "Your folder: {name}",
   "media.not_found": "{file} is not in the media folder, so it can't be played or published.",
-  "media.no_folder": "To play and publish {file}, choose the folder it is in."
+  "media.no_folder": "To play and publish {file}, choose the folder it is in.",
+  "media.ambiguous": "The media folder has more than one {file}. Choose the right one from the list."
 },
   es: {
   "welcome.sample": "Muestra",
@@ -973,7 +974,8 @@ export const translations: Record<Language, Record<string, string>> = {
   "media.disconnect": "Desconectar",
   "media.your_folder": "Tu carpeta: {name}",
   "media.not_found": "{file} no está en la carpeta de medios, así que no se puede reproducir ni publicar.",
-  "media.no_folder": "Para reproducir y publicar {file}, elige la carpeta donde está."
+  "media.no_folder": "Para reproducir y publicar {file}, elige la carpeta donde está.",
+  "media.ambiguous": "La carpeta de medios tiene más de un {file}. Elige el correcto en la lista."
 },
   tr: {
   "welcome.sample": "Örnek",
@@ -1457,7 +1459,8 @@ export const translations: Record<Language, Record<string, string>> = {
   "media.disconnect": "Bağlantıyı kes",
   "media.your_folder": "Klasörünüz: {name}",
   "media.not_found": "{file} medya klasöründe değil, bu yüzden oynatılamaz veya yayınlanamaz.",
-  "media.no_folder": "{file} dosyasını oynatmak ve yayınlamak için bulunduğu klasörü seçin."
+  "media.no_folder": "{file} dosyasını oynatmak ve yayınlamak için bulunduğu klasörü seçin.",
+  "media.ambiguous": "Medya klasöründe birden fazla {file} var. Listeden doğru olanı seçin."
 },
   hi: {
   "welcome.sample": "नमूना",
@@ -1943,7 +1946,8 @@ export const translations: Record<Language, Record<string, string>> = {
   "media.disconnect": "डिस्कनेक्ट करें",
   "media.your_folder": "आपका फ़ोल्डर: {name}",
   "media.not_found": "{file} मीडिया फ़ोल्डर में नहीं है, इसलिए इसे चलाया या प्रकाशित नहीं किया जा सकता।",
-  "media.no_folder": "{file} को चलाने और प्रकाशित करने के लिए वह फ़ोल्डर चुनें जिसमें यह है।"
+  "media.no_folder": "{file} को चलाने और प्रकाशित करने के लिए वह फ़ोल्डर चुनें जिसमें यह है।",
+  "media.ambiguous": "मीडिया फ़ोल्डर में एक से ज़्यादा {file} हैं। सूची में से सही फ़ाइल चुनें।"
 },
   fr: {
   "welcome.sample": "Exemple",
@@ -2429,7 +2433,8 @@ export const translations: Record<Language, Record<string, string>> = {
   "media.disconnect": "Déconnecter",
   "media.your_folder": "Votre dossier : {name}",
   "media.not_found": "{file} n'est pas dans le dossier multimédia et ne peut donc être ni lu ni publié.",
-  "media.no_folder": "Pour lire et publier {file}, choisissez le dossier qui le contient."
+  "media.no_folder": "Pour lire et publier {file}, choisissez le dossier qui le contient.",
+  "media.ambiguous": "Le dossier multimédia contient plusieurs fichiers {file}. Choisissez le bon dans la liste."
 },
   bn: {
   "welcome.sample": "নমুনা",
@@ -2915,7 +2920,8 @@ export const translations: Record<Language, Record<string, string>> = {
   "media.disconnect": "সংযোগ বিচ্ছিন্ন করুন",
   "media.your_folder": "আপনার ফোল্ডার: {name}",
   "media.not_found": "{file} মিডিয়া ফোল্ডারে নেই, তাই এটি চালানো বা প্রকাশ করা যাবে না।",
-  "media.no_folder": "{file} চালাতে ও প্রকাশ করতে, এটি যে ফোল্ডারে আছে সেটি বেছে নিন।"
+  "media.no_folder": "{file} চালাতে ও প্রকাশ করতে, এটি যে ফোল্ডারে আছে সেটি বেছে নিন।",
+  "media.ambiguous": "মিডিয়া ফোল্ডারে একাধিক {file} আছে। তালিকা থেকে সঠিকটি বেছে নিন।"
 },
   pt: {
   "welcome.sample": "Exemplo",
@@ -3401,7 +3407,8 @@ export const translations: Record<Language, Record<string, string>> = {
   "media.disconnect": "Desconectar",
   "media.your_folder": "Sua pasta: {name}",
   "media.not_found": "{file} não está na pasta de mídia, por isso não pode ser reproduzido nem publicado.",
-  "media.no_folder": "Para reproduzir e publicar {file}, escolha a pasta em que ele está."
+  "media.no_folder": "Para reproduzir e publicar {file}, escolha a pasta em que ele está.",
+  "media.ambiguous": "A pasta de mídia tem mais de um {file}. Escolha o correto na lista."
 },
   de: {
   "welcome.sample": "Beispiel",
@@ -3887,7 +3894,8 @@ export const translations: Record<Language, Record<string, string>> = {
   "media.disconnect": "Trennen",
   "media.your_folder": "Ihr Ordner: {name}",
   "media.not_found": "{file} liegt nicht im Medienordner und kann daher weder abgespielt noch veröffentlicht werden.",
-  "media.no_folder": "Um {file} abzuspielen und zu veröffentlichen, wählen Sie den Ordner, in dem die Datei liegt."
+  "media.no_folder": "Um {file} abzuspielen und zu veröffentlichen, wählen Sie den Ordner, in dem die Datei liegt.",
+  "media.ambiguous": "Im Medienordner gibt es mehrere Dateien namens {file}. Wähle die richtige in der Liste aus."
 },
   ja: {
   "welcome.sample": "サンプル",
@@ -4373,7 +4381,8 @@ export const translations: Record<Language, Record<string, string>> = {
   "media.disconnect": "接続を解除",
   "media.your_folder": "あなたのフォルダー: {name}",
   "media.not_found": "{file} はメディアフォルダーにないため、再生も公開もできません。",
-  "media.no_folder": "{file} を再生・公開するには、そのファイルがあるフォルダーを選択してください。"
+  "media.no_folder": "{file} を再生・公開するには、そのファイルがあるフォルダーを選択してください。",
+  "media.ambiguous": "メディアフォルダーに {file} が複数あります。リストから正しいファイルを選んでください。"
 },
   ar: {
   "welcome.sample": "نموذج",
@@ -4855,7 +4864,8 @@ export const translations: Record<Language, Record<string, string>> = {
   "media.disconnect": "قطع الاتصال",
   "media.your_folder": "مجلدك: {name}",
   "media.not_found": "{file} ليس في مجلد الوسائط، لذا لا يمكن تشغيله أو نشره.",
-  "media.no_folder": "لتشغيل {file} ونشره، اختر المجلد الموجود فيه."
+  "media.no_folder": "لتشغيل {file} ونشره، اختر المجلد الموجود فيه.",
+  "media.ambiguous": "يحتوي مجلد الوسائط على أكثر من ملف باسم {file}. اختر الملف الصحيح من القائمة."
 }
 };
 /** The interface languages, each under the name its speakers know it by. */

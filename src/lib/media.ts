@@ -32,9 +32,6 @@ const SAMPLES: Record<MediaCategory, SampleFile[]> = {
 };
 export const getMediaOptions = (category: MediaCategory): SampleFile[] => SAMPLES[category];
 
-const SAMPLE_NAMES = new Set(Object.values(SAMPLES).flat().map(({ name }) => name));
-export const isSampleFile = (path: string): boolean => SAMPLE_NAMES.has(path.slice(path.lastIndexOf('/') + 1));
-
 /** The folder of the project's bucket that a file belongs in. */
 export const assetFolder = (name: string, category: MediaCategory): string => {
   if (category === 'node-cc') return 'vocals';
@@ -43,6 +40,11 @@ export const assetFolder = (name: string, category: MediaCategory): string => {
 };
 export const assetPath = (file: string, category: MediaCategory): string =>
   file.includes('/') ? file : `${assetFolder(file, category)}/${file}`;
+
+const SAMPLE_PATHS = new Set((Object.entries(SAMPLES) as [MediaCategory, SampleFile[]][])
+  .flatMap(([category, files]) => files.map(({ name }) => assetPath(name, category))));
+/** Whether an asset path is one of the files that come with the editor. */
+export const isSampleFile = (path: string): boolean => SAMPLE_PATHS.has(path);
 
 export const getMediaUrl = (filename?: string, category: MediaCategory = 'backgrounds'): string => {
   if (!filename || filename === 'None') return '';
